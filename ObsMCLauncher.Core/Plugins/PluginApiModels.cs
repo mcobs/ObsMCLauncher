@@ -632,3 +632,45 @@ public class PluginVersionChangedEventArgs
 
     public string? ErrorMessage { get; set; }
 }
+
+/// <summary>一条游戏游玩记录（<c>GameSessionRecorded</c> 事件负载 / <c>GetPlaySessions</c> 返回项）。</summary>
+public class PluginPlaySessionInfo
+{
+    public string VersionId { get; set; } = string.Empty;
+
+    public DateTime StartedAt { get; set; }
+
+    public long DurationSeconds { get; set; }
+
+    public int ExitCode { get; set; }
+
+    /// <summary>是否在下次启动器启动时补结算（结束时间按日志或启动时间估算）</summary>
+    public bool IsEstimated { get; set; }
+}
+
+/// <summary>单个版本的累计游玩统计。</summary>
+public class PluginVersionPlayStats
+{
+    public string VersionId { get; set; } = string.Empty;
+
+    public long TotalSeconds { get; set; }
+
+    public int LaunchCount { get; set; }
+
+    public DateTime LastPlayedAt { get; set; }
+}
+
+/// <summary>整体游玩统计快照（<c>GetPlayStats</c> 返回）。</summary>
+public class PluginPlayStatsSummary
+{
+    public long TotalSeconds { get; set; }
+
+    public int TotalLaunches { get; set; }
+
+    public DateTime? LastPlayedAt { get; set; }
+
+    public string? LastVersionId { get; set; }
+
+    /// <summary>各版本累计，按累计时长从高到低</summary>
+    public List<PluginVersionPlayStats> Versions { get; set; } = new();
+}

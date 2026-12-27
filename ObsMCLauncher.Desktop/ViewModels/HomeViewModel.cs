@@ -15,6 +15,7 @@ using ObsMCLauncher.Core.Models;
 using ObsMCLauncher.Core.Plugins;
 using ObsMCLauncher.Core.Services;
 using ObsMCLauncher.Core.Services.Minecraft;
+using ObsMCLauncher.Core.Services.PlayStats;
 using ObsMCLauncher.Core.Services.Ui;
 using ObsMCLauncher.Core.Utils;
 using ObsMCLauncher.Desktop.Services;
@@ -29,6 +30,8 @@ public partial class HomeViewModel : ViewModelBase, IDisposable
     private readonly ObsMCLauncher.Core.Services.Ui.IDispatcher _dispatcher;
     private readonly NotificationService _notificationService;
     private readonly DialogService _dialogService;
+    private readonly PlayStatsService _playStats = PlayStatsService.Instance;
+    private PlayStatsSummary _playStatsSummary = new();
 
     public ObservableCollection<ObsMCLauncher.Core.Services.Minecraft.InstalledVersion> InstalledVersions { get; } = new();
 
@@ -124,6 +127,8 @@ public partial class HomeViewModel : ViewModelBase, IDisposable
             if (SetProperty(ref _selectedInstalledVersion, value))
             {
                 OnPropertyChanged(nameof(CanLaunch));
+                OnPropertyChanged(nameof(HasSelectedVersion));
+                OnPropertyChanged(nameof(SelectedVersionPlaySummary));
 
                 if (value != null)
                 {
@@ -316,6 +321,8 @@ public partial class HomeViewModel : ViewModelBase, IDisposable
         _persistedAccountId = config.SelectedAccountId ?? "";
 
         InitializeHomeData();
+        _playStats.StatsChanged += OnPlayStatsChanged;
+        RefreshPlayTimeData();
 
         _ = LoadLocalAsync();
     }
@@ -323,9 +330,65 @@ public partial class HomeViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         AccountEvents.AccountsChanged -= OnAccountsChanged;
+        _playStats.StatsChanged -= OnPlayStatsChanged;
         _overlayTimer.Stop();
         _echoTimer.Stop();
         GC.SuppressFinalize(this);
+    }
+
+    // ===== 游玩统计（主页最近游玩信息 + 游戏时长组件） =====
+
+    public bool HasPlayHistory => _playStatsSummary.TotalLaunches > 0;
+
+    public bool HasSelectedVersion => SelectedInstalledVersion != null;
+
+    public string RecentPlaySummary => _playStatsSummary.TotalLaunches > 0 && _playStatsSummary.LastPlayedAt.HasValue
+        ? $"上次游玩：{_playStatsSummary.LastVersionId} · {PlayStatsFormat.RelativeTime(_playStatsSummary.LastPlayedAt.Value)}"
+        : string.Empty;
+
+    public string SelectedVersionPlaySummary
+    {
+        get
+        {
+            var version = SelectedInstalledVersion;
+            if (version == null) return string.Empty;
+
+            var stats = _playStatsSummary.Versions.FirstOrDefault(v =>
+                string.Equals(v.VersionId, version.Id, StringComparison.OrdinalIgnoreCase));
+            return $"本版本累计：{PlayStatsFormat.Duration(stats?.TotalSeconds ?? 0)}";
+        }
+    }
+
+    private void OnPlayStatsChanged()
+    {
+        _dispatcher.Post(RefreshPlayTimeData);
+    }
+
+    /// <summary>重新读取游玩统计并刷新主页组件与最近游玩文本。</summary>
+    private void RefreshPlayTimeData()
+    {
+        var summary = _playStats.GetSummary();
+        _playStatsSummary = summary;
+
+        OnPropertyChanged(nameof(HasPlayHistory));
+        OnPropertyChanged(nameof(RecentPlaySummary));
+        OnPropertyChanged(nameof(SelectedVersionPlaySummary));
+        OnPropertyChanged(nameof(HasSelectedVersion));
+
+        var installedIds = InstalledVersions.Select(v => v.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var component in HomeRows.SelectMany(r => r.Components).OfType<PlayTimeComponentViewModel>())
+            component.Apply(summary, installedIds);
+    }
+
+    [RelayCommand]
+    private async Task ClearPlayStatsAsync()
+    {
+        var confirm = await _dialogService.ShowQuestion("清空游戏统计", "确定要清空全部游玩时长与最近游玩记录吗？此操作不可恢复。");
+        if (confirm != DialogResult.Yes) return;
+
+        _playStats.ClearAll();
+        RefreshPlayTimeData();
+        _notificationService.Show("已清空", "游玩统计已清空", NotificationType.Success, 2);
     }
 
     private void OnAccountsChanged()
@@ -413,6 +476,13 @@ public partial class HomeViewModel : ViewModelBase, IDisposable
     /// （是否放入主页布局由 HomeLayout 决定，禁用卡片仍可从组件库手动添加）</summary>
     private HomeComponentViewModel? CreateDataComponentVM(string id)
     {
+        if (id == HomeComponentRegistry.PlayTimeId)
+        {
+            var playTime = new PlayTimeComponentViewModel();
+            playTime.Apply(_playStatsSummary, InstalledVersions.Select(v => v.Id).ToHashSet(StringComparer.OrdinalIgnoreCase));
+            return playTime;
+        }
+
         var card = HomeCards.FirstOrDefault(c => c.CardId == id);
         if (id == HomeComponentRegistry.WelcomeId)
         {
@@ -946,6 +1016,7 @@ public partial class HomeViewModel : ViewModelBase, IDisposable
                 var selectedId = ObsMCLauncher.Core.Services.Minecraft.LocalVersionService.GetSelectedVersion();
                 SelectedVersionId = selectedId;
                 SelectedInstalledVersion = InstalledVersions.FirstOrDefault(x => x.Id == selectedId);
+                RefreshPlayTimeData();
             });
         }
         catch (Exception ex)

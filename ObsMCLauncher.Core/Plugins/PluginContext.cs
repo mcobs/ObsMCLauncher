@@ -12,6 +12,7 @@ using ObsMCLauncher.Core.Models;
 using ObsMCLauncher.Core.Plugins.Events;
 using ObsMCLauncher.Core.Services.Crash;
 using ObsMCLauncher.Core.Services.ModUpdate;
+using ObsMCLauncher.Core.Services.PlayStats;
 using ObsMCLauncher.Core.Services.WorldBackup;
 using ObsMCLauncher.Core.Utils;
 
@@ -1048,6 +1049,37 @@ public class PluginContext : IPluginContext
         }
     }
 
+    // ==================== 游玩统计 API ====================
+
+    public PluginPlayStatsSummary GetPlayStats()
+    {
+        try
+        {
+            return PluginPlayStatsMapper.ToPlugin(PlayStatsServiceFactory().GetSummary());
+        }
+        catch (Exception ex)
+        {
+            DebugLogger.Error("PluginContext", $"插件 {_pluginId} 获取游玩统计失败: {ex.Message}");
+            return new PluginPlayStatsSummary();
+        }
+    }
+
+    public IReadOnlyList<PluginPlaySessionInfo> GetPlaySessions(string? versionId = null, int limit = 0)
+    {
+        try
+        {
+            return PlayStatsServiceFactory()
+                .GetSessions(versionId, limit)
+                .Select(PluginPlayStatsMapper.ToPlugin)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            DebugLogger.Error("PluginContext", $"插件 {_pluginId} 获取游玩记录失败: {ex.Message}");
+            return Array.Empty<PluginPlaySessionInfo>();
+        }
+    }
+
     private static PluginVersionOperationResult ToPluginVersionResult(VersionOperationResult result) => new()
     {
         Success = result.Success,
@@ -1230,6 +1262,9 @@ public class PluginContext : IPluginContext
     /// <summary>实例克隆 / 重命名服务工厂（测试可注入临时游戏目录与配置保存器）</summary>
     internal static Func<Services.Minecraft.VersionOperationService> VersionOperationServiceFactory { get; set; } =
         () => new Services.Minecraft.VersionOperationService();
+
+    /// <summary>游玩统计服务工厂（测试可注入指向临时文件的 <see cref="PlayStatsService"/>）</summary>
+    internal static Func<PlayStatsService> PlayStatsServiceFactory { get; set; } = () => PlayStatsService.Instance;
 
     public IReadOnlyList<PluginCrashReportInfo> GetCrashReports(string? versionId = null)
     {

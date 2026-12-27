@@ -446,6 +446,17 @@ public class GameLauncher
                 {
                     if (Interlocked.Exchange(ref exitHandled, 1) != 0) return;
                     MarkGameStopped();
+
+                    // 记一条游玩记录（只有 BeginSession 成功过才会写入；立即退出没走到那里则忽略）
+                    try
+                    {
+                        PlayStats.PlayStatsService.Instance.EndSession(versionId, launchStartedAt, code);
+                    }
+                    catch (Exception ex)
+                    {
+                        DebugLogger.Warn("PlayStats", $"记录游玩时长失败: {ex.Message}");
+                    }
+
                     await FireGameExitHooksAsync(versionId, actualMcVersion, config.GameDirectory, actualJavaPath, code, launchStartedAt);
                     onGameExit?.Invoke(code);
                     // 退出后自动备份（设置开启时）；放到后台，不拖慢退出钩子与崩溃提示
@@ -471,6 +482,17 @@ public class GameLauncher
 
                 // 游戏进程存活：登记运行状态，触发启动后钩子与游戏启动事件
                 MarkGameRunning(versionId, actualMcVersion, process, launchStartedAt);
+
+                // 记下「进行中」会话：正常退出时由 HandleExitOnceAsync 结算；
+                // 若启动器在游戏结束前关闭，则下次启动时补结算
+                try
+                {
+                    PlayStats.PlayStatsService.Instance.BeginSession(versionId, launchStartedAt, process.Id, config.GetRunDirectory(versionId));
+                }
+                catch (Exception ex)
+                {
+                    DebugLogger.Warn("PlayStats", $"记录游玩开始失败: {ex.Message}");
+                }
 
                 await PluginContext.TriggerGameLaunchHooksAsync(GameLaunchPhase.AfterLaunch, new GameLaunchHookContext
                 {

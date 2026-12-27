@@ -97,6 +97,12 @@ public interface IPluginContext
         /// 事件数据为 <see cref="PluginVersionChangedEventArgs"/>（<c>Operation</c> 为 "Rename"）。
         /// </summary>
         public const string VersionRenamed = "VersionRenamed";
+
+        /// <summary>
+        /// 新记下一条游玩记录（游戏退出、或下次启动补结算时）。
+        /// 事件数据为 <see cref="PluginPlaySessionInfo"/>。
+        /// </summary>
+        public const string GameSessionRecorded = "GameSessionRecorded";
     }
 
     /// <summary>
@@ -613,4 +619,17 @@ public interface IPluginContext
         string versionId,
         string newVersionName,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 获取整体游玩统计快照（本地数据，来自 <c>OMCL/stats/playtime.json</c>）：
+    /// 总时长、启动次数、上次游玩，以及按累计时长排序的各版本统计。
+    /// </summary>
+    PluginPlayStatsSummary GetPlayStats();
+
+    /// <summary>
+    /// 获取最近的游玩记录（按开始时间倒序），每条含版本名、开始时间、时长、退出码与是否为补结算估算。
+    /// </summary>
+    /// <param name="versionId">只取某个版本的记录；传 null 表示全部版本</param>
+    /// <param name="limit">最多返回条数；&lt;= 0 表示不限</param>
+    IReadOnlyList<PluginPlaySessionInfo> GetPlaySessions(string? versionId = null, int limit = 0);
 }

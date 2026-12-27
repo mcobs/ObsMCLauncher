@@ -18,6 +18,8 @@
 - 【插件】下载任务状态新增只读 `Paused`（仅支持暂停的单文件任务会出现），`GetDownloadTasks` / `GetDownloadTaskStatus` 的 `Status` 可能返回 `Paused`，`DownloadProgress` 事件在暂停与继续时也会各广播一次；插件不能控制暂停 / 继续（插件 API 版本 `1.2.0`）
 - 【实例】版本管理列表的版本行新增「克隆 / 重命名」按钮：克隆输入新名称（默认建议 `原名-副本`）后只复制版本本体；若源版本开启了版本隔离，可选「是」连同 mods / saves / 材质包 / 光影 / 配置一起复制（跳过 `session.lock`），选择「否」则只复制版本本体；新实例继承分组与版本设置，不自动切换当前选中版本，复制过程显示进度且可取消，失败或取消会清理半成品目录。重命名同步重命名版本文件夹、`<名称>.json` / `<名称>.jar` 文件名并更新 JSON 内 `id`，同时更新配置中的选中版本、分组映射与遗留隔离列表，失败自动回滚；正在运行的版本、名称非法 / 重名 / 与原名相同、以及有其他版本 `inheritsFrom` 指向它时都会被拒绝并提示原因
 - 【插件】新增实例克隆 / 重命名 API（插件 API 版本 `1.2.0`）：`CloneVersionAsync` 克隆实例（可选 `includeRunData` 仅在版本隔离时生效），`RenameVersionAsync` 重命名实例；返回 `PluginVersionOperationResult`（`Success` / `ErrorMessage` / `SourceVersionId` / `NewVersionId` / `SelectedVersionChanged`）；新增 `VersionCloned` / `VersionRenamed` 事件（负载 `PluginVersionChangedEventArgs`，成功与失败都广播），界面操作与插件调用共用同一套逻辑与事件
+- 【主页】新增游戏时长与最近游玩统计（纯本地，存 `OMCL/stats/playtime.json`，最多保留最近 5000 条会话）：主页操作区下方显示「上次游玩：版本名 · 多久之前」与「本版本累计：时长」；可在「设置 → 主页」添加可选的「游戏时长」组件，显示累计时长、启动次数、上次游玩时间与累计时长前 3 名版本（已删除版本标注），右上角「清空」二次确认后清空统计。游戏进程退出时记录（正常退出与崩溃退出都记，带退出码）；启动后立即失败不记录；开启「启动后关闭启动器」时下次启动补结算，结束时间优先取 `logs/latest.log` 最后写入时间、否则按当前时间估算并标记 `IsEstimated`
+- 【插件】新增游玩统计 API（插件 API 版本 `1.2.0`）：`GetPlayStats` 返回整体统计（累计时长、启动次数、最近游玩、各版本累计），`GetPlaySessions(versionId?, limit?)` 返回最近游玩记录；新增 `GameSessionRecorded` 事件（负载 `PluginPlaySessionInfo`，正常退出、崩溃退出与下次启动补结算都会触发）；插件只能查询，不能修改或清空
 
 ## [v1.1.3] - 2026-12-27
 

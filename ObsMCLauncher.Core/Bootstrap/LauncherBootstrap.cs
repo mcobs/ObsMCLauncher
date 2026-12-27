@@ -20,6 +20,16 @@ public static class LauncherBootstrap
 
         // 载入下载限速配置（默认不限速）
         DownloadThrottle.Refresh();
+
+        // 补结算上次启动器退出时还在进行的游戏会话（如「启动后关闭启动器」）
+        try
+        {
+            Services.PlayStats.PlayStatsService.Instance.ReconcilePending();
+        }
+        catch (Exception ex)
+        {
+            DebugLogger.Warn("PlayStats", $"启动时补结算游玩记录失败: {ex.Message}");
+        }
     }
 
     private static void EnsureOmclDirectories()

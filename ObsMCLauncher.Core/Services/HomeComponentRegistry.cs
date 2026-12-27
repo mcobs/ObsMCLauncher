@@ -52,6 +52,7 @@ public static class HomeComponentRegistry
     public const string NewsId = "news";
     public const string MultiplayerId = "multiplayer";
     public const string ModsId = "mods";
+    public const string PlayTimeId = "playtime";
 
     // 操作区已去组件化：这些 ID 不再注册，仅供旧布局迁移清理时识别
     public const string AccountPickerId = "accountPicker";
@@ -65,6 +66,7 @@ public static class HomeComponentRegistry
     private const string IconNews = "M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2M20 16H5.17L4 17.17V4H20V16M7 9H17V7H7V9M7 13H14V11H7V13Z";
     private const string IconGlobe = "M12 2C6.48 2 2 6.48 2 12S6.48 22 12 22 22 17.52 22 12 17.52 2 12 2M12 20C11.1 20 10.21 19.88 9.36 19.67L10 18L12 16L13.34 13.09L14.35 12H17.5C18.2 12 18.85 12.26 19.35 12.67C18.37 16.8 15.48 20 12 20M7 9L5.77 11.13L5.25 11.77C5.08 11.23 5 10.65 5 10C5 8.94 5.26 7.94 5.71 7.06L7 9M19 10.25C18.03 9.21 16.57 8.5 15 8.5H12.86L10 9.63V12.38L12.41 14.79L13.07 13.25L15 12.5L17 14.5V17.13C14.24 18.37 11 18.37 8.24 17.13L6.83 16.71L6.4 16.29L5.03 16.72C5.16 17.5 5.41 18.25 5.75 18.94C7.21 20.91 9.43 22.02 12 22C16.42 22 20 18.42 20 14C20 12.72 19.65 11.52 19.03 10.5L19 10.25Z";
     private const string IconDownload = "M19 9H15V3H9V9H5L12 16L19 9M5 18V20H19V18H5Z";
+    private const string IconClock = "M12 2C6.48 2 2 6.48 2 12S6.48 22 12 22 22 17.52 22 12 17.52 2 12 2M12 20C7.59 20 4 16.41 4 12S7.59 4 12 4 20 7.59 20 12 16.41 20 12 20M12.5 7H11V13L16.25 16.15L17 14.92L12.5 12.25V7Z";
 
     static HomeComponentRegistry() => RegisterBuiltins();
 
@@ -103,6 +105,14 @@ public static class HomeComponentRegistry
             Title = "资源下载",
             Description = "下载 Mod、材质包等资源",
             Icon = IconDownload,
+            DefaultSize = HomeCardSize.Medium
+        });
+        Register(new HomeComponentDescriptor
+        {
+            Id = PlayTimeId,
+            Title = "游戏时长",
+            Description = "累计游玩时长、最近游玩与各版本统计（仅本地记录）",
+            Icon = IconClock,
             DefaultSize = HomeCardSize.Medium
         });
     }

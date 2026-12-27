@@ -202,12 +202,23 @@
         </Button>
       </Grid>
 
-      <!-- 日志开关回到启动按钮正下方 -->
-      <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,0" HorizontalAlignment="Right">
-        <CheckBox Content="启动时显示游戏日志"
+      <!-- 最近游玩 / 当前版本累计时长（左）+ 日志开关（右） -->
+      <Grid Grid.Row="1" Margin="0,12,0,0" ColumnDefinitions="*,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+          <TextBlock Text="{Binding RecentPlaySummary}" FontSize="11"
+                     Foreground="{DynamicResource TextTertiaryBrush}"
+                     IsVisible="{Binding HasPlayHistory}"
+                     TextTrimming="CharacterEllipsis"/>
+          <TextBlock Text="{Binding SelectedVersionPlaySummary}" FontSize="11"
+                     Foreground="{DynamicResource TextTertiaryBrush}"
+                     IsVisible="{Binding HasSelectedVersion}"
+                     TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+        <CheckBox Grid.Column="1"
+                  Content="启动时显示游戏日志"
                   IsChecked="{Binding ShowGameLog}"
                   FontSize="12"/>
-      </StackPanel>
+      </Grid>
     </Grid>
   </StackPanel>
 

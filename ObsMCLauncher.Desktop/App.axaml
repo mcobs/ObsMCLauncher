@@ -103,6 +103,46 @@
         </Border>
       </DataTemplate>
 
+      <!-- 游戏时长组件：本地累计时长、启动次数与各版本累计 Top3 -->
+      <DataTemplate x:DataType="vm:PlayTimeComponentViewModel">
+        <Border Classes="home-card home-card-data"
+                CornerRadius="{DynamicResource CardCornerRadius}"
+                Padding="16"
+                Margin="0,0,12,12"
+                MinWidth="{Binding MinWidth}"
+                MinHeight="84"
+                VerticalAlignment="Top">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Path Data="M12 2C6.48 2 2 6.48 2 12S6.48 22 12 22 22 17.52 22 12 17.52 2 12 2M12 20C7.59 20 4 16.41 4 12S7.59 4 12 4 20 7.59 20 12 16.41 20 12 20M12.5 7H11V13L16.25 16.15L17 14.92L12.5 12.25V7Z"
+                      Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                <TextBlock Text="游戏时长" FontSize="13" FontWeight="Medium"/>
+              </StackPanel>
+              <Button Grid.Column="1" Classes="link" FontSize="11" Content="清空"
+                      Command="{Binding Owner.ClearPlayStatsCommand}"
+                      IsVisible="{Binding HasStats}"
+                      ToolTip.Tip="清空全部游玩统计"/>
+            </Grid>
+            <TextBlock Text="{Binding TotalDurationText}" FontSize="22" FontWeight="Medium"/>
+            <TextBlock Text="{Binding LaunchesText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" MaxLines="2"/>
+            <ItemsControl ItemsSource="{Binding TopVersions}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PlayTimeVersionItem">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
+                    <TextBlock Text="{Binding DisplayName}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Grid.Column="1" Text="{Binding DurationText}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Margin="8,0,0,0"/>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="还没有游玩记录；可在「设置 → 主页」添加此组件"
+                       FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"
+                       TextWrapping="Wrap" IsVisible="{Binding IsEmpty}"/>
+          </StackPanel>
+        </Border>
+      </DataTemplate>
+
       <local:ViewLocator/>
     </Application.DataTemplates>
 

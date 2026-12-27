@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using ObsMCLauncher.Core.Models;
@@ -63,6 +64,81 @@ public sealed class WelcomeComponentViewModel : HomeComponentViewModel;
 
 /// <summary>通用数据卡片（内置导航卡片与插件注册的卡片）</summary>
 public sealed class CardComponentViewModel : HomeComponentViewModel;
+
+/// <summary>游戏时长组件里的一行版本统计</summary>
+public sealed class PlayTimeVersionItem
+{
+    public string VersionId { get; init; } = string.Empty;
+
+    public string DisplayName { get; init; } = string.Empty;
+
+    public string DurationText { get; init; } = string.Empty;
+}
+
+/// <summary>
+/// 「游戏时长」主页组件：总时长、启动次数与最近游玩、各版本累计前几名。
+/// 数据由 <see cref="HomeViewModel.RefreshPlayTimeData"/> 写入。
+/// </summary>
+public sealed class PlayTimeComponentViewModel : HomeComponentViewModel
+{
+    private string _totalDurationText = "0 秒";
+    private string _launchesText = "还没有游玩记录";
+    private bool _hasStats;
+
+    public string TotalDurationText
+    {
+        get => _totalDurationText;
+        private set => SetProperty(ref _totalDurationText, value);
+    }
+
+    public string LaunchesText
+    {
+        get => _launchesText;
+        private set => SetProperty(ref _launchesText, value);
+    }
+
+    public bool HasStats
+    {
+        get => _hasStats;
+        private set
+        {
+            if (SetProperty(ref _hasStats, value))
+                OnPropertyChanged(nameof(IsEmpty));
+        }
+    }
+
+    public bool IsEmpty => !_hasStats;
+
+    public ObservableCollection<PlayTimeVersionItem> TopVersions { get; } = new();
+
+    public void Apply(PlayStatsSummary summary, ICollection<string>? installedVersionIds = null)
+    {
+        TotalDurationText = PlayStatsFormat.Duration(summary.TotalSeconds);
+
+        if (summary.TotalLaunches == 0 || summary.LastPlayedAt == null)
+        {
+            LaunchesText = "还没有游玩记录";
+            HasStats = false;
+            TopVersions.Clear();
+            return;
+        }
+
+        LaunchesText = $"共启动 {summary.TotalLaunches} 次 · 上次游玩 {PlayStatsFormat.RelativeTime(summary.LastPlayedAt.Value)}";
+        HasStats = true;
+
+        TopVersions.Clear();
+        foreach (var item in summary.Versions.Take(3))
+        {
+            var deleted = installedVersionIds != null && !installedVersionIds.Contains(item.VersionId);
+            TopVersions.Add(new PlayTimeVersionItem
+            {
+                VersionId = item.VersionId,
+                DisplayName = deleted ? $"{item.VersionId}（已删除）" : item.VersionId,
+                DurationText = PlayStatsFormat.Duration(item.TotalSeconds)
+            });
+        }
+    }
+}
 
 /// <summary>主页的一行，行内组件一排到底，放不下时整行等比缩小</summary>
 public sealed class HomeRowViewModel : ViewModelBase

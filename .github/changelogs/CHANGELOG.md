@@ -14,6 +14,8 @@
 - 【插件】下载任务状态新增只读 `Paused`（仅单文件任务），`DownloadProgress` 事件在暂停 / 继续时同步广播（插件 API 版本 `1.2.0`）
 - 【实例】版本管理列表新增「克隆 / 重命名」：克隆默认只复制版本本体，开启版本隔离的版本可选连同存档 / Mod / 配置一起复制（跳过 `session.lock`），继承分组与版本设置；重命名同步改文件夹、JSON / JAR 文件名与 JSON 内 id、选中版本与分组映射，失败自动回滚；运行中的版本与被其他版本 `inheritsFrom` 继承的版本禁止操作
 - 【插件】新增实例克隆 / 重命名 API：`CloneVersionAsync` / `RenameVersionAsync` 与 `VersionCloned` / `VersionRenamed` 事件（插件 API 版本 `1.2.0`）
+- 【主页】新增游戏时长与最近游玩统计：操作区下方显示上次游玩与当前版本累计时长；可在「设置 → 主页」添加「游戏时长」组件（累计时长、启动次数、各版本前 3 名，可清空）；数据仅存本地 `OMCL/stats/playtime.json`；退出游戏时记录（崩溃也记），「启动后关闭启动器」场景下次启动补结算
+- 【插件】新增游玩统计 API：`GetPlayStats` / `GetPlaySessions` 与 `GameSessionRecorded` 事件（插件 API 版本 `1.2.0`）
 
 ## [v1.1.3] - 2026-12-27
 

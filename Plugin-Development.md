@@ -31,6 +31,7 @@
   - [9. Mod 更新](#9-mod-更新)
   - [10. 存档备份](#10-存档备份)
   - [11. 实例克隆与重命名](#11-实例克隆与重命名)
+  - [12. 游戏时长统计](#12-游戏时长统计)
 - [开发流程](#开发流程)
 - [测试插件](#测试插件)
 - [用户安装插件](#用户安装插件)
@@ -346,6 +347,10 @@ namespace ObsMCLauncher.Core.Plugins
             string versionId, string newVersionName, bool includeRunData = false, CancellationToken cancellationToken = default);
         Task<PluginVersionOperationResult> RenameVersionAsync(
             string versionId, string newVersionName, CancellationToken cancellationToken = default);
+
+        // 游玩统计（见 12，均为 1.2.0+）
+        PluginPlayStatsSummary GetPlayStats();
+        IReadOnlyList<PluginPlaySessionInfo> GetPlaySessions(string? versionId = null, int limit = 0);
     }
 }
 ```
@@ -396,6 +401,8 @@ namespace ObsMCLauncher.Core.Plugins
 | 事件 | `EventNames.WorldBackupCreated` / `EventNames.WorldBackupRestored` | 存档备份完成 / 存档还原结束 | `1.2.0` | [2](#2-事件系统) |
 | 实例 | `CloneVersionAsync` / `RenameVersionAsync` | 克隆 / 重命名已安装实例 | `1.2.0` | [11](#11-实例克隆与重命名) |
 | 事件 | `EventNames.VersionCloned` / `EventNames.VersionRenamed` | 实例克隆结束 / 实例重命名结束 | `1.2.0` | [11](#11-实例克隆与重命名) |
+| 统计 | `GetPlayStats` / `GetPlaySessions` | 整体游玩统计 / 最近游玩记录 | `1.2.0` | [12](#12-游戏时长统计) |
+| 事件 | `EventNames.GameSessionRecorded` | 新记下一条游玩记录 | `1.2.0` | [12](#12-游戏时长统计) |
 
 > 「引入版本」是该 API 可用的**最低插件 API 版本**：在更旧的启动器上，这些成员不存在，
 > 调用会抛 `MissingMethodException`。用 `Context.ApiVersion` 判断即可，例如
@@ -575,6 +582,7 @@ private void OnDownloadProgress(object? eventData)
 | `WorldBackupRestored` | `EventNames.WorldBackupRestored` | 一个存档从备份还原结束（成功或失败） | `PluginWorldBackupRestoredEventArgs`，见 [10. 存档备份](#10-存档备份) | `1.2.0` |
 | `VersionCloned` | `EventNames.VersionCloned` | 一个实例克隆结束（成功或失败） | `PluginVersionChangedEventArgs`，见 [11. 实例克隆与重命名](#11-实例克隆与重命名) | `1.2.0` |
 | `VersionRenamed` | `EventNames.VersionRenamed` | 一个实例重命名结束（成功或失败） | `PluginVersionChangedEventArgs`，见 [11. 实例克隆与重命名](#11-实例克隆与重命名) | `1.2.0` |
+| `GameSessionRecorded` | `EventNames.GameSessionRecorded` | 新记下一条游玩记录（游戏退出或下次启动补结算） | `PluginPlaySessionInfo`，见 [12. 游戏时长统计](#12-游戏时长统计) | `1.2.0` |
 
 **VersionInstallingEventArgs** 属性：
 - `McVersion` - Minecraft 版本号
@@ -2090,6 +2098,63 @@ if (source != null)
     }
 }
 ```
+
+---
+
+### 12. 游戏时长统计
+
+> 引入版本：`1.2.0`
+
+启动器会在本地记录每次游戏的游玩时长（`OMCL/stats/playtime.json`，不上传、不联网）。
+
+#### 查询整体统计
+
+```csharp
+PluginPlayStatsSummary GetPlayStats();
+```
+
+**PluginPlayStatsSummary 属性**：
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `TotalSeconds` | `long` | 累计游玩秒数（全部版本） |
+| `TotalLaunches` | `int` | 累计启动次数 |
+| `LastPlayedAt` | `DateTime?` | 最近一次游玩的结束时间；没有记录时为 null |
+| `LastVersionId` | `string?` | 最近游玩的版本；没有记录时为 null |
+| `Versions` | `List<PluginVersionPlayStats>` | 各版本累计，按累计时长从高到低（包含已删除版本） |
+
+**PluginVersionPlayStats 属性**：`VersionId`、`TotalSeconds`、`LaunchCount`、`LastPlayedAt`。
+
+#### 查询最近游玩记录
+
+```csharp
+IReadOnlyList<PluginPlaySessionInfo> GetPlaySessions(string? versionId = null, int limit = 0);
+```
+
+- 按开始时间倒序；`versionId` 传 null 表示全部版本；`limit <= 0` 表示不限。
+- 每条 `PluginPlaySessionInfo`：`VersionId`、`StartedAt`、`DurationSeconds`、`ExitCode`、`IsEstimated`。
+- 正常退出与崩溃退出都会记录（崩溃时 `ExitCode` 非 0）；启动后立即失败（进程没真正跑起来）不会产生记录。
+- 开启「游戏启动后关闭启动器」时启动器提前退出，下一次启动启动器会补结算：结束时间优先取 `logs/latest.log` 的最后写入时间，否则按当前时间估算，此时 `IsEstimated = true`。
+
+#### 事件负载
+
+`GameSessionRecorded`（`PluginPlaySessionInfo`）：每新增一条游玩记录触发一次（正常退出、崩溃退出、下一次启动补结算都会触发）。
+
+```csharp
+context.SubscribeEvent(IPluginContext.EventNames.GameSessionRecorded, data =>
+{
+    if (data is not PluginPlaySessionInfo s) return;
+    context.LogMessage(PluginLogLevel.Info, $"本次游玩 {s.VersionId}：{s.DurationSeconds / 60} 分钟（退出码 {s.ExitCode}）");
+});
+
+var stats = context.GetPlayStats();
+context.LogMessage(PluginLogLevel.Info, $"累计游玩 {stats.TotalSeconds / 3600} 小时，共启动 {stats.TotalLaunches} 次");
+
+foreach (var session in context.GetPlaySessions(limit: 5))
+    context.LogMessage(PluginLogLevel.Info, $"{session.StartedAt:yyyy-MM-dd HH:mm} · {session.VersionId} · {session.DurationSeconds}s");
+```
+
+> 统计在用户本地产生，插件只能查询，不能修改或清空（清空入口在主页「游戏时长」组件）。
 
 ---
 
