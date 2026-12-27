@@ -4,6 +4,12 @@
 
 # Changelog
 
+## [unreleased] - 2026-xx-xx
+
+### 新增
+- 【实例】资源管理的 Mod 列表新增「检查更新 / 全部更新」：按 SHA-1 反查 Modrinth（优先）、按指纹反查 CurseForge（兜底），再按实例的 Minecraft 版本与加载器挑选最新的兼容版本；默认只看正式版，可勾选「包含测试版」；有更新时在行内显示「可更新」标签、`当前版本 → 新版本`、更新说明与来源链接，支持单个更新与全部更新（可取消）；更新前把旧文件备份到 `OMCL/backup/mods/<实例名>/<时间戳>/`（每个实例保留最近 5 份），下载后校验 SHA-1，写入失败自动恢复旧文件；禁用的 Mod 更新后仍保持禁用，作者禁止第三方下载的标为「需手动更新」并给出页面链接，Modrinth / CurseForge 都查不到的标为「未收录」且不改动文件
+- 【插件】新增 Mod 更新 API（插件 API 版本 `1.2.0`）：`CheckModUpdatesAsync` 检查选中版本的 Mod 更新并返回可更新项，`UpdateModAsync` 检查并更新指定 Mod（旧文件自动备份、失败自动恢复）；新增 `ModUpdatesChecked`（检查完成，负载 `PluginModUpdatesCheckedEventArgs`）与 `ModUpdated`（单个 Mod 更新结束，负载 `PluginModUpdatedEventArgs`）事件，界面上的检查与批量更新同样会广播这两个事件
+
 ## [v1.1.3] - 2026-12-27
 
 ### 新增

@@ -6,10 +6,12 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using ObsMCLauncher.Core.Models;
 using ObsMCLauncher.Core.Plugins.Events;
 using ObsMCLauncher.Core.Services.Crash;
+using ObsMCLauncher.Core.Services.ModUpdate;
 using ObsMCLauncher.Core.Utils;
 
 namespace ObsMCLauncher.Core.Plugins;
@@ -787,6 +789,109 @@ public class PluginContext : IPluginContext
         }
     }
 
+    // ==================== Mod 更新 API ====================
+    // 与版本内容 API 一样全在 Core 内完成（哈希 / 查询 / 下载 / 替换），不依赖桌面层接线。
+
+    public async Task<IReadOnlyList<PluginModUpdateInfo>> CheckModUpdatesAsync(
+        bool includePrerelease = false,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var result = await CheckModUpdatesCoreAsync(includePrerelease, cancellationToken).ConfigureAwait(false);
+            return result == null ? Array.Empty<PluginModUpdateInfo>() : PluginModUpdateMapper.ToPluginUpdates(result.Items);
+        }
+        catch (OperationCanceledException)
+        {
+            return Array.Empty<PluginModUpdateInfo>();
+        }
+        catch (Exception ex)
+        {
+            DebugLogger.Error("PluginContext", $"插件 {_pluginId} 检查 Mod 更新失败: {ex.Message}");
+            return Array.Empty<PluginModUpdateInfo>();
+        }
+    }
+
+    public async Task<PluginModUpdateResult?> UpdateModAsync(
+        string fileName,
+        bool includePrerelease = false,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(fileName)) return null;
+
+            var result = await CheckModUpdatesCoreAsync(includePrerelease, cancellationToken).ConfigureAwait(false);
+            if (result == null) return null;
+
+            var item = result.Items.FirstOrDefault(i =>
+                i.Status == ModUpdateStatus.UpdateAvailable
+                && string.Equals(i.FileName, fileName, StringComparison.OrdinalIgnoreCase));
+            if (item == null) return null;
+
+            var (version, runDir) = ResolveSelectedVersionContext();
+            if (version == null) return null;
+
+            var applyResult = await ModUpdateServiceFactory()
+                .ApplyUpdateAsync(version.VersionId, Path.Combine(runDir, "mods"), item, cancellationToken)
+                .ConfigureAwait(false);
+
+            TriggerGlobalEvent(IPluginContext.EventNames.ModUpdated,
+                PluginModUpdateMapper.ToUpdatedEvent(version.VersionId, item, applyResult));
+
+            return PluginModUpdateMapper.ToPluginResult(item, applyResult);
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        catch (Exception ex)
+        {
+            DebugLogger.Error("PluginContext", $"插件 {_pluginId} 更新 Mod 失败: {ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>检查选中版本的 Mod 更新并广播 <c>ModUpdatesChecked</c>；未选中版本时返回 null。</summary>
+    private async Task<ModUpdateCheckResult?> CheckModUpdatesCoreAsync(bool includePrerelease, CancellationToken cancellationToken)
+    {
+        var (version, runDir) = ResolveSelectedVersionContext();
+        if (version == null) return null;
+
+        var (mcVersion, loaderType) = ResolveMinecraftAndLoader(version);
+        var request = new ModUpdateCheckRequest
+        {
+            VersionId = version.VersionId,
+            ModsDirectory = Path.Combine(runDir, "mods"),
+            MinecraftVersion = mcVersion,
+            LoaderType = loaderType,
+            IncludePrerelease = includePrerelease
+        };
+
+        var result = await ModUpdateServiceFactory().CheckUpdatesAsync(request, cancellationToken).ConfigureAwait(false);
+        TriggerGlobalEvent(IPluginContext.EventNames.ModUpdatesChecked, PluginModUpdateMapper.ToCheckedEvent(result));
+        return result;
+    }
+
+    /// <summary>
+    /// 取该实例真正的 Minecraft 版本与加载器：版本 JSON 的 id 对 Fabric / Forge 衍生版本
+    /// 可能是加载器自己的名字，用整合包导出同款解析器兜底。
+    /// </summary>
+    private static (string McVersion, string? LoaderType) ResolveMinecraftAndLoader(PluginVersionInfo version)
+    {
+        try
+        {
+            var info = Services.Modpack.ModpackLoaderResolver.Resolve(version.VersionDirectory, version.VersionId);
+            var mcVersion = string.IsNullOrWhiteSpace(info.MinecraftVersion) ? version.McVersion : info.MinecraftVersion;
+            var loaderType = string.IsNullOrWhiteSpace(info.LoaderType) ? version.LoaderType : info.LoaderType;
+            return (mcVersion, loaderType);
+        }
+        catch
+        {
+            return (version.McVersion, version.LoaderType);
+        }
+    }
+
     public string RequestDownload(PluginDownloadRequest request)
     {
         if (request == null) return string.Empty;
@@ -931,6 +1036,9 @@ public class PluginContext : IPluginContext
 
     /// <summary>配置提供者（测试可注入构造出的配置对象；生产默认读磁盘）</summary>
     internal static Func<LauncherConfig> ConfigProvider { get; set; } = LauncherConfig.Load;
+
+    /// <summary>Mod 更新服务工厂（测试可注入使用假查询实现的 <see cref="ModUpdateService"/>）</summary>
+    internal static Func<ModUpdateService> ModUpdateServiceFactory { get; set; } = () => new ModUpdateService();
 
     public IReadOnlyList<PluginCrashReportInfo> GetCrashReports(string? versionId = null)
     {

@@ -1,5 +1,11 @@
 # Changelog
 
+## [unreleased] - 2026-xx-xx
+
+### 新增
+- 【实例】资源管理的 Mod 列表新增「检查更新 / 全部更新」：按 Modrinth（优先）与 CurseForge（兜底）匹配新版本，自动适配当前游戏版本与加载器，可选包含测试版；更新前备份旧文件、校验下载，失败自动恢复；禁用的 Mod 更新后保持禁用
+- 【插件】新增 Mod 更新 API：`CheckModUpdatesAsync` / `UpdateModAsync` 与 `ModUpdatesChecked` / `ModUpdated` 事件（插件 API 版本 `1.2.0`）
+
 ## [v1.1.3] - 2026-12-27
 
 ### 新增

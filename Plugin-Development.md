@@ -28,6 +28,7 @@
   - [6. 下载](#6-下载)
   - [7. 崩溃系统](#7-崩溃系统)
   - [8. 日志与配置](#8-日志与配置)
+  - [9. Mod 更新](#9-mod-更新)
 - [开发流程](#开发流程)
 - [测试插件](#测试插件)
 - [用户安装插件](#用户安装插件)
@@ -323,6 +324,12 @@ namespace ObsMCLauncher.Core.Plugins
         IReadOnlyList<PluginWorldInfo> GetWorlds();
         IReadOnlyList<PluginResourcePackInfo> GetResourcePacks();
         IReadOnlyList<PluginShaderPackInfo> GetShaderPacks();
+
+        // Mod 更新（见 9，均为 1.2.0+）
+        Task<IReadOnlyList<PluginModUpdateInfo>> CheckModUpdatesAsync(
+            bool includePrerelease = false, CancellationToken cancellationToken = default);
+        Task<PluginModUpdateResult?> UpdateModAsync(
+            string fileName, bool includePrerelease = false, CancellationToken cancellationToken = default);
     }
 }
 ```
@@ -366,6 +373,8 @@ namespace ObsMCLauncher.Core.Plugins
 | 版本内容 | `GetWorlds` | 选中版本的存档（世界）列表 | `1.1.2` | [8](#8-日志与配置) |
 | 版本内容 | `GetResourcePacks` | 选中版本的材质包列表 | `1.1.2` | [8](#8-日志与配置) |
 | 版本内容 | `GetShaderPacks` | 选中版本的光影包列表 | `1.1.2` | [8](#8-日志与配置) |
+| 版本内容 | `CheckModUpdatesAsync` / `UpdateModAsync` | 检查选中版本的 Mod 更新 / 更新指定 Mod | `1.2.0` | [9](#9-mod-更新) |
+| 事件 | `EventNames.ModUpdatesChecked` / `EventNames.ModUpdated` | Mod 更新检查完成 / 单个 Mod 更新结束 | `1.2.0` | [2](#2-事件系统) |
 
 > 「引入版本」是该 API 可用的**最低插件 API 版本**：在更旧的启动器上，这些成员不存在，
 > 调用会抛 `MissingMethodException`。用 `Context.ApiVersion` 判断即可，例如
@@ -539,6 +548,8 @@ private void OnDownloadProgress(object? eventData)
 | `VersionSelected` | `EventNames.VersionSelected` | 用户切换了选中的版本 | `VersionSelectedEventArgs` | `1.1.1` |
 | `CrashDetected` | `EventNames.CrashDetected` | 崩溃已确认（报告落盘状态已确定） | `PluginCrashReportInfo`，见 [7. 崩溃系统](#7-崩溃系统) | `1.1.1` |
 | `UiReady` | `EventNames.UiReady` | 主窗口已打开、首页已就绪（每个进程只触发一次） | `PluginUiReadyEventArgs`，见 [3.7](#37-界面就绪时机) | `1.1.1` |
+| `ModUpdatesChecked` | `EventNames.ModUpdatesChecked` | 选中版本的 Mod 更新检查完成 | `PluginModUpdatesCheckedEventArgs`，见 [9. Mod 更新](#9-mod-更新) | `1.2.0` |
+| `ModUpdated` | `EventNames.ModUpdated` | 单个 Mod 的更新流程结束（成功或失败） | `PluginModUpdatedEventArgs`，见 [9. Mod 更新](#9-mod-更新) | `1.2.0` |
 
 **VersionInstallingEventArgs** 属性：
 - `McVersion` - Minecraft 版本号
@@ -1728,6 +1739,111 @@ IReadOnlyList<PluginDownloadTaskStatus> GetDownloadTasks();
 foreach (var task in context.GetDownloadTasks().Where(t => t.Status == "Downloading"))
 {
     context.LogMessage(PluginLogLevel.Info, $"{task.TaskName}：{task.Progress:F1}%");
+}
+```
+
+---
+
+### 9. Mod 更新
+
+> 引入版本：`1.2.0`
+
+选中版本的 `mods` 目录里有可更新的 Mod 时，可以先检查再逐个更新。查询逻辑与界面上「资源管理 → Mod → 检查更新」完全一致：
+先用 SHA-1 反查 Modrinth（优先）、用指纹反查 CurseForge（兜底），再按当前实例的 Minecraft 版本与加载器挑选最新的兼容版本。
+
+#### 检查更新
+
+```csharp
+Task<IReadOnlyList<PluginModUpdateInfo>> CheckModUpdatesAsync(
+    bool includePrerelease = false,
+    CancellationToken cancellationToken = default);
+```
+
+- 只返回**有可更新版本**的条目；未选中版本、没有可更新项或检查失败时返回空列表。
+- 检查完成会广播 `ModUpdatesChecked` 事件（即使没有可更新项）。
+- `includePrerelease` 为 `false` 时只选正式版；为 `true` 时 Beta / Alpha 也作为候选。
+- 会联网，**请勿在 UI 线程调用**。
+
+**PluginModUpdateInfo 属性**：
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `FileName` | `string` | mods 目录里的文件名（当前禁用时带 `.disabled` 后缀） |
+| `ModId` | `string` | 模组 ID（来自元数据，可能为空） |
+| `Name` | `string` | 显示名称 |
+| `CurrentVersion` | `string` | 本地版本号（元数据） |
+| `LatestVersion` | `string` | 远端最新兼容版本 |
+| `Source` | `string` | `Modrinth` 或 `CurseForge` |
+| `PageUrl` | `string` | 远端项目页面地址 |
+| `Changelog` | `string` | 更新说明（目前仅 Modrinth 提供） |
+| `IsEnabled` | `bool` | 当前是否启用（未被 `.disabled` 后缀禁用） |
+
+#### 更新指定 Mod
+
+```csharp
+Task<PluginModUpdateResult?> UpdateModAsync(
+    string fileName,
+    bool includePrerelease = false,
+    CancellationToken cancellationToken = default);
+```
+
+- 内部会先检查更新，再把 `fileName` 对应的 Mod 替换为新版本。`fileName` 就是 `GetMods()` 返回的 `FileName`（含 `.disabled` 后缀）。
+- 旧文件自动备份到 `OMCL/backup/mods/<版本名>/<时间戳>/`（每个实例保留最近 5 次）；下载后会校验 SHA-1（远端提供时），写入失败会自动恢复旧文件。
+- 原来处于禁用状态的 Mod，更新后仍保持禁用（文件名保留 `.disabled`）。
+- 没有可用更新时返回 `null`；有结果时无论成功失败都会广播 `ModUpdated` 事件，并返回 `PluginModUpdateResult`：
+  `Success` / `FileName`（更新前）/ `NewFileName`（更新后）/ `OldVersion` / `NewVersion` / `Source` / `ErrorMessage`。
+- 会联网并修改磁盘文件，**请勿在 UI 线程调用**。
+
+#### 事件负载
+
+**ModUpdatesChecked**（`PluginModUpdatesCheckedEventArgs`）：
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `VersionId` | `string` | 被检查的实例版本名 |
+| `IncludePrerelease` | `bool` | 本次是否包含测试版 |
+| `TotalMods` | `int` | 参与检查的 Mod 总数 |
+| `UpdateCount` | `int` | 可更新数量 |
+| `UnrecognizedCount` | `int` | Modrinth / CurseForge 都查不到来源的数量 |
+| `FailedCount` | `int` | 查询失败的数量 |
+| `Updates` | `List<PluginModUpdateInfo>` | 可更新项 |
+
+**ModUpdated**（`PluginModUpdatedEventArgs`）：
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `VersionId` | `string` | 实例版本名 |
+| `FileName` | `string` | 更新前的文件名 |
+| `ModId` / `ModName` | `string` | 模组 ID / 显示名称 |
+| `OldVersion` / `NewVersion` | `string` | 更新前版本号 / 更新后版本号 |
+| `Source` | `string` | `Modrinth` 或 `CurseForge` |
+| `Success` | `bool` | 是否更新成功 |
+| `ErrorMessage` | `string?` | 失败原因 |
+
+单个更新触发一次；界面上的「全部更新」会为每个 Mod 各触发一次。事件回调在触发操作的线程上执行——界面操作时是 UI 线程，插件自己后台调用时是后台线程；要在事件里改界面，请先 `context.RunOnUiThread(...)`。
+
+#### 示例：检查可更新项并更新前三个
+
+```csharp
+context.SubscribeEvent(IPluginContext.EventNames.ModUpdatesChecked, data =>
+{
+    if (data is not PluginModUpdatesCheckedEventArgs e) return;
+    context.LogMessage(PluginLogLevel.Info, $"共 {e.TotalMods} 个 Mod，{e.UpdateCount} 个可更新");
+});
+
+context.SubscribeEvent(IPluginContext.EventNames.ModUpdated, data =>
+{
+    if (data is not PluginModUpdatedEventArgs e) return;
+    context.LogMessage(PluginLogLevel.Info,
+        e.Success ? $"{e.ModName} 已更新到 {e.NewVersion}" : $"{e.ModName} 更新失败：{e.ErrorMessage}");
+});
+
+var updates = await context.CheckModUpdatesAsync();
+foreach (var update in updates.Take(3))
+{
+    var result = await context.UpdateModAsync(update.FileName);
+    if (result is { Success: true })
+        context.ShowNotification("Mod 已更新", $"{update.Name} → {result.NewVersion}", "success");
 }
 ```
 

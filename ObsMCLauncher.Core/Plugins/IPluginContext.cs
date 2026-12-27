@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using ObsMCLauncher.Core.Models;
 using ObsMCLauncher.Core.Plugins.Events;
@@ -58,6 +59,19 @@ public interface IPluginContext
         /// （或用 <see cref="IsUiReady"/> 判断后再动手）。
         /// </summary>
         public const string UiReady = "UiReady";
+
+        /// <summary>
+        /// 选中版本的 Mod 更新检查完成（无论有没有可更新项都会触发）。
+        /// 事件数据为 <see cref="PluginModUpdatesCheckedEventArgs"/>。
+        /// 界面上的「检查更新」与插件调用 <see cref="CheckModUpdatesAsync"/> 都会触发。
+        /// </summary>
+        public const string ModUpdatesChecked = "ModUpdatesChecked";
+
+        /// <summary>
+        /// 单个 Mod 的更新流程结束（成功或失败都会触发）。
+        /// 事件数据为 <see cref="PluginModUpdatedEventArgs"/>；批量更新时每个 Mod 各触发一次。
+        /// </summary>
+        public const string ModUpdated = "ModUpdated";
     }
 
     /// <summary>
@@ -478,4 +492,32 @@ public interface IPluginContext
     /// </summary>
     /// <param name="stepId">步骤标识（与注册时相同）</param>
     void UnregisterLaunchStep(string stepId);
+
+    /// <summary>
+    /// 检查选中版本的 Mod 更新：按哈希匹配 Modrinth（优先）与 CurseForge（兜底），
+    /// 再按当前游戏版本与加载器筛选候选版本。只返回「有可更新版本」的条目。
+    /// 检查完成会广播 <see cref="EventNames.ModUpdatesChecked"/> 事件。
+    /// 该方法会联网，请勿在 UI 线程调用。
+    /// </summary>
+    /// <param name="includePrerelease">是否把测试版（Beta / Alpha）也作为候选版本</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>可更新项列表；未选中版本、没有可更新项或检查失败时返回空列表</returns>
+    Task<IReadOnlyList<PluginModUpdateInfo>> CheckModUpdatesAsync(
+        bool includePrerelease = false,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 更新选中版本中指定文件名的 Mod：内部会先检查更新，再下载并替换该文件；
+    /// 旧文件自动备份到 <c>OMCL/backup/mods/&lt;版本名&gt;/&lt;时间戳&gt;/</c>，失败会自动恢复。
+    /// 没有可用更新时返回 null；每个 Mod 的更新结果都会广播 <see cref="EventNames.ModUpdated"/> 事件。
+    /// 该方法会联网并修改磁盘文件，请勿在 UI 线程调用。
+    /// </summary>
+    /// <param name="fileName">mods 目录里的文件名（含 .disabled 后缀；不确定时可用 GetMods() 的 FileName）</param>
+    /// <param name="includePrerelease">是否把测试版（Beta / Alpha）也作为候选版本</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>更新结果；没有可用更新或发生异常时返回 null</returns>
+    Task<PluginModUpdateResult?> UpdateModAsync(
+        string fileName,
+        bool includePrerelease = false,
+        CancellationToken cancellationToken = default);
 }

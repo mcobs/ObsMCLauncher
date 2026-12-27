@@ -79,11 +79,23 @@ public class ModrinthVersion
     [JsonPropertyName("id")]
     public string Id { get; set; } = "";
 
+    /// <summary>所属项目 ID（版本查询 / 哈希反查的响应里带）；旧缓存可能为空</summary>
+    [JsonPropertyName("project_id")]
+    public string ProjectId { get; set; } = "";
+
     [JsonPropertyName("name")]
     public string Name { get; set; } = "";
 
     [JsonPropertyName("version_number")]
     public string VersionNumber { get; set; } = "";
+
+    /// <summary>版本类型：release / beta / alpha；旧缓存可能为空</summary>
+    [JsonPropertyName("version_type")]
+    public string? VersionType { get; set; }
+
+    /// <summary>作者填写的更新日志（Markdown 原文）；可能为空</summary>
+    [JsonPropertyName("changelog")]
+    public string? Changelog { get; set; }
 
     [JsonPropertyName("date_published")]
     public DateTime DatePublished { get; set; }

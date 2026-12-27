@@ -623,6 +623,28 @@
                       </StackPanel>
                     </Grid>
 
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <CheckBox Content="包含测试版" IsChecked="{Binding IncludePrereleaseModUpdates}" FontSize="12"
+                                VerticalAlignment="Center" ToolTip.Tip="检查更新时也把 Beta / Alpha 测试版作为候选版本"/>
+                      <Button Classes="ghost" FontSize="12" Padding="12,5" Command="{Binding CheckModUpdatesCommand}"
+                              IsEnabled="{Binding !IsCheckingModUpdates}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <Path Data="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"
+                                Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                          <TextBlock Text="{Binding CheckModUpdatesButtonText}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="primary" FontSize="12" Padding="12,5" Command="{Binding UpdateAllModsCommand}"
+                              IsVisible="{Binding HasModUpdates}" IsEnabled="{Binding !IsUpdatingMods}">
+                        <TextBlock Text="全部更新" VerticalAlignment="Center"/>
+                      </Button>
+                      <Button Classes="ghost" FontSize="12" Padding="12,5" Content="取消" Command="{Binding CancelModUpdatesCommand}"
+                              IsVisible="{Binding IsUpdatingMods}"/>
+                      <TextBlock Text="{Binding ModUpdateStatusMessage}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"
+                                 VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                 IsVisible="{Binding ModUpdateStatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                    </StackPanel>
+
                     <ItemsControl ItemsSource="{Binding Mods}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -646,16 +668,43 @@
                                   <Border Background="{DynamicResource DangerSoftBrush}" CornerRadius="4" Padding="6,1" IsVisible="{Binding HasConflict}">
                                     <TextBlock Text="冲突" FontSize="11" Foreground="{DynamicResource DangerBrush}" FontWeight="Medium"/>
                                   </Border>
+                                  <Border Background="{DynamicResource AccentTintBrush}" CornerRadius="4" Padding="6,1" IsVisible="{Binding HasUpdate}">
+                                    <TextBlock Text="可更新" FontSize="11" Foreground="{DynamicResource AccentTextBrush}" FontWeight="Medium"/>
+                                  </Border>
+                                  <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="4" Padding="6,1" IsVisible="{Binding HasManualUpdate}"
+                                          ToolTip.Tip="{Binding UpdateStatusText}">
+                                    <TextBlock Text="需手动更新" FontSize="11" Foreground="{DynamicResource WarningBrush}" FontWeight="Medium"/>
+                                  </Border>
+                                  <Border Background="{DynamicResource AccentTintBrush}" CornerRadius="4" Padding="6,1" IsVisible="{Binding IsUpdating}">
+                                    <TextBlock Text="更新中" FontSize="11" Foreground="{DynamicResource AccentTextBrush}" FontWeight="Medium"/>
+                                  </Border>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="12">
                                   <TextBlock Text="{Binding ModId}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" IsVisible="{Binding ModId, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                                   <TextBlock Text="{Binding Version}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" IsVisible="{Binding Version, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                                   <TextBlock Text="{Binding Loader}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" IsVisible="{Binding Loader, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                  <TextBlock Text="{Binding LatestVersion, StringFormat='→ {0}'}" FontSize="11" Foreground="{DynamicResource AccentTextBrush}" FontWeight="Medium"
+                                             VerticalAlignment="Center" IsVisible="{Binding HasUpdate}"/>
                                 </StackPanel>
                                 <TextBlock Text="{Binding ConflictDescription}" FontSize="11" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" IsVisible="{Binding HasConflict}"/>
                                 <TextBlock Text="{Binding ConflictSuggestion}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" IsVisible="{Binding ConflictSuggestion, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                <TextBlock Text="{Binding UpdateChangelog, StringFormat='更新说明：{0}'}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"
+                                           TextWrapping="Wrap" IsVisible="{Binding HasUpdateChangelog}"/>
+                                <Button Classes="link" FontSize="11" Padding="0" HorizontalAlignment="Left"
+                                        Command="{Binding $parent[ItemsControl].((vm:InstanceViewModel)DataContext).OpenModUpdatePageCommand}"
+                                        CommandParameter="{Binding}"
+                                        Content="{Binding UpdateSourceText, StringFormat='在 {0} 查看'}"
+                                        IsVisible="{Binding HasUpdatePageUrl}"/>
+                                <TextBlock Text="{Binding UpdateStatusText}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"
+                                           IsVisible="{Binding UpdateStatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                               </StackPanel>
                               <StackPanel Grid.Column="2" Classes="resource-actions" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <Button Classes="ghost" FontSize="12" Padding="10,4" Foreground="{DynamicResource AccentTextBrush}"
+                                        Command="{Binding $parent[ItemsControl].((vm:InstanceViewModel)DataContext).UpdateModCommand}"
+                                        CommandParameter="{Binding}" IsVisible="{Binding HasUpdate}" IsEnabled="{Binding !IsUpdating}"
+                                        ToolTip.Tip="下载并替换为新版本（旧文件自动备份）">
+                                  <TextBlock Text="更新" VerticalAlignment="Center"/>
+                                </Button>
                                 <Button Classes="icon-ghost" Width="32" Height="32"
                                         Command="{Binding $parent[ItemsControl].((vm:InstanceViewModel)DataContext).DeleteModCommand}"
                                         CommandParameter="{Binding}" ToolTip.Tip="删除">

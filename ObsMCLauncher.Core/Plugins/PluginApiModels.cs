@@ -414,3 +414,104 @@ public class PluginShaderPackInfo
     /// <summary>光影包图标缓存文件路径；没有图标时为 null</summary>
     public string? IconPath { get; set; }
 }
+
+/// <summary>
+/// 一条可更新的 Mod 信息（<c>CheckModUpdatesAsync</c> 返回 / <c>ModUpdatesChecked</c> 事件负载）。
+/// </summary>
+public class PluginModUpdateInfo
+{
+    /// <summary>mods 目录里的文件名（含 .disabled 后缀，如果该 Mod 当前是禁用状态）</summary>
+    public string FileName { get; set; } = string.Empty;
+
+    /// <summary>模组 ID（来自模组元数据）；解析不到时为空</summary>
+    public string ModId { get; set; } = string.Empty;
+
+    /// <summary>显示名称</summary>
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>本地文件的版本号（元数据）</summary>
+    public string CurrentVersion { get; set; } = string.Empty;
+
+    /// <summary>远端最新兼容版本的版本号 / 显示名</summary>
+    public string LatestVersion { get; set; } = string.Empty;
+
+    /// <summary>来源："Modrinth" 或 "CurseForge"</summary>
+    public string Source { get; set; } = string.Empty;
+
+    /// <summary>远端项目页面地址；查不到时为空</summary>
+    public string PageUrl { get; set; } = string.Empty;
+
+    /// <summary>更新说明（目前仅 Modrinth 提供）；没有时为空</summary>
+    public string Changelog { get; set; } = string.Empty;
+
+    /// <summary>该 Mod 当前是否启用（未被 .disabled 后缀禁用）</summary>
+    public bool IsEnabled { get; set; }
+}
+
+/// <summary><c>ModUpdatesChecked</c> 事件负载：一次 Mod 更新检查完成（无论有没有可更新项都会触发）。</summary>
+public class PluginModUpdatesCheckedEventArgs
+{
+    public string VersionId { get; set; } = string.Empty;
+
+    public bool IncludePrerelease { get; set; }
+
+    /// <summary>参与本次检查的 Mod 总数</summary>
+    public int TotalMods { get; set; }
+
+    /// <summary>有可更新版本的数量</summary>
+    public int UpdateCount { get; set; }
+
+    /// <summary>Modrinth / CurseForge 都查不到来源的数量</summary>
+    public int UnrecognizedCount { get; set; }
+
+    /// <summary>查询失败的数量</summary>
+    public int FailedCount { get; set; }
+
+    /// <summary>可更新项列表</summary>
+    public List<PluginModUpdateInfo> Updates { get; set; } = new();
+}
+
+/// <summary><c>ModUpdated</c> 事件负载：单个 Mod 的更新流程结束（成功或失败都会触发；批量更新时每个 Mod 各一次）。</summary>
+public class PluginModUpdatedEventArgs
+{
+    public string VersionId { get; set; } = string.Empty;
+
+    /// <summary>更新前的文件名（与 UpdateModAsync 传入的一致）</summary>
+    public string FileName { get; set; } = string.Empty;
+
+    public string ModId { get; set; } = string.Empty;
+
+    public string ModName { get; set; } = string.Empty;
+
+    /// <summary>更新前的版本号（本地元数据）</summary>
+    public string OldVersion { get; set; } = string.Empty;
+
+    /// <summary>更新后的版本号 / 显示名（远端）</summary>
+    public string NewVersion { get; set; } = string.Empty;
+
+    public string Source { get; set; } = string.Empty;
+
+    public bool Success { get; set; }
+
+    public string? ErrorMessage { get; set; }
+}
+
+/// <summary><c>UpdateModAsync</c> 的返回值。</summary>
+public class PluginModUpdateResult
+{
+    public bool Success { get; set; }
+
+    /// <summary>更新前的文件名</summary>
+    public string FileName { get; set; } = string.Empty;
+
+    /// <summary>更新后的文件名（保留 .disabled 后缀，如果原来就是禁用状态）</summary>
+    public string NewFileName { get; set; } = string.Empty;
+
+    public string OldVersion { get; set; } = string.Empty;
+
+    public string NewVersion { get; set; } = string.Empty;
+
+    public string Source { get; set; } = string.Empty;
+
+    public string? ErrorMessage { get; set; }
+}

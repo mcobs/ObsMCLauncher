@@ -7,6 +7,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
@@ -14,9 +15,12 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ObsMCLauncher.Core.Models;
+using ObsMCLauncher.Core.Plugins;
 using ObsMCLauncher.Core.Services;
 using ObsMCLauncher.Core.Services.Accounts;
 using ObsMCLauncher.Core.Services.Minecraft;
+using ObsMCLauncher.Core.Services.Modpack;
+using ObsMCLauncher.Core.Services.ModUpdate;
 using ObsMCLauncher.Core.Utils;
 using ObsMCLauncher.Desktop.Services;
 using ObsMCLauncher.Desktop.ViewModels.Notifications;
@@ -28,6 +32,8 @@ public partial class InstanceViewModel : ViewModelBase
 {
     private readonly NotificationService _notificationService;
     private readonly DialogService _dialogService;
+    private readonly ModUpdateService _modUpdateService = new();
+    private CancellationTokenSource? _modUpdateCts;
     private ObsMCLauncher.Core.Services.Minecraft.InstalledVersion? _version;
     private string _versionPath = string.Empty;
     private bool _isLoadingConfig;
@@ -172,6 +178,43 @@ public partial class InstanceViewModel : ViewModelBase
 
     [ObservableProperty]
     private bool _isEditingDescription;
+
+    // ===== Mod 更新管理 =====
+
+    [ObservableProperty]
+    private bool _includePrereleaseModUpdates;
+
+    [ObservableProperty]
+    private bool _isCheckingModUpdates;
+
+    [ObservableProperty]
+    private bool _isUpdatingMods;
+
+    [ObservableProperty]
+    private int _modUpdateCount;
+
+    [ObservableProperty]
+    private string _modUpdateStatusMessage = string.Empty;
+
+    /// <summary>检查更新按钮文字：检查中显示状态，有可更新项时带数量。</summary>
+    public string CheckModUpdatesButtonText
+    {
+        get
+        {
+            if (IsCheckingModUpdates) return "检查中...";
+            return ModUpdateCount > 0 ? $"检查更新 ({ModUpdateCount})" : "检查更新";
+        }
+    }
+
+    public bool HasModUpdates => ModUpdateCount > 0;
+
+    partial void OnIsCheckingModUpdatesChanged(bool value) => OnPropertyChanged(nameof(CheckModUpdatesButtonText));
+
+    partial void OnModUpdateCountChanged(int value)
+    {
+        OnPropertyChanged(nameof(CheckModUpdatesButtonText));
+        OnPropertyChanged(nameof(HasModUpdates));
+    }
 
     public Action? OnCloseRequested { get; set; }
 
@@ -463,6 +506,10 @@ public partial class InstanceViewModel : ViewModelBase
         Mods.Clear();
         foreach (var m in mods) Mods.Add(m);
         HasMods = Mods.Count > 0;
+
+        // 列表重建后旧的更新检查结果已失效
+        ModUpdateCount = 0;
+        ModUpdateStatusMessage = string.Empty;
     }
 
     partial void OnSelectedGroupItemChanged(GroupListItem? value)
@@ -650,6 +697,290 @@ public partial class InstanceViewModel : ViewModelBase
     {
         await LoadModsAsync();
         _notificationService.Show("已刷新", "模组列表已重新加载", NotificationType.Success, 2);
+    }
+
+    // ==================== Mod 更新管理 ====================
+
+    [RelayCommand]
+    private async Task CheckModUpdatesAsync()
+    {
+        if (_version == null || IsCheckingModUpdates || IsUpdatingMods) return;
+
+        var request = BuildModUpdateCheckRequest();
+        if (request == null) return;
+
+        IsCheckingModUpdates = true;
+        ModUpdateStatusMessage = "正在检查 Mod 更新...";
+
+        try
+        {
+            var result = await _modUpdateService.CheckUpdatesAsync(request);
+            ApplyModUpdateResults(result);
+            ModUpdateStatusMessage = BuildModUpdateSummary(result);
+
+            PluginContext.TriggerGlobalEvent(
+                IPluginContext.EventNames.ModUpdatesChecked,
+                PluginModUpdateMapper.ToCheckedEvent(result));
+
+            if (result.UpdateCount > 0)
+            {
+                _notificationService.Show("发现 Mod 更新", $"有 {result.UpdateCount} 个 Mod 可以更新", NotificationType.Info, 3);
+            }
+            else if (result.TotalCount > 0 && result.FailedCount > 0)
+            {
+                _notificationService.Show("检查部分失败", $"{result.FailedCount} 个 Mod 查询失败，可稍后重试", NotificationType.Warning, 4);
+            }
+        }
+        catch (Exception ex)
+        {
+            ModUpdateStatusMessage = $"检查更新失败：{ex.Message}";
+            _notificationService.Show("检查更新失败", ex.Message, NotificationType.Error, 4);
+        }
+        finally
+        {
+            IsCheckingModUpdates = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task UpdateModAsync(ModInfo? mod)
+    {
+        if (mod == null || _version == null || !mod.HasUpdate || mod.IsUpdating || IsUpdatingMods) return;
+
+        var ok = await ApplyModUpdateToModAsync(mod, CancellationToken.None);
+        if (ok)
+        {
+            var displayName = mod.DisplayName;
+            await LoadModsAsync();
+            ModUpdateStatusMessage = "已更新 1 个 Mod";
+            _notificationService.Show("更新完成", $"“{displayName}” 已更新，旧文件已备份", NotificationType.Success, 3);
+        }
+        else
+        {
+            _notificationService.Show("更新失败", string.IsNullOrWhiteSpace(mod.UpdateStatusText) ? "请稍后重试" : mod.UpdateStatusText, NotificationType.Error, 4);
+        }
+    }
+
+    [RelayCommand]
+    private async Task UpdateAllModsAsync()
+    {
+        if (_version == null || IsUpdatingMods || IsCheckingModUpdates) return;
+
+        var targets = Mods.Where(m => m.HasUpdate && m.UpdateInfo != null).ToList();
+        if (targets.Count == 0)
+        {
+            ModUpdateStatusMessage = "没有可更新的 Mod";
+            return;
+        }
+
+        var preview = string.Join("\n", targets.Take(8).Select(m => $"· {m.DisplayName}：{m.Version} → {m.LatestVersion}"));
+        if (targets.Count > 8) preview += $"\n… 等共 {targets.Count} 个";
+
+        var message = $"将更新 {targets.Count} 个 Mod：\n\n{preview}\n\n旧文件会自动备份，更新失败会自动恢复。继续吗？";
+        var answer = await _dialogService.ShowQuestion("更新全部 Mod", message);
+        if (answer != DialogResult.Yes) return;
+
+        IsUpdatingMods = true;
+        ModUpdateStatusMessage = $"正在更新 Mod（0/{targets.Count}）...";
+        _modUpdateCts = new CancellationTokenSource();
+
+        var success = 0;
+        var failures = new List<string>();
+        var cancelled = false;
+
+        try
+        {
+            for (var i = 0; i < targets.Count; i++)
+            {
+                if (_modUpdateCts.IsCancellationRequested)
+                {
+                    cancelled = true;
+                    break;
+                }
+
+                var mod = targets[i];
+                ModUpdateStatusMessage = $"正在更新 Mod（{i + 1}/{targets.Count}）：{mod.DisplayName}";
+
+                try
+                {
+                    if (await ApplyModUpdateToModAsync(mod, _modUpdateCts.Token))
+                        success++;
+                    else
+                        failures.Add(mod.DisplayName);
+                }
+                catch (OperationCanceledException)
+                {
+                    cancelled = true;
+                    break;
+                }
+            }
+        }
+        finally
+        {
+            _modUpdateCts.Dispose();
+            _modUpdateCts = null;
+            IsUpdatingMods = false;
+        }
+
+        await LoadModsAsync();
+
+        var failSummary = failures.Count > 0 ? $"，失败 {failures.Count} 个" : string.Empty;
+        if (cancelled)
+        {
+            ModUpdateStatusMessage = $"已取消更新：成功 {success} 个{failSummary}";
+            _notificationService.Show("已取消更新", $"成功 {success} 个{failSummary}", NotificationType.Info, 3);
+        }
+        else
+        {
+            var failedNames = failures.Count > 0 ? $"（{string.Join("、", failures.Take(3))}{(failures.Count > 3 ? " 等" : "")}）" : string.Empty;
+            ModUpdateStatusMessage = $"更新完成：成功 {success} 个{failSummary}{failedNames}";
+            _notificationService.Show(
+                failures.Count == 0 ? "更新完成" : "部分更新失败",
+                $"成功 {success} 个{failSummary}",
+                failures.Count == 0 ? NotificationType.Success : NotificationType.Warning,
+                4);
+        }
+    }
+
+    [RelayCommand]
+    private void CancelModUpdates()
+    {
+        try
+        {
+            _modUpdateCts?.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            // 更新流程刚好结束，无需处理
+        }
+    }
+
+    [RelayCommand]
+    private void OpenModUpdatePage(ModInfo? mod)
+    {
+        var url = mod?.UpdatePageUrl;
+        if (string.IsNullOrWhiteSpace(url) || !url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return;
+
+        try
+        {
+            Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
+        }
+        catch
+        {
+            // 打开浏览器失败不影响其他操作
+        }
+    }
+
+    private ModUpdateCheckRequest? BuildModUpdateCheckRequest()
+    {
+        if (_version == null) return null;
+
+        string mcVersion;
+        try
+        {
+            var loaderInfo = ModpackLoaderResolver.Resolve(_versionPath, _version.Id);
+            mcVersion = string.IsNullOrWhiteSpace(loaderInfo.MinecraftVersion)
+                ? (_version.ActualVersionId ?? _version.Id)
+                : loaderInfo.MinecraftVersion;
+        }
+        catch
+        {
+            mcVersion = _version.ActualVersionId ?? _version.Id;
+        }
+
+        return new ModUpdateCheckRequest
+        {
+            VersionId = _version.Id,
+            ModsDirectory = Path.Combine(GetGameDirectory(), "mods"),
+            MinecraftVersion = mcVersion,
+            LoaderType = _version.LoaderType,
+            IncludePrerelease = IncludePrereleaseModUpdates
+        };
+    }
+
+    private void ApplyModUpdateResults(ModUpdateCheckResult result)
+    {
+        var lookup = new Dictionary<string, ModUpdateInfo>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in result.Items)
+        {
+            if (!string.IsNullOrEmpty(item.FilePath)) lookup[item.FilePath] = item;
+        }
+
+        foreach (var mod in Mods)
+        {
+            if (lookup.TryGetValue(mod.Path, out var info)
+                && (info.HasUpdate || info.Status == ModUpdateStatus.ManualOnly))
+            {
+                mod.SetUpdateInfo(info);
+            }
+            else
+            {
+                mod.ClearUpdateInfo();
+            }
+        }
+
+        ModUpdateCount = Mods.Count(m => m.HasUpdate);
+    }
+
+    private static string BuildModUpdateSummary(ModUpdateCheckResult result)
+    {
+        if (result.TotalCount == 0) return "这个实例的 mods 文件夹里没有 Mod";
+
+        var parts = new List<string> { $"共 {result.TotalCount} 个 Mod" };
+        if (result.UpdateCount > 0) parts.Add($"{result.UpdateCount} 个可更新");
+        if (result.UpToDateCount > 0) parts.Add($"{result.UpToDateCount} 个已是最新");
+        if (result.ManualCount > 0) parts.Add($"{result.ManualCount} 个需手动更新");
+        if (result.UnrecognizedCount > 0) parts.Add($"{result.UnrecognizedCount} 个未收录");
+        if (result.FailedCount > 0) parts.Add($"{result.FailedCount} 个查询失败");
+        return string.Join("，", parts);
+    }
+
+    /// <summary>下载并替换一个 Mod；成功返回 true，失败时把原因写进 mod.UpdateStatusText。</summary>
+    private async Task<bool> ApplyModUpdateToModAsync(ModInfo mod, CancellationToken cancellationToken)
+    {
+        if (_version == null || mod.UpdateInfo == null || !mod.HasUpdate) return false;
+
+        // 检查之后用户可能又切换过启用状态，以当前文件状态为准
+        var update = mod.UpdateInfo;
+        update.FilePath = mod.Path;
+        update.FileName = mod.FileName;
+        update.IsEnabled = mod.IsEnabled;
+
+        mod.IsUpdating = true;
+        mod.UpdateStatusText = "正在更新...";
+
+        try
+        {
+            var modsDir = Path.Combine(GetGameDirectory(), "mods");
+            var result = await _modUpdateService.ApplyUpdateAsync(_version.Id, modsDir, update, cancellationToken);
+
+            PluginContext.TriggerGlobalEvent(
+                IPluginContext.EventNames.ModUpdated,
+                PluginModUpdateMapper.ToUpdatedEvent(_version.Id, update, result));
+
+            if (result.Success)
+            {
+                mod.UpdateStatusText = "已更新";
+                return true;
+            }
+
+            mod.UpdateStatusText = string.IsNullOrWhiteSpace(result.ErrorMessage) ? "更新失败" : $"更新失败：{result.ErrorMessage}";
+            return false;
+        }
+        catch (OperationCanceledException)
+        {
+            mod.UpdateStatusText = "已取消";
+            throw;
+        }
+        catch (Exception ex)
+        {
+            mod.UpdateStatusText = $"更新失败：{ex.Message}";
+            return false;
+        }
+        finally
+        {
+            mod.IsUpdating = false;
+        }
     }
 
     [RelayCommand]
@@ -1532,6 +1863,16 @@ public class ModInfo : ObservableObject
     private string _conflictDescription = string.Empty;
     private string _conflictSuggestion = string.Empty;
 
+    // 更新检查结果（仅在 SetUpdateInfo 后有值）
+    private ModUpdateInfo? _updateInfo;
+    private bool _hasUpdate;
+    private bool _isUpdating;
+    private string _latestVersion = string.Empty;
+    private string _updateSourceText = string.Empty;
+    private string _updateChangelog = string.Empty;
+    private string _updatePageUrl = string.Empty;
+    private string _updateStatusText = string.Empty;
+
     public string Name
     {
         get => _name;
@@ -1645,6 +1986,121 @@ public class ModInfo : ObservableObject
     {
         get => _conflictSuggestion;
         set => SetProperty(ref _conflictSuggestion, value);
+    }
+
+    /// <summary>最近一次检查得到的更新信息；没有可更新内容时为 null。</summary>
+    public ModUpdateInfo? UpdateInfo
+    {
+        get => _updateInfo;
+        private set => SetProperty(ref _updateInfo, value);
+    }
+
+    /// <summary>是否有可下载的新版本。</summary>
+    public bool HasUpdate
+    {
+        get => _hasUpdate;
+        private set => SetProperty(ref _hasUpdate, value);
+    }
+
+    /// <summary>来源找到新版本但作者不允许第三方下载（需手动去网页更新）。</summary>
+    public bool HasManualUpdate => UpdateInfo?.Status == ModUpdateStatus.ManualOnly;
+
+    /// <summary>正在下载 / 替换中（禁用更新按钮并显示状态）。</summary>
+    public bool IsUpdating
+    {
+        get => _isUpdating;
+        set => SetProperty(ref _isUpdating, value);
+    }
+
+    public string LatestVersion
+    {
+        get => _latestVersion;
+        private set => SetProperty(ref _latestVersion, value);
+    }
+
+    public string UpdateSourceText
+    {
+        get => _updateSourceText;
+        private set => SetProperty(ref _updateSourceText, value);
+    }
+
+    public string UpdateChangelog
+    {
+        get => _updateChangelog;
+        private set
+        {
+            if (SetProperty(ref _updateChangelog, value))
+                OnPropertyChanged(nameof(HasUpdateChangelog));
+        }
+    }
+
+    public bool HasUpdateChangelog => !string.IsNullOrEmpty(_updateChangelog);
+
+    public string UpdatePageUrl
+    {
+        get => _updatePageUrl;
+        private set
+        {
+            if (SetProperty(ref _updatePageUrl, value))
+                OnPropertyChanged(nameof(HasUpdatePageUrl));
+        }
+    }
+
+    public bool HasUpdatePageUrl => !string.IsNullOrEmpty(_updatePageUrl);
+
+    /// <summary>行内状态文字：正在更新 / 更新失败原因 / 需手动更新的说明。</summary>
+    public string UpdateStatusText
+    {
+        get => _updateStatusText;
+        set => SetProperty(ref _updateStatusText, value);
+    }
+
+    public void SetUpdateInfo(ModUpdateInfo info)
+    {
+        UpdateInfo = info;
+        HasUpdate = info.HasUpdate;
+        LatestVersion = info.LatestVersion ?? string.Empty;
+        UpdateSourceText = info.Source switch
+        {
+            ModUpdateSource.Modrinth => "Modrinth",
+            ModUpdateSource.CurseForge => "CurseForge",
+            _ => string.Empty
+        };
+        UpdateChangelog = BuildChangelogSummary(info.Changelog);
+        UpdatePageUrl = info.PageUrl ?? string.Empty;
+        UpdateStatusText = info.Status == ModUpdateStatus.ManualOnly
+            ? (string.IsNullOrWhiteSpace(info.ErrorMessage) ? "请到来源页面手动下载新版本" : info.ErrorMessage!)
+            : string.Empty;
+        OnPropertyChanged(nameof(HasManualUpdate));
+    }
+
+    public void ClearUpdateInfo()
+    {
+        UpdateInfo = null;
+        HasUpdate = false;
+        LatestVersion = string.Empty;
+        UpdateSourceText = string.Empty;
+        UpdateChangelog = string.Empty;
+        UpdatePageUrl = string.Empty;
+        UpdateStatusText = string.Empty;
+        OnPropertyChanged(nameof(HasManualUpdate));
+    }
+
+    /// <summary>把 Markdown 更新日志压成一段不超过 220 字的纯文本摘要，供行内展示。</summary>
+    private static string BuildChangelogSummary(string? changelog)
+    {
+        if (string.IsNullOrWhiteSpace(changelog)) return string.Empty;
+
+        var lines = changelog
+            .Replace("\r\n", "\n")
+            .Replace('\r', '\n')
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(l => l.TrimStart('#', '-', '*', '+', '>', ' ', '\t').Trim())
+            .Where(l => l.Length > 0);
+
+        var summary = string.Join(" ", lines);
+        const int maxLength = 220;
+        return summary.Length <= maxLength ? summary : summary[..maxLength].TrimEnd() + "…";
     }
 }
 
