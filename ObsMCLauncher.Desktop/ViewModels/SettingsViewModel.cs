@@ -23,6 +23,7 @@ using ObsMCLauncher.Core.Models;
 using ObsMCLauncher.Core.Services;
 using ObsMCLauncher.Core.Services.Download;
 using ObsMCLauncher.Core.Services.Mirror;
+using ObsMCLauncher.Core.Services.Proxy;
 using ObsMCLauncher.Core.Utils;
 using ObsMCLauncher.Desktop.Models;
 using ObsMCLauncher.Desktop.Services;
@@ -99,6 +100,7 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
     {
         _isInitializing = true;
         _config = LauncherConfig.Load();
+        _proxyPortText = _config.ProxyPort > 0 ? _config.ProxyPort.ToString() : string.Empty;
 
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(ThemeMode)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(AccentColor)));
@@ -141,6 +143,13 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(EnableFileHashVerification)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(CloseAfterLaunch)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(AutoBackupWorldsOnExit)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyMode)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsCustomProxy)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyType)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyHost)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyPortText)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyHint)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyTestStatus)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(GameDirectoryLocation)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(CustomGameDirectory)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsCustomGameDirectory)));
@@ -172,6 +181,9 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
 
     private LauncherConfig _config;
     private HomeViewModel? _homeViewModel;
+    private string _proxyPortText = string.Empty;
+    private string _proxyTestStatus = string.Empty;
+    private bool _isTestingProxy;
 
     /// <summary>主页自定义编辑器的视图模型（复用主页数据，改动直接生效）</summary>
     public SettingsHomeViewModel SettingsHome => _settingsHome ??= new SettingsHomeViewModel(_homeViewModel!);
@@ -190,10 +202,13 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
         GameDirectoryTypeOptions = new ObservableCollection<GameDirectoryType>((GameDirectoryType[])Enum.GetValues(typeof(GameDirectoryType)));
         MaxDownloadThreadsOptions = new ObservableCollection<int> { 4, 8, 16, 32, 64 };
         UpdateChannelOptions = new ObservableCollection<UpdateChannel>((UpdateChannel[])Enum.GetValues(typeof(UpdateChannel)));
+        ProxyModeOptions = new ObservableCollection<ProxyMode>((ProxyMode[])Enum.GetValues(typeof(ProxyMode)));
+        ProxyTypeOptions = new ObservableCollection<ProxyType>((ProxyType[])Enum.GetValues(typeof(ProxyType)));
         JavaOptions = new ObservableCollection<JavaOption>();
 
         _isInitializing = true;
         _config = LauncherConfig.Load();
+        _proxyPortText = _config.ProxyPort > 0 ? _config.ProxyPort.ToString() : string.Empty;
 
         JvmArgumentsEditor = new JvmArgumentsEditorViewModel
         {
@@ -297,6 +312,10 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
     public IRelayCommand<string> SelectTabCommand { get; }
 
     public ObservableCollection<DownloadSource> DownloadSourceOptions { get; }
+
+    public ObservableCollection<ProxyMode> ProxyModeOptions { get; }
+
+    public ObservableCollection<ProxyType> ProxyTypeOptions { get; }
 
     public ObservableCollection<MirrorSourceMode> MirrorSourceModeOptions { get; }
 
@@ -1579,6 +1598,163 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
         }
     }
 
+    // ===== 网络代理 =====
+
+    public ProxyMode ProxyMode
+    {
+        get => _config.ProxyMode;
+        set
+        {
+            if (_config.ProxyMode != value)
+            {
+                _config.ProxyMode = value;
+                OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyMode)));
+                OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsCustomProxy)));
+                OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyHint)));
+                ProxyTestStatus = string.Empty;
+                AutoSave();
+            }
+        }
+    }
+
+    public bool IsCustomProxy => ProxyMode == ProxyMode.Custom;
+
+    public ProxyType ProxyType
+    {
+        get => _config.ProxyType;
+        set
+        {
+            if (_config.ProxyType != value)
+            {
+                _config.ProxyType = value;
+                OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyType)));
+                OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyHint)));
+                ProxyTestStatus = string.Empty;
+                AutoSave();
+            }
+        }
+    }
+
+    public string ProxyHost
+    {
+        get => _config.ProxyHost;
+        set
+        {
+            var text = value ?? string.Empty;
+            if (_config.ProxyHost != text)
+            {
+                _config.ProxyHost = text;
+                OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyHost)));
+                OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyHint)));
+                ProxyTestStatus = string.Empty;
+                AutoSave();
+            }
+        }
+    }
+
+    public string ProxyPortText
+    {
+        get => _proxyPortText;
+        set
+        {
+            var text = value ?? string.Empty;
+            if (_proxyPortText == text) return;
+
+            _proxyPortText = text;
+            OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyPortText)));
+            OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyHint)));
+            ProxyTestStatus = string.Empty;
+
+            if (int.TryParse(text.Trim(), out var port) && port >= 1 && port <= 65535)
+            {
+                if (_config.ProxyPort != port)
+                {
+                    _config.ProxyPort = port;
+                    AutoSave();
+                }
+            }
+        }
+    }
+
+    /// <summary>代理模式说明 / 当前配置校验提示。</summary>
+    public string ProxyHint
+    {
+        get
+        {
+            switch (ProxyMode)
+            {
+                case ProxyMode.System:
+                    return "跟随系统代理设置，行为与之前一致";
+                case ProxyMode.Direct:
+                    return "不使用代理，所有请求直连";
+                default:
+                    if (!ProxyManager.ValidateHost(ProxyHost, out var hostError)) return hostError;
+                    if (!int.TryParse(ProxyPortText.Trim(), out var port) || port < 1 || port > 65535)
+                        return "代理端口需在 1–65535 之间";
+                    return $"将通过 {ProxyManager.BuildProxyAddress(ProxyType, ProxyHost, port)} 访问下载、资源查询与更新";
+            }
+        }
+    }
+
+    public string ProxyTestStatus
+    {
+        get => _proxyTestStatus;
+        set
+        {
+            if (_proxyTestStatus != value)
+            {
+                _proxyTestStatus = value;
+                OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyTestStatus)));
+            }
+        }
+    }
+
+    public bool IsTestingProxy
+    {
+        get => _isTestingProxy;
+        set
+        {
+            if (_isTestingProxy != value)
+            {
+                _isTestingProxy = value;
+                OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsTestingProxy)));
+            }
+        }
+    }
+
+    [RelayCommand]
+    private async Task TestProxyAsync()
+    {
+        if (IsTestingProxy) return;
+
+        var port = int.TryParse(ProxyPortText.Trim(), out var parsed) ? parsed : 0;
+        var testConfig = new LauncherConfig
+        {
+            ProxyMode = ProxyMode,
+            ProxyType = ProxyType,
+            ProxyHost = (ProxyHost ?? string.Empty).Trim(),
+            ProxyPort = port
+        };
+
+        IsTestingProxy = true;
+        ProxyTestStatus = "正在测试连接...";
+        try
+        {
+            var (success, message, _) = await ProxyManager.TestConnectionAsync(testConfig);
+            ProxyTestStatus = message;
+            _notificationService.Show(success ? "代理连接正常" : "代理连接失败", message,
+                success ? NotificationType.Success : NotificationType.Error, 3);
+        }
+        catch (Exception ex)
+        {
+            ProxyTestStatus = $"连接失败：{ex.Message}";
+        }
+        finally
+        {
+            IsTestingProxy = false;
+        }
+    }
+
     public bool CloseAfterLaunch
     {
         get => _config.CloseAfterLaunch;
@@ -2076,6 +2252,13 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(EnableFileHashVerification)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(CloseAfterLaunch)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(AutoBackupWorldsOnExit)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyMode)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsCustomProxy)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyType)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyHost)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyPortText)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyHint)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyTestStatus)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(GameDirectoryLocation)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(CustomGameDirectory)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsCustomGameDirectory)));

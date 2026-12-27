@@ -452,6 +452,31 @@ public class PluginContext : IPluginContext
         }
     }
 
+    public PluginProxySettings GetProxySettings()
+    {
+        try
+        {
+            var config = ConfigProvider();
+            return new PluginProxySettings
+            {
+                Mode = config.ProxyMode switch
+                {
+                    ProxyMode.Direct => "Direct",
+                    ProxyMode.Custom => "Custom",
+                    _ => "System"
+                },
+                Type = config.ProxyType == ProxyType.Socks5 ? "Socks5" : "Http",
+                Host = (config.ProxyHost ?? string.Empty).Trim(),
+                Port = config.ProxyPort
+            };
+        }
+        catch (Exception ex)
+        {
+            DebugLogger.Error("PluginContext", $"获取代理设置异常: {ex.Message}");
+            return new PluginProxySettings();
+        }
+    }
+
     // ==================== 版本内容 API（选中版本） ====================
     // 与崩溃 API 一样全在 Core 内完成：只读配置 + 扫描目录，不依赖桌面层接线，可无 UI 单测。
     // 都是同步 IO（模组首次扫描会解压 jar），插件应自行放到后台线程调用，避免卡住 UI。

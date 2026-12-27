@@ -98,6 +98,27 @@ public class EnumToChineseTextConverter : IValueConverter, IMultiValueConverter
             };
         }
 
+        if (value is ProxyMode proxyMode)
+        {
+            return proxyMode switch
+            {
+                ProxyMode.System => "跟随系统",
+                ProxyMode.Direct => "不使用代理",
+                ProxyMode.Custom => "自定义代理",
+                _ => proxyMode.ToString()
+            };
+        }
+
+        if (value is ProxyType proxyType)
+        {
+            return proxyType switch
+            {
+                ProxyType.Http => "HTTP",
+                ProxyType.Socks5 => "SOCKS5",
+                _ => proxyType.ToString()
+            };
+        }
+
         return value?.ToString();
     }
 

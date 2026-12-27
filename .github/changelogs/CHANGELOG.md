@@ -7,6 +7,8 @@
 - 【插件】新增 Mod 更新 API：`CheckModUpdatesAsync` / `UpdateModAsync` 与 `ModUpdatesChecked` / `ModUpdated` 事件（插件 API 版本 `1.2.0`）
 - 【实例】资源管理的存档列表新增「备份 / 备份记录 / 导入存档」：可立即备份、列出历史备份并还原（还原前自动备份当前存档，游戏运行中不可用）、导出 zip、二次确认删除、导入含 `level.dat` 的 zip；备份存于 `OMCL/backup/saves/<实例名>/<存档名>/`，每个存档保留最近 5 份；「设置 → 游戏」新增「退出游戏后自动备份存档」（默认关闭，只备份本次有改动的存档）
 - 【插件】新增存档备份 API：`GetWorldBackups` / `BackupWorldAsync` / `RestoreWorldBackupAsync` 与 `WorldBackupCreated` / `WorldBackupRestored` 事件（插件 API 版本 `1.2.0`）
+- 【设置】通用设置新增「网络」分组：代理模式支持跟随系统 / 不使用代理 / 自定义 HTTP 或 SOCKS5 代理，可填主机端口并「测试连接」；只影响启动器自身请求（下载、资源查询、Mod 更新、插件市场、启动器更新），保存后立即生效，游戏内联机不受影响
+- 【插件】新增 `GetProxySettings` 只读查询当前代理设置（模式 / 类型 / 主机 / 端口，不含凭据；插件 API 版本 `1.2.0`）
 
 ## [v1.1.3] - 2026-12-27
 

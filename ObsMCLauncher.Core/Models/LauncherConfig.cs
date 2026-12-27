@@ -4,6 +4,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ObsMCLauncher.Core.Services;
+using ObsMCLauncher.Core.Services.Proxy;
 using ObsMCLauncher.Core.Utils;
 
 namespace ObsMCLauncher.Core.Models;
@@ -180,6 +181,18 @@ public class LauncherConfig
     public bool SkipSslValidation { get; set; } = false;
 
     public bool EnableFileHashVerification { get; set; } = true;
+
+    // ===== 网络代理 =====
+
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public ProxyMode ProxyMode { get; set; } = ProxyMode.System;
+
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public ProxyType ProxyType { get; set; } = ProxyType.Http;
+
+    public string ProxyHost { get; set; } = "";
+
+    public int ProxyPort { get; set; } = 7890;
 
     public int ThemeMode { get; set; } = 0;
 
@@ -364,6 +377,16 @@ public class LauncherConfig
 
         _currentConfigPath = configPath;
         FileHashVerifier.InvalidateCache();
+
+        // 代理设置改动立即生效（HttpClient 通过 ProxyManager 动态读取快照）
+        try
+        {
+            ProxyManager.ApplyConfig(this);
+        }
+        catch
+        {
+            // 同步代理快照失败不影响配置保存本身
+        }
     }
 
     public static LauncherConfig Load()

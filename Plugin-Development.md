@@ -319,6 +319,7 @@ namespace ObsMCLauncher.Core.Plugins
         PluginLaunchSettings GetLaunchSettings();
         string GetVersionRunDirectory(string versionId);
         IReadOnlyList<PluginDownloadTaskStatus> GetDownloadTasks();
+        PluginProxySettings GetProxySettings(); // 1.2.0+
 
         // 选中版本的内容（见 8，均为 1.1.2+）
         IReadOnlyList<PluginModInfo> GetMods();
@@ -377,6 +378,7 @@ namespace ObsMCLauncher.Core.Plugins
 | 查询 | `GetGameStatus` | 游戏进程运行状态 | `1.1.1` | [8](#8-日志与配置) |
 | 查询 | `GetLaunchSettings` | 当前启动设置（内存/JVM/Java 路径） | `1.1.1` | [8](#8-日志与配置) |
 | 查询 | `GetVersionRunDirectory` | 指定版本的运行目录（按隔离设置解析） | `1.1.1` | [8](#8-日志与配置) |
+| 查询 | `GetProxySettings` | 当前网络代理设置（模式 / 类型 / 主机 / 端口，不含凭据） | `1.2.0` | [8](#8-日志与配置) |
 | 版本内容 | `GetMods` | 选中版本的模组列表 | `1.1.2` | [8](#8-日志与配置) |
 | 版本内容 | `GetWorlds` | 选中版本的存档（世界）列表 | `1.1.2` | [8](#8-日志与配置) |
 | 版本内容 | `GetResourcePacks` | 选中版本的材质包列表 | `1.1.2` | [8](#8-日志与配置) |
@@ -1752,6 +1754,29 @@ foreach (var task in context.GetDownloadTasks().Where(t => t.Status == "Download
 {
     context.LogMessage(PluginLogLevel.Info, $"{task.TaskName}：{task.Progress:F1}%");
 }
+```
+
+#### 查询网络代理设置
+
+> 引入版本：`1.2.0`
+
+```csharp
+PluginProxySettings GetProxySettings();
+```
+
+返回启动器当前的代理设置（只读快照，不含任何凭据）。这些设置只影响启动器自身的请求（下载、资源查询、Mod 更新、插件市场、启动器更新等），游戏进程内联机不走启动器代理。
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `Mode` | `string` | `System`（跟随系统）/ `Direct`（不使用代理）/ `Custom`（自定义） |
+| `Type` | `string` | `Http` 或 `Socks5`（`Mode` 不是 Custom 时也返回已保存的类型） |
+| `Host` | `string` | 自定义代理主机（`Mode` 不是 Custom 时也返回已保存的值） |
+| `Port` | `int` | 自定义代理端口 |
+
+```csharp
+var proxy = context.GetProxySettings();
+context.LogMessage(PluginLogLevel.Info,
+    proxy.Mode == "Custom" ? $"当前走 {proxy.Type} 代理 {proxy.Host}:{proxy.Port}" : $"代理模式：{proxy.Mode}");
 ```
 
 ---

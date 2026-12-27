@@ -11,6 +11,8 @@
 - 【插件】新增 Mod 更新 API（插件 API 版本 `1.2.0`）：`CheckModUpdatesAsync` 检查选中版本的 Mod 更新并返回可更新项，`UpdateModAsync` 检查并更新指定 Mod（旧文件自动备份、失败自动恢复）；新增 `ModUpdatesChecked`（检查完成，负载 `PluginModUpdatesCheckedEventArgs`）与 `ModUpdated`（单个 Mod 更新结束，负载 `PluginModUpdatedEventArgs`）事件，界面上的检查与批量更新同样会广播这两个事件
 - 【实例】资源管理的存档列表新增备份与还原：行内「备份」把存档打包成 zip 存到 `OMCL/backup/saves/<实例名>/<存档名>/<时间戳>.zip`（跳过 `session.lock`，每个存档保留最近 5 份），行内「备份记录」弹窗按时间列出备份，可还原（还原前自动把当前存档再备份一份；游戏运行中不可用）、导出为 zip、二次确认删除；列表顶部新增「导入存档」，接受根目录含 `level.dat` 或套一层文件夹的 zip，同名时自动改名为 `xxx-2` 而不是覆盖，解压经安全校验防止路径穿越；「设置 → 游戏 → 启动选项」新增「退出游戏后自动备份存档」（默认关闭，只备份本次游戏中有改动的存档，需要启动器在游戏退出时仍在运行）
 - 【插件】新增存档备份 API（插件 API 版本 `1.2.0`）：`GetWorldBackups` 列出选中版本某个存档的全部备份，`BackupWorldAsync` 创建备份，`RestoreWorldBackupAsync` 用指定备份还原（先自动备份当前存档，游戏运行中会失败）；新增 `WorldBackupCreated`（备份完成，负载 `PluginWorldBackupCreatedEventArgs`）与 `WorldBackupRestored`（还原结束，负载 `PluginWorldBackupRestoredEventArgs`）事件，手动备份、还原与退出游戏后的自动备份都会触发
+- 【设置】通用设置新增「网络」分组：代理模式可选跟随系统（默认）/ 不使用代理 / 自定义代理，自定义支持 HTTP 与 SOCKS5，可填主机与端口，并有「测试连接」按钮（探测 Modrinth 轻量接口，显示延迟或失败原因）；设置只影响启动器自身请求（游戏与资源下载、资源查询、Mod 更新、插件市场、启动器更新、社区镜像），不影响游戏进程直连服务器；保存后立即生效，无需重启或重建各处 HTTP 客户端；主机与端口不合法时给出校验提示，自定义配置无效时退化为直连
+- 【插件】新增 `GetProxySettings`（插件 API 版本 `1.2.0`）：只读查询启动器当前网络代理设置，返回 `Mode`（`System` / `Direct` / `Custom`）、`Type`（`Http` / `Socks5`）、`Host`、`Port`，不含任何凭据
 
 ## [v1.1.3] - 2026-12-27
 

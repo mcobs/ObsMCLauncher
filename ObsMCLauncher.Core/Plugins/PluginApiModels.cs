@@ -579,3 +579,22 @@ public class PluginWorldBackupRestoredEventArgs
 
     public string? ErrorMessage { get; set; }
 }
+
+/// <summary>
+/// 启动器当前的网络代理设置（只读快照）。仅包含启动器自身请求使用的代理；
+/// 游戏进程内直连服务器不受此设置影响。
+/// </summary>
+public class PluginProxySettings
+{
+    /// <summary>代理模式："System"（跟随系统）/ "Direct"（不使用代理）/ "Custom"（自定义）</summary>
+    public string Mode { get; set; } = "System";
+
+    /// <summary>自定义代理类型："Http" 或 "Socks5"（Mode 不是 Custom 时为当前保存的类型）</summary>
+    public string Type { get; set; } = "Http";
+
+    /// <summary>自定义代理主机（Mode 不是 Custom 时也返回已保存的值）</summary>
+    public string Host { get; set; } = string.Empty;
+
+    /// <summary>自定义代理端口</summary>
+    public int Port { get; set; }
+}

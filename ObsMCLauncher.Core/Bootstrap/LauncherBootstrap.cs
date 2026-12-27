@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using ObsMCLauncher.Core.Services;
+using ObsMCLauncher.Core.Services.Proxy;
 using ObsMCLauncher.Core.Utils;
 
 namespace ObsMCLauncher.Core.Bootstrap;
@@ -12,6 +13,9 @@ public static class LauncherBootstrap
         // 必须在任何代码读写 OMCL 之前：macOS/AppImage 下数据根可能从程序目录换到用户目录
         LegacyDataMigration.MigrateIfDataRootChanged();
         EnsureOmclDirectories();
+
+        // 安装全局代理（默认跟随系统，行为与原来一致）；要在任何 HttpClient 发请求之前
+        ProxyManager.Install();
     }
 
     private static void EnsureOmclDirectories()

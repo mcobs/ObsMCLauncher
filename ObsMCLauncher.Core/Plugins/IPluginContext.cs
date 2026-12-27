@@ -391,6 +391,13 @@ public interface IPluginContext
     string GetVersionRunDirectory(string versionId);
 
     /// <summary>
+    /// 获取启动器当前的网络代理设置（只读快照，不含任何凭据）。
+    /// 仅涉及启动器自身的请求（下载、资源查询、更新等）；游戏进程直连服务器不受影响。
+    /// </summary>
+    /// <returns>代理设置；当前模式为 <c>System</c> 时 Host / Port 仍是已保存的自定义代理值</returns>
+    PluginProxySettings GetProxySettings();
+
+    /// <summary>
     /// 获取选中版本的模组列表（只读快照），对应运行目录下的 mods。
     /// 已启用的 .jar 与禁用的 .jar.disabled 都会返回，用 <see cref="PluginModInfo.IsEnabled"/> 区分。
     /// </summary>
