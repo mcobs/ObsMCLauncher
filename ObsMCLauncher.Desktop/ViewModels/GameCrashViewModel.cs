@@ -80,7 +80,7 @@ public partial class GameCrashViewModel : ViewModelBase
 
     // ---- 头部信息 ----
 
-    public string VersionText => $"版本 {_info.VersionId}";
+    public string VersionText => _info.VersionId;
 
     public string ExitCodeText => $"{_info.ExitCode}（{DescribeExitCode(_info.ExitCode)}）";
 

@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ObsMCLauncher.Desktop.ViewModels"
              xmlns:views="using:ObsMCLauncher.Desktop.Views"
@@ -78,21 +78,21 @@
 
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
                       Margin="16,0,0,0" VerticalAlignment="Center">
-            <TextBlock Text="{Binding VersionId}" FontSize="20" FontWeight="SemiBold"
+            <TextBlock Text="{Binding VersionId}" FontSize="20" FontWeight="Medium"
                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
 
-            <Border Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="10"
-                    Padding="10,3" VerticalAlignment="Center" ToolTip.Tip="实际版本">
+            <Border Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="4"
+                    Padding="6,2" VerticalAlignment="Center" ToolTip.Tip="实际版本">
               <TextBlock Text="{Binding ActualVersion}" FontSize="11"
                          Foreground="{DynamicResource TextSecondaryBrush}"/>
             </Border>
-            <Border Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="10"
-                    Padding="10,3" VerticalAlignment="Center" ToolTip.Tip="版本类型">
+            <Border Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="4"
+                    Padding="6,2" VerticalAlignment="Center" ToolTip.Tip="版本类型">
               <TextBlock Text="{Binding VersionType}" FontSize="11"
                          Foreground="{DynamicResource TextSecondaryBrush}"/>
             </Border>
-            <Border Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="10"
-                    Padding="10,3" VerticalAlignment="Center" ToolTip.Tip="上次游玩">
+            <Border Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="4"
+                    Padding="6,2" VerticalAlignment="Center" ToolTip.Tip="上次游玩">
               <TextBlock Text="{Binding LastPlayed}" FontSize="11"
                          Foreground="{DynamicResource TextSecondaryBrush}"/>
             </Border>
@@ -120,7 +120,7 @@
 
               <!-- ===== 版本 Hero ===== -->
               <Border Background="{DynamicResource LayerFillColorPrimaryBrush}"
-                      CornerRadius="12" Padding="20"
+                      CornerRadius="{DynamicResource CardCornerRadius}" Padding="20"
                       BorderThickness="1" BorderBrush="{DynamicResource CardBorderBrush}">
                 <StackPanel Spacing="14">
 
@@ -135,12 +135,12 @@
 
                     <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center" Spacing="4">
                       <StackPanel Orientation="Horizontal" Spacing="10">
-                        <TextBlock Text="{Binding VersionId}" FontSize="16" FontWeight="SemiBold"
+                        <TextBlock Text="{Binding VersionId}" FontSize="16" FontWeight="Medium"
                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                        <Border Background="{DynamicResource PrimarySoftBrush}" CornerRadius="9"
-                                Padding="9,2" VerticalAlignment="Center">
-                          <TextBlock Text="{Binding VersionType}" FontSize="11" FontWeight="SemiBold"
-                                     Foreground="{DynamicResource AccentBrush}"/>
+                        <Border Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="4"
+                                Padding="6,2" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding VersionType}" FontSize="11" FontWeight="Medium"
+                                     Foreground="{DynamicResource TextSecondaryBrush}"/>
                         </Border>
                       </StackPanel>
                       <TextBlock Text="{Binding Description}" FontSize="12"
@@ -158,7 +158,7 @@
                   <!-- 编辑描述：就地展开，不弹窗 -->
                   <StackPanel Spacing="10" IsVisible="{Binding IsEditingDescription}">
                     <TextBox Text="{Binding EditingDescription}" AcceptsReturn="True" TextWrapping="Wrap"
-                             Watermark="输入版本描述..." MinHeight="72"/>
+                             Watermark="输入版本描述" MinHeight="72"/>
                     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
                       <Button Content="取消" Classes="ghost" FontSize="12" Padding="12,5"
                               Command="{Binding CancelEditDescriptionCommand}"/>
@@ -172,17 +172,17 @@
                   <Grid ColumnDefinitions="*,*,*">
                     <StackPanel Spacing="3">
                       <TextBlock Text="实际版本" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
-                      <TextBlock Text="{Binding ActualVersion}" FontSize="14" FontWeight="SemiBold"
+                      <TextBlock Text="{Binding ActualVersion}" FontSize="14" FontWeight="Medium"
                                  TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Spacing="3" Margin="24,0,0,0">
                       <TextBlock Text="版本类型" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
-                      <TextBlock Text="{Binding VersionType}" FontSize="14" FontWeight="SemiBold"
+                      <TextBlock Text="{Binding VersionType}" FontSize="14" FontWeight="Medium"
                                  TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" Spacing="3" Margin="24,0,0,0">
                       <TextBlock Text="上次游玩" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
-                      <TextBlock Text="{Binding LastPlayed}" FontSize="14" FontWeight="SemiBold"
+                      <TextBlock Text="{Binding LastPlayed}" FontSize="14" FontWeight="Medium"
                                  TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                   </Grid>
@@ -194,35 +194,35 @@
                 <TextBlock Text="快捷操作" FontSize="12" FontWeight="Medium"
                            Foreground="{DynamicResource TextTertiaryBrush}"/>
                 <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
-                  <Button Grid.Column="0" Classes="secondary" Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  <Button Grid.Column="0" Classes="secondary" Height="40" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                           Command="{Binding OpenModsFolderCommand}" ToolTip.Tip="打开 Mod 文件夹">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <Path Data="M20 6H12L10 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V8C22 6.9 21.1 6 20 6M20 18H4V8H20V18Z"
-                            Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                            Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                       <TextBlock Text="Mod" FontSize="13" VerticalAlignment="Center"/>
                     </StackPanel>
                   </Button>
-                  <Button Grid.Column="1" Classes="secondary" Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  <Button Grid.Column="1" Classes="secondary" Height="40" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                           Command="{Binding OpenShaderPacksFolderCommand}" ToolTip.Tip="打开光影文件夹">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <Path Data="M21 3H3C1.9 3 1 3.9 1 5V19C1 20.1 1.9 21 3 21H21C22.1 21 23 20.1 23 19V5C23 3.9 22.1 3 21 3M21 19H3V5H21V19M7.5 13.5L10 16.5L14 11.5L19 17H5L7.5 13.5Z"
-                            Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                            Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                       <TextBlock Text="光影" FontSize="13" VerticalAlignment="Center"/>
                     </StackPanel>
                   </Button>
-                  <Button Grid.Column="2" Classes="secondary" Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  <Button Grid.Column="2" Classes="secondary" Height="40" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                           Command="{Binding OpenResourcePacksFolderCommand}" ToolTip.Tip="打开材质包文件夹">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <Path Data="M11 21h2v-3h-2v3zM5 21h2v-3H5v3zM17 21h2v-3h-2v3zM5 17h2v-3H5v3zM17 17h2v-3h-2v3zM5 13h2v-3H5v3zM17 13h2v-3h-2v3zM11 17h2v-3h-2v3zM11 13h2v-3h-2v3zM11 9h2V6h2V4h-2V1h-2v3H9v2h2v3z"
-                            Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                            Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                       <TextBlock Text="材质包" FontSize="13" VerticalAlignment="Center"/>
                     </StackPanel>
                   </Button>
-                  <Button Grid.Column="3" Classes="secondary" Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  <Button Grid.Column="3" Classes="secondary" Height="40" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                           Command="{Binding OpenConfigFolderCommand}" ToolTip.Tip="打开配置文件夹">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <Path Data="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"
-                            Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                            Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                       <TextBlock Text="配置" FontSize="13" VerticalAlignment="Center"/>
                     </StackPanel>
                   </Button>
@@ -335,9 +335,9 @@
                     <!-- 最大内存 -->
                     <StackPanel Spacing="6">
                       <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="最大内存" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text="最大内存" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"/>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                          <TextBlock Text="{Binding CustomMaxMemory}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                          <TextBlock Text="{Binding CustomMaxMemory}" FontSize="14" FontWeight="Medium" Foreground="{DynamicResource AccentTextBrush}"/>
                           <TextBlock Text="MB" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
                       </Grid>
@@ -355,9 +355,9 @@
                     <!-- 最小内存 -->
                     <StackPanel Spacing="6">
                       <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="最小内存" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text="最小内存" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"/>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                          <TextBlock Text="{Binding CustomMinMemory}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                          <TextBlock Text="{Binding CustomMinMemory}" FontSize="14" FontWeight="Medium" Foreground="{DynamicResource AccentTextBrush}"/>
                           <TextBlock Text="MB" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
                       </Grid>
@@ -402,7 +402,7 @@
                   <StackPanel Spacing="10" IsVisible="{Binding UseCustomJava}">
                     <ComboBox ItemsSource="{Binding JavaOptions}"
                               SelectedItem="{Binding SelectedJavaOption}"
-                              PlaceholderText="请选择 Java（扫描系统已安装的运行时）..."
+                              PlaceholderText="请选择 Java（扫描系统已安装的运行时）"
                               HorizontalAlignment="Stretch"
                               FontSize="12">
                       <ComboBox.ItemTemplate>
@@ -530,7 +530,7 @@
                   <StackPanel Spacing="12">
                     <Grid ColumnDefinitions="*,Auto">
                       <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock Text="存档" FontSize="16" FontWeight="SemiBold"/>
+                        <TextBlock Text="存档" FontSize="16" FontWeight="Medium"/>
                         <TextBlock Text="这个版本里的世界列表" FontSize="11"
                                    Foreground="{DynamicResource TextTertiaryBrush}"/>
                       </StackPanel>
@@ -538,7 +538,7 @@
                               VerticalAlignment="Center"
                               Command="{Binding OpenSavesFolderCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                          <Path Data="M20 6H12L10 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V8C22 6.9 21.1 6 20 6M20 18H4V8H20V18Z" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                          <Path Data="M20 6H12L10 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V8C22 6.9 21.1 6 20 6M20 18H4V8H20V18Z" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                           <TextBlock Text="打开文件夹" VerticalAlignment="Center"/>
                         </StackPanel>
                       </Button>
@@ -561,7 +561,7 @@
                                       ClipToBounds="True">
                                 <Panel>
                                   <Path Data="M12 2C6.48 2 2 6.48 2 12S6.48 22 12 22 22 17.52 22 12 17.52 2 12 2M12 20C7.59 20 4 16.41 4 12S7.59 4 12 4 20 7.59 20 12 16.41 20 12 20M11 7H13V13H11V7M11 15H13V17H11V15Z"
-                                        Width="24" Height="24" Stretch="Uniform" Fill="{DynamicResource AccentBrush}"
+                                        Width="24" Height="24" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}"
                                         HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.6"/>
                                   <Image Source="{Binding IconPath, Converter={x:Static converters:FilePathToBitmapConverter.Instance}}"
                                          Stretch="UniformToFill"/>
@@ -603,20 +603,20 @@
                   <StackPanel Spacing="12">
                     <Grid ColumnDefinitions="*,Auto">
                       <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock Text="Mod" FontSize="16" FontWeight="SemiBold"/>
+                        <TextBlock Text="Mod" FontSize="16" FontWeight="Medium"/>
                         <TextBlock Text="开关这个版本里已安装的 Mod" FontSize="11"
                                    Foreground="{DynamicResource TextTertiaryBrush}"/>
                       </StackPanel>
                       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                         <Button Classes="ghost" FontSize="12" Padding="12,5" Command="{Binding RefreshModsCommand}">
                           <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Path Data="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                            <Path Data="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                             <TextBlock Text="刷新" VerticalAlignment="Center"/>
                           </StackPanel>
                         </Button>
                         <Button Classes="ghost" FontSize="12" Padding="12,5" Command="{Binding OpenModsFolderCommand}">
                           <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Path Data="M20 6H12L10 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V8C22 6.9 21.1 6 20 6M20 18H4V8H20V18Z" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                            <Path Data="M20 6H12L10 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V8C22 6.9 21.1 6 20 6M20 18H4V8H20V18Z" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                             <TextBlock Text="打开文件夹" VerticalAlignment="Center"/>
                           </StackPanel>
                         </Button>
@@ -644,7 +644,7 @@
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                   <TextBlock Text="{Binding FileName}" FontSize="13" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
                                   <Border Background="{DynamicResource DangerSoftBrush}" CornerRadius="4" Padding="6,1" IsVisible="{Binding HasConflict}">
-                                    <TextBlock Text="冲突" FontSize="11" Foreground="{DynamicResource DangerBrush}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="冲突" FontSize="11" Foreground="{DynamicResource DangerBrush}" FontWeight="Medium"/>
                                   </Border>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="12">
@@ -683,20 +683,20 @@
                   <StackPanel Spacing="12">
                     <Grid ColumnDefinitions="*,Auto">
                       <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock Text="材质包" FontSize="16" FontWeight="SemiBold"/>
+                        <TextBlock Text="材质包" FontSize="16" FontWeight="Medium"/>
                         <TextBlock Text="开关 resourcepacks 里的材质包" FontSize="11"
                                    Foreground="{DynamicResource TextTertiaryBrush}"/>
                       </StackPanel>
                       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                         <Button Classes="ghost" FontSize="12" Padding="12,5" Command="{Binding RefreshResourcePacksCommand}">
                           <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Path Data="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                            <Path Data="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                             <TextBlock Text="刷新" VerticalAlignment="Center"/>
                           </StackPanel>
                         </Button>
                         <Button Classes="ghost" FontSize="12" Padding="12,5" Command="{Binding OpenResourcePacksFolderCommand}">
                           <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Path Data="M20 6H12L10 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V8C22 6.9 21.1 6 20 6M20 18H4V8H20V18Z" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                            <Path Data="M20 6H12L10 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V8C22 6.9 21.1 6 20 6M20 18H4V8H20V18Z" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                             <TextBlock Text="打开文件夹" VerticalAlignment="Center"/>
                           </StackPanel>
                         </Button>
@@ -715,7 +715,7 @@
                                       BorderThickness="1" BorderBrush="{DynamicResource CardBorderBrush}" ClipToBounds="True">
                                 <Panel>
                                   <Path Data="M20 6H12L10 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V8C22 6.9 21.1 6 20 6M20 18H4V8H20V18Z"
-                                        Width="20" Height="20" Stretch="Uniform" Fill="{DynamicResource AccentBrush}"
+                                        Width="20" Height="20" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}"
                                         HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.6"/>
                                   <Image Source="{Binding IconPath, Converter={x:Static converters:FilePathToBitmapConverter.Instance}}"
                                          Stretch="Uniform" Margin="4"/>
@@ -753,20 +753,20 @@
                   <StackPanel Spacing="12">
                     <Grid ColumnDefinitions="*,Auto">
                       <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock Text="光影" FontSize="16" FontWeight="SemiBold"/>
+                        <TextBlock Text="光影" FontSize="16" FontWeight="Medium"/>
                         <TextBlock Text="开关 shaderpacks 里的光影包" FontSize="11"
                                    Foreground="{DynamicResource TextTertiaryBrush}"/>
                       </StackPanel>
                       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                         <Button Classes="ghost" FontSize="12" Padding="12,5" Command="{Binding RefreshShaderPacksCommand}">
                           <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Path Data="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                            <Path Data="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                             <TextBlock Text="刷新" VerticalAlignment="Center"/>
                           </StackPanel>
                         </Button>
                         <Button Classes="ghost" FontSize="12" Padding="12,5" Command="{Binding OpenShaderPacksFolderCommand}">
                           <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Path Data="M20 6H12L10 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V8C22 6.9 21.1 6 20 6M20 18H4V8H20V18Z" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                            <Path Data="M20 6H12L10 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V8C22 6.9 21.1 6 20 6M20 18H4V8H20V18Z" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                             <TextBlock Text="打开文件夹" VerticalAlignment="Center"/>
                           </StackPanel>
                         </Button>
@@ -785,7 +785,7 @@
                                       BorderThickness="1" BorderBrush="{DynamicResource CardBorderBrush}" ClipToBounds="True">
                                 <Panel>
                                   <Path Data="M21 3H3C1.9 3 1 3.9 1 5V19C1 20.1 1.9 21 3 21H21C22.1 21 23 20.1 23 19V5C23 3.9 22.1 3 21 3M21 19H3V5H21V19M7.5 13.5L10 16.5L14 11.5L19 17H5L7.5 13.5Z"
-                                        Width="20" Height="20" Stretch="Uniform" Fill="{DynamicResource AccentBrush}"
+                                        Width="20" Height="20" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}"
                                         HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.6"/>
                                   <Image Source="{Binding IconPath, Converter={x:Static converters:FilePathToBitmapConverter.Instance}}"
                                          Stretch="Uniform" Margin="4"/>

@@ -8,9 +8,9 @@
     <!-- 通知卡片：FluentAvalonia InfoBar + 进度条，进出场由 XAML 过渡动画驱动 -->
     <Border x:Name="RootCard"
             Width="{Binding CardWidth}"
-            CornerRadius="8"
+            CornerRadius="10"
             ClipToBounds="True"
-            BoxShadow="0 8 24 0 #40000000"
+            BoxShadow="{DynamicResource WindowShadow}"
             Opacity="{Binding AnimationOpacity}"
             RenderTransformOrigin="0.5,0"
             PointerEntered="OnPointerEntered"

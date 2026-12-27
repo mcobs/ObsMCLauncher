@@ -110,7 +110,7 @@ public partial class App : Application
 
     /// <summary>把配置中的强调色解析为 Color，非法或为空回退默认绿</summary>
     private static Color ParseAccentColor(string? hex)
-        => Color.TryParse(hex, out var c) ? c : Color.Parse("#10B981");
+        => Color.TryParse(hex, out var c) && hex != "#10B981" ? c : Color.Parse(Services.AppearanceApplier.DefaultAccentHex);
 
     /// <summary>开发者控制台 welcome 指令：手动打开欢迎窗口（不影响完成标记）。</summary>
     public static void ShowWelcomeWindow()

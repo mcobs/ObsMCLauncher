@@ -48,7 +48,7 @@ public class BoolToColorConverter : IValueConverter
     {
         if (value is bool isOnline)
         {
-            return isOnline ? Color.Parse("#10B981") : Color.Parse("#DC3545");
+            return isOnline ? Color.Parse("#3FAD7E") : Color.Parse("#E5484D");
         }
         return Color.Parse("#8A8A8A");
     }
@@ -102,11 +102,11 @@ public class PingLevelToColorConverter : IValueConverter
     {
         return value switch
         {
-            "优秀" => Color.Parse("#10B981"),
-            "良好" => Color.Parse("#22C55E"),
-            "一般" => Color.Parse("#F59E0B"),
-            "较差" => Color.Parse("#EF4444"),
-            _ => Color.Parse("#8A8A8A")
+            "优秀" => Color.Parse("#3FAD7E"),
+            "良好" => Color.Parse("#6FAF7E"),
+            "一般" => Color.Parse("#D99A2B"),
+            "较差" => Color.Parse("#E5484D"),
+            _ => Color.Parse("#7B827E")
         };
     }
 

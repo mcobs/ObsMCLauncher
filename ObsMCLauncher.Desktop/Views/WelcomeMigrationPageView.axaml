@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ObsMCLauncher.Desktop.ViewModels"
              xmlns:ui="using:FluentAvalonia.UI.Controls"
@@ -35,7 +35,7 @@
                 <StackPanel Spacing="2">
                     <TextBlock Text="数据迁移" HorizontalAlignment="Center"
                                Margin="0 0 0 4"
-                               FontSize="24" FontWeight="SemiBold" />
+                               FontSize="24" FontWeight="Medium" />
                     <TextBlock Text="向 ObsMCLauncher 导入数据。"
                                HorizontalAlignment="Center"
                                Margin="0 0 0 12" />
@@ -87,7 +87,7 @@
                 <StackPanel Spacing="4" VerticalAlignment="Center">
                     <TextBlock Text="选择要导入的数据" HorizontalAlignment="Center"
                                Margin="0 0 0 4"
-                               FontSize="24" FontWeight="SemiBold" />
+                               FontSize="24" FontWeight="Medium" />
                     <TextBlock Text="{Binding SourceDescription}"
                                HorizontalAlignment="Center"
                                TextAlignment="Center"
@@ -96,7 +96,7 @@
                     <!-- 来源主程序路径 -->
                     <StackPanel Spacing="6" Margin="0 0 0 8">
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="启动器主程序" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock Text="启动器主程序" FontWeight="Medium" VerticalAlignment="Center" />
                             <Button Grid.Column="1" Content="浏览" Click="BrowseSourceButton_OnClick" />
                         </Grid>
                         <TextBox Text="{Binding SourceExecutablePath}"
@@ -113,7 +113,7 @@
                                  Width="18" Height="18" Stretch="Uniform"
                                  VerticalAlignment="Center" />
                             <StackPanel Spacing="1" VerticalAlignment="Center">
-                                <TextBlock Text="游戏设置" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="游戏设置" FontWeight="Medium" FontSize="13" />
                                 <TextBlock Text="包括各实例的内存、Java 路径、JVM 参数与版本隔离设置。"
                                            FontSize="11"
                                            Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -128,7 +128,7 @@
                                  Width="18" Height="18" Stretch="Uniform"
                                  VerticalAlignment="Center" />
                             <StackPanel Spacing="1" VerticalAlignment="Center">
-                                <TextBlock Text="应用设置" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="应用设置" FontWeight="Medium" FontSize="13" />
                                 <TextBlock Text="包括游戏文件夹、Java、内存、下载与更新等应用首选项。"
                                            FontSize="11"
                                            Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -161,7 +161,7 @@
                 <StackPanel Spacing="2" VerticalAlignment="Center">
                     <TextBlock Text="正在导入" HorizontalAlignment="Center"
                                Margin="0 0 0 4"
-                               FontSize="24" FontWeight="SemiBold" />
+                               FontSize="24" FontWeight="Medium" />
                     <TextBlock Text="请坐和放宽，导入很快就能完成。"
                                HorizontalAlignment="Center"
                                TextAlignment="Center"
@@ -181,7 +181,7 @@
                                HorizontalAlignment="Center"
                                TextAlignment="Center"
                                TextWrapping="Wrap"
-                               FontSize="20" FontWeight="SemiBold" />
+                               FontSize="20" FontWeight="Medium" />
                     <TextBlock Text="{Binding ImportError}"
                                HorizontalAlignment="Center"
                                TextAlignment="Center"
@@ -216,7 +216,7 @@
                                                       Width="13" Height="13" Stretch="Uniform"
                                                       Margin="0 0 8 0"
                                                       VerticalAlignment="Top"
-                                                      Fill="{DynamicResource AccentBrush}"
+                                                      Fill="{DynamicResource TextSecondaryBrush}"
                                                       IsVisible="{Binding Imported}" />
                                                 <Path Grid.Column="0" Data="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-5.5 14.5L8 18l4-4 4 4 1.5-1.5-4-4 4-4L16 7l-4 4-4-4-1.5 1.5 4 4-4 4z"
                                                       Width="13" Height="13" Stretch="Uniform"
@@ -231,7 +231,7 @@
                                                       Fill="{DynamicResource WarningBrush}"
                                                       IsVisible="{Binding Warning}" />
                                                 <TextBlock Grid.Column="1" Text="{Binding Name}"
-                                                           FontSize="12" FontWeight="SemiBold"
+                                                           FontSize="12" FontWeight="Medium"
                                                            VerticalAlignment="Top" />
                                                 <TextBlock Grid.Column="2" Text="{Binding Detail}"
                                                            Classes="detail"

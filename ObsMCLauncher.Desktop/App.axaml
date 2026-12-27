@@ -17,75 +17,84 @@
          必须放在 ViewLocator 之前，具体类型优先于 ViewModelBase 的通用匹配。 -->
     <Application.DataTemplates>
 
-      <!-- 欢迎横幅 -->
+      <!-- 欢迎横幅：黑曜石面板（两个主题里都是深色），右侧 4×4 方块网格是签名细节 -->
       <DataTemplate x:DataType="vm:WelcomeComponentViewModel">
-        <Border Classes="home-card"
+        <Border Classes="home-card home-card-obsidian"
                 CornerRadius="{DynamicResource CardCornerRadius}"
-                MinHeight="120"
+                MinHeight="128"
                 MinWidth="{Binding MinWidth}"
                 ClipToBounds="True"
-                BorderThickness="0"
                 PointerPressed="Card_PointerPressed"
                 Cursor="Hand">
-          <Border.Background>
-            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-              <GradientStop Color="{DynamicResource HomeWelcomeGradientStart}" Offset="0"/>
-              <GradientStop Color="{DynamicResource HomeWelcomeGradientEnd}" Offset="1"/>
-            </LinearGradientBrush>
-          </Border.Background>
+          <Grid DataContext="{Binding Card}" ColumnDefinitions="Auto,*,Auto">
 
-          <Grid DataContext="{Binding Card}" HorizontalAlignment="Stretch">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="Auto"/>
-              <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-            <Border Grid.Column="0" Width="64" Height="64" CornerRadius="14"
-                    Background="#20FFFFFF" Margin="28,0,20,0"
-                    VerticalAlignment="Center">
+            <Border Grid.Column="0" Width="56" Height="56" CornerRadius="10"
+                    Background="{DynamicResource ObsidianSurfaceRaisedBrush}"
+                    BorderBrush="{DynamicResource ObsidianBorderBrush}" BorderThickness="1"
+                    Margin="24,0,20,0" VerticalAlignment="Center">
               <Image Source="{Binding Source='avares://ObsMCLauncher.Desktop/Assets/logo.png', Converter={StaticResource BitmapAssetValueConverter}}"
-                     Width="40" Height="40"
+                     Width="36" Height="36"
                      VerticalAlignment="Center" HorizontalAlignment="Center"/>
             </Border>
 
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
-              <!-- 背景是从强调色压暗出来的渐变，白字在两端只有 3.77 / 2.54:1；
-                   近黑在同样的两端是 5.16 / 7.67:1，且强调色换成深色时该键会自动变白。 -->
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
               <TextBlock Text="{Binding Title}"
-                         FontSize="24" FontWeight="SemiBold"
-                         Foreground="{DynamicResource OnAccentBrush}"/>
+                         FontSize="22" FontWeight="Medium"
+                         Foreground="{DynamicResource OnObsidianBrush}"/>
               <TextBlock Text="{Binding Description}"
-                         FontSize="13" Foreground="{DynamicResource OnAccentBrush}"/>
+                         FontSize="13" Foreground="{DynamicResource OnObsidianSecondaryBrush}"/>
             </StackPanel>
+
+            <!-- 4×4 方块网格：来自 Minecraft 的方块意象，全项目只在这里成组出现 -->
+            <Grid Grid.Column="2" Width="76" Height="76"
+                  Margin="20,0,24,0" VerticalAlignment="Center"
+                  RowDefinitions="*,*,*,*" ColumnDefinitions="*,*,*,*">
+              <Border Grid.Row="0" Grid.Column="0" Margin="3" CornerRadius="2" Background="{DynamicResource ObsidianBorderBrush}"/>
+              <Border Grid.Row="0" Grid.Column="1" Margin="3" CornerRadius="2" Background="{DynamicResource ObsidianBorderBrush}" Opacity="0.55"/>
+              <Border Grid.Row="0" Grid.Column="2" Margin="3" CornerRadius="2" Background="{DynamicResource AccentBrush}" Opacity="0.9"/>
+              <Border Grid.Row="0" Grid.Column="3" Margin="3" CornerRadius="2" Background="{DynamicResource ObsidianBorderBrush}" Opacity="0.55"/>
+
+              <Border Grid.Row="1" Grid.Column="0" Margin="3" CornerRadius="2" Background="{DynamicResource ObsidianBorderBrush}" Opacity="0.55"/>
+              <Border Grid.Row="1" Grid.Column="1" Margin="3" CornerRadius="2" Background="{DynamicResource AccentBrush}" Opacity="0.45"/>
+              <Border Grid.Row="1" Grid.Column="2" Margin="3" CornerRadius="2" Background="{DynamicResource ObsidianBorderBrush}"/>
+              <Border Grid.Row="1" Grid.Column="3" Margin="3" CornerRadius="2" Background="{DynamicResource ObsidianBorderBrush}" Opacity="0.55"/>
+
+              <Border Grid.Row="2" Grid.Column="0" Margin="3" CornerRadius="2" Background="{DynamicResource AccentBrush}"/>
+              <Border Grid.Row="2" Grid.Column="1" Margin="3" CornerRadius="2" Background="{DynamicResource ObsidianBorderBrush}"/>
+              <Border Grid.Row="2" Grid.Column="2" Margin="3" CornerRadius="2" Background="{DynamicResource ObsidianBorderBrush}" Opacity="0.55"/>
+              <Border Grid.Row="2" Grid.Column="3" Margin="3" CornerRadius="2" Background="{DynamicResource ObsidianBorderBrush}"/>
+
+              <Border Grid.Row="3" Grid.Column="0" Margin="3" CornerRadius="2" Background="{DynamicResource ObsidianBorderBrush}" Opacity="0.55"/>
+              <Border Grid.Row="3" Grid.Column="1" Margin="3" CornerRadius="2" Background="{DynamicResource ObsidianBorderBrush}"/>
+              <Border Grid.Row="3" Grid.Column="2" Margin="3" CornerRadius="2" Background="{DynamicResource AccentBrush}" Opacity="0.3"/>
+              <Border Grid.Row="3" Grid.Column="3" Margin="3" CornerRadius="2" Background="{DynamicResource ObsidianBorderBrush}" Opacity="0.55"/>
+            </Grid>
           </Grid>
         </Border>
       </DataTemplate>
 
-      <!-- 通用数据卡片（内置导航卡片与插件卡片） -->
+      <!-- 通用数据卡片（内置导航卡片与插件卡片）：图标回到中性色，强调色留给主操作 -->
       <DataTemplate x:DataType="vm:CardComponentViewModel">
-        <Border Classes="home-card"
-                Background="{DynamicResource LayerFillColorPrimaryBrush}"
+        <Border Classes="home-card home-card-data"
                 CornerRadius="{DynamicResource CardCornerRadius}"
                 Padding="16"
                 Margin="0,0,12,12"
                 MinWidth="{Binding MinWidth}"
                 MinHeight="84"
                 VerticalAlignment="Top"
-                BorderThickness="1"
-                BorderBrush="{DynamicResource CardBorderBrush}"
                 Cursor="{Binding Card.CommandId, Converter={x:Static converters:NullToCursorConverter.Instance}}"
                 PointerPressed="Card_PointerPressed">
           <StackPanel Spacing="6">
             <Grid Width="22" Height="22" HorizontalAlignment="Left">
               <Path Data="{Binding Card.Icon, Converter={StaticResource CardIconConverter}}"
                     IsVisible="{Binding Card.Icon, Converter={StaticResource CardIconConverter}, ConverterParameter=IsPath}"
-                    Fill="{DynamicResource AccentBrush}"
+                    Fill="{DynamicResource TextSecondaryBrush}"
                     Width="20" Height="20" Stretch="Uniform"
                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
               <TextBlock Text="{Binding Card.Icon}"
                          IsVisible="{Binding Card.Icon, Converter={StaticResource CardIconConverter}, ConverterParameter=IsText}"
-                         FontSize="20"
-                         Foreground="{DynamicResource AccentBrush}"
+                         FontSize="18"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Grid>
             <TextBlock Text="{Binding Card.Title}" FontSize="13" FontWeight="Medium" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}"/>
@@ -106,19 +115,29 @@
         <StyleInclude Source="avares://ObsMCLauncher.Desktop/Styles/WelcomeStyles.axaml" />
         <StyleInclude Source="avares://ObsMCLauncher.Desktop/Styles/FluentDialogStyles.axaml" />
 
-        <!-- 主页卡片通用动效（欢迎横幅/数据卡片） -->
+        <!-- 主页卡片：悬停只变描边，不做缩放/上浮 -->
         <Style Selector="Border.home-card">
             <Setter Property="Transitions">
               <Transitions>
-                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="CubicEaseOut"/>
-                <BrushTransition Property="Background" Duration="0:0:0.15"/>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.15"/>
               </Transitions>
             </Setter>
-            <Setter Property="RenderTransform" Value="scale(1.0)"/>
         </Style>
-        <Style Selector="Border.home-card:pointerover">
-            <Setter Property="RenderTransform" Value="scale(1.02)"/>
-            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+        <Style Selector="Border.home-card-data">
+            <Setter Property="Background" Value="{DynamicResource LayerFillColorPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="Border.home-card-data:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource TextTertiaryBrush}"/>
+        </Style>
+        <Style Selector="Border.home-card-obsidian">
+            <Setter Property="Background" Value="{DynamicResource ObsidianSurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ObsidianBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="Border.home-card-obsidian:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource OnObsidianSecondaryBrush}"/>
         </Style>
     </Application.Styles>
 </Application>

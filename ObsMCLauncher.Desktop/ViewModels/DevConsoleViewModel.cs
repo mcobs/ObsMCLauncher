@@ -122,22 +122,22 @@ public partial class DevConsoleViewModel : ObservableObject
                 return;
             }
 
-            var markdownContent = $@"# 🎉 发现新版本 {tag}
+            var markdownContent = $@"# 发现新版本 {tag}
 
 ## 更新内容
 
-### ✨ 新功能
+### 新功能
 - 添加了全新的用户界面设计
 - 支持多账号快速切换
 - 新增模组包一键安装功能
 - 优化了下载速度和稳定性
 
-### 🐛 修复
+### 修复
 - 修复了启动游戏时偶发的崩溃问题
 - 修复了账号登录状态异常
 - 修复了部分模组无法正确识别的问题
 
-### 🔧 优化
+### 优化
 - 大幅提升了启动速度
 - 减少了内存占用
 - 改进了日志输出格式

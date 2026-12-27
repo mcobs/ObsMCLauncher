@@ -1628,7 +1628,7 @@ public partial class DependencyItemViewModel : ObservableObject
     public bool CanNavigate => IsResolved;
 
     public string TypeTag => IsRequired ? "必需" : "可选";
-    public string TypeTagColor => IsRequired ? "#E74C3C" : "#95A5A6";
+    public string TypeTagColor => IsRequired ? "#E5484D" : "#7B827E";
 
     public string SourceTag => BackendType == VersionBackendType.CurseForge ? "CurseForge" : "Modrinth";
     public string SourceTagColor => BackendType == VersionBackendType.CurseForge ? "#F16436" : "#1BD96A";

@@ -1,4 +1,4 @@
-﻿<Window xmlns="https://github.com/avaloniaui"
+<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ObsMCLauncher.Desktop.ViewModels"
         xmlns:views="using:ObsMCLauncher.Desktop.Views"
@@ -72,68 +72,68 @@
         <Style Selector="Border.dialog-card">
             <Setter Property="CornerRadius" Value="{DynamicResource OverlayCornerRadius}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
-            <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundAltHighBrush}" />
-            <Setter Property="Padding" Value="18" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="Padding" Value="20" />
             <Setter Property="Width" Value="520" />
-            <Setter Property="RenderTransform" Value="scale(0.9)" />
+            <Setter Property="RenderTransform" Value="translateY(8px)" />
             <Setter Property="Opacity" Value="0" />
             <Setter Property="Transitions">
                 <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CircularEaseOut" />
-                    <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CircularEaseOut" />
+                    <DoubleTransition Property="Opacity" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CubicEaseOut" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CubicEaseOut" />
                 </Transitions>
             </Setter>
         </Style>
 
         <Style Selector="Border.dialog-card:visible">
-            <Setter Property="RenderTransform" Value="scale(1)" />
+            <Setter Property="RenderTransform" Value="translateY(0px)" />
             <Setter Property="Opacity" Value="1" />
         </Style>
 
         <Style Selector="Border.authurl-card">
             <Setter Property="CornerRadius" Value="{DynamicResource OverlayCornerRadius}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
-            <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundAltHighBrush}" />
-            <Setter Property="Padding" Value="18" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="Padding" Value="20" />
             <Setter Property="Width" Value="520" />
-            <Setter Property="RenderTransform" Value="scale(0.9)" />
+            <Setter Property="RenderTransform" Value="translateY(8px)" />
             <Setter Property="Opacity" Value="0" />
             <Setter Property="Transitions">
                 <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CircularEaseOut" />
-                    <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CircularEaseOut" />
+                    <DoubleTransition Property="Opacity" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CubicEaseOut" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CubicEaseOut" />
                 </Transitions>
             </Setter>
         </Style>
 
         <Style Selector="Border.authurl-card:visible">
-            <Setter Property="RenderTransform" Value="scale(1)" />
+            <Setter Property="RenderTransform" Value="translateY(0px)" />
             <Setter Property="Opacity" Value="1" />
         </Style>
 
         <Style Selector="Border.update-dialog">
-            <Setter Property="RenderTransform" Value="scale(0.9)" />
+            <Setter Property="RenderTransform" Value="translateY(8px)" />
             <Setter Property="Opacity" Value="0" />
             <Setter Property="Transitions">
                 <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CircularEaseOut" />
-                    <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CircularEaseOut" />
+                    <DoubleTransition Property="Opacity" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CubicEaseOut" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CubicEaseOut" />
                 </Transitions>
             </Setter>
         </Style>
 
         <Style Selector="Border.update-dialog:visible">
-            <Setter Property="RenderTransform" Value="scale(1)" />
+            <Setter Property="RenderTransform" Value="translateY(0px)" />
             <Setter Property="Opacity" Value="1" />
         </Style>
 
         <Style Selector="Border.download-panel">
             <Setter Property="Transitions">
                 <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CircularEaseOut" />
-                    <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CircularEaseOut" />
+                    <DoubleTransition Property="Opacity" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CubicEaseOut" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CubicEaseOut" />
                 </Transitions>
             </Setter>
         </Style>
@@ -200,7 +200,7 @@
                 IsHitTestVisible="{Binding Dialogs.IsAnyModalOpen}">
             <Border.Transitions>
                 <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CircularEaseOut" />
+                    <DoubleTransition Property="Opacity" Duration="{DynamicResource DefaultTransitionDuration}" Easing="CubicEaseOut" />
                 </Transitions>
             </Border.Transitions>
         </Border>
@@ -212,9 +212,9 @@
                 IsHitTestVisible="{Binding Dialogs.IsUpdateDialogOpen}"
                 CornerRadius="12"
                 BorderThickness="1"
-                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
-                MaxWidth="600"
+                BorderBrush="{DynamicResource BorderBrush}"
+                Background="{DynamicResource SurfaceBrush}"
+                MaxWidth="560"
                 MaxHeight="700"
                 Padding="24"
                 Opacity="{Binding Dialogs.UpdateDialogCurrent.AnimationOpacity, FallbackValue=0}"
@@ -223,40 +223,41 @@
                 Classes="update-dialog">
             <Border.RenderTransform>
                 <TransformGroup>
-                    <ScaleTransform ScaleX="{Binding Dialogs.UpdateDialogCurrent.AnimationScale, FallbackValue=0.5}" ScaleY="{Binding Dialogs.UpdateDialogCurrent.AnimationScale, FallbackValue=0.5}" />
-                    <TranslateTransform Y="{Binding Dialogs.UpdateDialogCurrent.AnimationOffsetY, FallbackValue=-40}" />
+                    <ScaleTransform ScaleX="1" ScaleY="1" />
+                    <TranslateTransform Y="{Binding Dialogs.UpdateDialogCurrent.AnimationOffsetY, FallbackValue=12}" />
                 </TransformGroup>
             </Border.RenderTransform>
             <Grid RowDefinitions="Auto,*,Auto,Auto">
-                <TextBlock Grid.Row="0" Text="{Binding Dialogs.UpdateDialogCurrent.Title, FallbackValue=''}" FontSize="20" FontWeight="Bold" Margin="0,0,0,20" />
+                <TextBlock Grid.Row="0" Text="{Binding Dialogs.UpdateDialogCurrent.Title, FallbackValue=''}" FontSize="20" FontWeight="Medium" Margin="0,0,0,16" />
 
-                <ScrollViewer Grid.Row="1" MaxHeight="400" Margin="0,0,0,25">
+                <ScrollViewer Grid.Row="1" MaxHeight="400" Margin="0,0,0,24">
                     <TextBlock Text="{Binding Dialogs.UpdateDialogCurrent.MarkdownContent, FallbackValue=''}"
                                TextWrapping="Wrap"
-                               FontSize="14"
+                               FontSize="13"
                                LineHeight="22" />
                 </ScrollViewer>
 
                 <!-- 下载进度区域 -->
-                <StackPanel Grid.Row="2" IsVisible="{Binding Dialogs.UpdateDialogCurrent.IsDownloading}" Margin="0,0,0,15" Spacing="8">
+                <StackPanel Grid.Row="2" IsVisible="{Binding Dialogs.UpdateDialogCurrent.IsDownloading}" Margin="0,0,0,16" Spacing="8">
                     <ProgressBar Value="{Binding Dialogs.UpdateDialogCurrent.DownloadProgress}"
                                  Minimum="0" Maximum="100"
-                                 Height="6"
-                                 CornerRadius="3" />
+                                 Height="4" />
                     <TextBlock Text="{Binding Dialogs.UpdateDialogCurrent.DownloadStatusText, FallbackValue=''}"
                                FontSize="12"
-                               HorizontalAlignment="Center"
-                               Opacity="0.7" />
+                               Foreground="{DynamicResource TextTertiaryBrush}"
+                               HorizontalAlignment="Center" />
                 </StackPanel>
 
-                <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
                     <Button Content="{Binding Dialogs.UpdateDialogCurrent.CancelText, FallbackValue='取消'}"
-                            Width="100"
+                            MinWidth="88"
+                            Height="34"
                             IsEnabled="{Binding !Dialogs.UpdateDialogCurrent.IsDownloading}"
                             Command="{Binding Dialogs.CloseUpdateDialogCommand}"
                             CommandParameter="{x:False}" />
                     <Button Content="{Binding Dialogs.UpdateDialogCurrent.ConfirmText, FallbackValue='确定'}"
-                            Width="120"
+                            MinWidth="104"
+                            Height="34"
                             Classes="primary"
                             IsEnabled="{Binding !Dialogs.UpdateDialogCurrent.IsDownloading}"
                             Command="{Binding Dialogs.CloseUpdateDialogCommand}"
@@ -265,38 +266,39 @@
             </Grid>
         </Border>
 
+        <!-- 下载入口：安静的悬浮按钮（表面 + 细线），不再是绿色圆形大按钮 -->
         <Button Grid.Row="0"
                 Grid.Column="1"
-                Width="52"
-                Height="52"
+                Width="44"
+                Height="44"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Bottom"
-                Margin="0,0,28,28"
-                CornerRadius="26"
-                Foreground="{DynamicResource OnAccentBrush}"
+                Margin="0,0,24,24"
+                CornerRadius="10"
+                Background="{DynamicResource SurfaceElevatedBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
                 ZIndex="100"
+                ToolTip.Tip="下载管理器"
                 IsVisible="{Binding DownloadManager.HasAnyTasks}"
                 Command="{Binding DownloadManager.TogglePanelVisibilityCommand}">
-            <Button.Background>
-                <SolidColorBrush Color="{DynamicResource SystemAccentColor}" />
-            </Button.Background>
             <Grid>
                 <Path Data="M12 4V1L8 5L12 9V6C15.31 6 18 8.69 18 12C18 13.01 17.75 13.97 17.3 14.8L18.76 16.26C19.54 14.99 20 13.55 20 12C20 7.58 16.42 4 12 4M12 18C8.69 18 6 15.31 6 12C6 10.99 6.25 10.03 6.7 9.2L5.24 7.74C4.46 9.01 4 10.45 4 12C4 16.42 7.58 20 12 20V23L16 19L12 15V18Z"
-                      Width="20" Height="20"
+                      Width="18" Height="18"
                       Stretch="Uniform"
-                      Fill="{DynamicResource OnAccentBrush}"
+                      Fill="{DynamicResource TextSecondaryBrush}"
                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                <Border Width="20"
-                        Height="20"
-                        CornerRadius="10"
+                <Border Width="18"
+                        Height="18"
+                        CornerRadius="4"
                         Background="{DynamicResource DangerFillBrush}"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Top"
-                        Margin="0,-6,-6,0"
+                        Margin="0,-8,-8,0"
                         IsVisible="{Binding DownloadManager.ActiveTaskCount, Converter={x:Static converters:GreaterThanZeroToIsVisibleConverter.Instance}}">
                     <TextBlock Text="{Binding DownloadManager.ActiveTaskCount}"
                                FontSize="11"
-                               FontWeight="SemiBold"
+                               FontWeight="Medium"
                                Foreground="White"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center" />
@@ -308,49 +310,49 @@
                 Grid.Column="1"
                 Width="400"
                 MaxHeight="500"
-                CornerRadius="14"
+                CornerRadius="12"
                 BorderThickness="1"
-                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                Background="{DynamicResource SurfaceBrush}"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Bottom"
-                Margin="0,0,96,28"
+                Margin="0,0,80,24"
                 IsVisible="{Binding DownloadManager.IsPanelVisible}"
-                BoxShadow="0 8 32 0 #66000000"
+                BoxShadow="{DynamicResource WindowShadow}"
                 ZIndex="100"
                 Classes="download-panel">
 
             <Grid RowDefinitions="Auto,*,Auto">
-                <!-- 标题栏 -->
-                <Border CornerRadius="14,14,0,0"
-                        Padding="14,12"
-                        Background="{DynamicResource AccentBrush}">
+                <!-- 标题栏：安静的中性表面，不再用整条强调色 -->
+                <Border Padding="16,12"
+                        BorderBrush="{DynamicResource DividerBrush}"
+                        BorderThickness="0,0,0,1">
                     <Grid ColumnDefinitions="*,Auto">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Path Data="M19 9H15V3H9V9H5L12 16L19 9M5 18V20H19V18H5Z"
                                   Width="16" Height="16"
-                                  Stretch="Uniform" Fill="{DynamicResource OnAccentBrush}"
+                                  Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}"
                                   VerticalAlignment="Center"/>
-                            <TextBlock Text="下载管理器" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}" VerticalAlignment="Center" />
-                            <Border CornerRadius="8" Padding="6,2" Background="#30FFFFFF"
-                                    IsVisible="{Binding DownloadManager.ActiveTaskCount, FallbackValue=0}">
-                                <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}">
-                                    <Run Text="{Binding DownloadManager.ActiveTaskCount, FallbackValue=0}"/>
-                                    <Run Text=" 个进行中"/>
-                                </TextBlock>
-                            </Border>
+                            <TextBlock Text="下载管理器" FontSize="14" FontWeight="Medium"
+                                       Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                            <TextBlock FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"
+                                       IsVisible="{Binding DownloadManager.ActiveTaskCount, Converter={x:Static converters:GreaterThanZeroToIsVisibleConverter.Instance}}">
+                                <Run Text="{Binding DownloadManager.ActiveTaskCount, FallbackValue=0}"/>
+                                <Run Text=" 个进行中"/>
+                            </TextBlock>
                         </StackPanel>
 
                         <Button Grid.Column="1"
                                 Width="28"
                                 Height="28"
+                                Padding="0"
                                 Classes="ghost"
-                                Foreground="{DynamicResource OnAccentBrush}"
+                                ToolTip.Tip="关闭"
                                 Command="{Binding DownloadManager.ClosePanelCommand}">
-                            <Path Data="M6 6L18 18M6 18L18 6" 
+                            <Path Data="M6 6L18 18M6 18L18 6"
                                   Width="10" Height="10"
                                   Stretch="Uniform"
-                                  Stroke="{DynamicResource OnAccentBrush}" StrokeThickness="2"/>
+                                  Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.6"/>
                         </Button>
                     </Grid>
                 </Border>
@@ -361,19 +363,19 @@
                         <!-- 空状态 -->
                         <Border IsVisible="{Binding DownloadManager.HasAnyTasks, FallbackValue=False, Converter={x:Static converters:NotConverter.Instance}}"
                             Padding="32,40">
-                        <StackPanel Spacing="12" HorizontalAlignment="Center">
+                        <StackPanel Spacing="10" HorizontalAlignment="Center">
                             <Path Data="M19 9H15V3H9V9H5L12 16L19 9Z"
-                                  Width="40" Height="40"
+                                  Width="32" Height="32"
                                   Stretch="Uniform"
                                   Fill="{DynamicResource TextTertiaryBrush}"
-                                  Opacity="0.4"
+                                  Opacity="0.6"
                                   HorizontalAlignment="Center"/>
                             <TextBlock Text="暂无下载任务"
                                        FontSize="14"
                                        FontWeight="Medium"
                                        Foreground="{DynamicResource TextSecondaryBrush}"
                                        HorizontalAlignment="Center" />
-                            <TextBlock Text="下载内容将在此处显示"
+                            <TextBlock Text="下载内容会显示在这里"
                                        FontSize="12"
                                        Foreground="{DynamicResource TextTertiaryBrush}"
                                        HorizontalAlignment="Center" />
@@ -385,108 +387,92 @@
                                   IsVisible="{Binding DownloadManager.HasAnyTasks}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="download:DownloadTask">
-                                <Border CornerRadius="10"
-                                        Padding="0"
+                                <Border CornerRadius="8"
+                                        Padding="12,10"
                                         Margin="0,0,0,8"
-                                        Background="{DynamicResource SystemControlBackgroundBaseHighBrush}">
-                                    <Grid ColumnDefinitions="4,*" MinHeight="72">
-                                        <!-- 状态指示条 -->
-                                        <Border Grid.Column="0"
-                                                CornerRadius="10,0,0,10"
-                                                Width="4"
-                                                HorizontalAlignment="Left">
-                                            <Border.Background>
-                                                <SolidColorBrush Color="{Binding StatusColor, FallbackValue=#3B82F6}" />
-                                            </Border.Background>
-                                        </Border>
+                                        Background="{DynamicResource LayerFillColorDefaultBrush}">
+                                    <Grid RowDefinitions="Auto,Auto,Auto,Auto"
+                                          ColumnDefinitions="*,Auto">
 
-                                        <Grid Grid.Column="1"
-                                              RowDefinitions="Auto,Auto,Auto,Auto"
-                                              ColumnDefinitions="*,Auto"
-                                              Margin="12,12,12,8">
-
-                                            <!-- 第1行：名称 + 取消 -->
-                                            <StackPanel Grid.Row="0" Grid.Column="0"
-                                                        Orientation="Horizontal" Spacing="8"
-                                                        VerticalAlignment="Center">
-                                                <Border CornerRadius="4"
-                                                        Padding="4,1"
-                                                        Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
-                                                    <TextBlock Text="{Binding TypeText, FallbackValue=版本}"
-                                                               FontSize="11"
-                                                               Foreground="{DynamicResource TextTertiaryBrush}" />
-                                                </Border>
-                                                <TextBlock Text="{Binding Name}"
-                                                           FontSize="13"
-                                                           FontWeight="Medium"
-                                                           TextTrimming="CharacterEllipsis"
-                                                           MaxWidth="220"
-                                                           VerticalAlignment="Center" />
-                                            </StackPanel>
-
-                                            <Button Grid.Row="0" Grid.Column="1"
-                                                    Width="24" Height="24"
-                                                    Classes="ghost" Padding="0"
-                                                    IsVisible="{Binding CanCancel, FallbackValue=False}"
-                                                    Command="{Binding $parent[Window].DataContext.DownloadManager.CancelTaskCommand}"
-                                                    CommandParameter="{Binding Id}">
-                                                <Path Data="M6 6L18 18M6 18L18 6" 
-                                                      Width="10" Height="10"
-                                                      Stretch="Uniform"
-                                                      Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="2"/>
-                                            </Button>
-
-                                            <!-- 第2行：进度条 -->
-                                            <ProgressBar Grid.Row="1" Grid.ColumnSpan="2"
-                                                         Height="6"
-                                                         Minimum="0" Maximum="100"
-                                                         Value="{Binding Progress}"
-                                                         Margin="0,12,0,8" />
-
-                                            <!-- 第3行：状态信息 -->
-                                            <StackPanel Grid.Row="2" Grid.Column="0"
-                                                        Orientation="Horizontal" Spacing="6">
-                                                <Ellipse Width="6" Height="6"
-                                                         VerticalAlignment="Center">
-                                                    <Ellipse.Fill>
-                                                        <SolidColorBrush Color="{Binding StatusColor, FallbackValue=#3B82F6}" />
-                                                    </Ellipse.Fill>
-                                                </Ellipse>
-                                                <TextBlock Text="{Binding StatusText, FallbackValue=下载中}"
+                                        <!-- 第1行：类型 + 名称 + 取消 -->
+                                        <StackPanel Grid.Row="0" Grid.Column="0"
+                                                    Orientation="Horizontal" Spacing="8"
+                                                    VerticalAlignment="Center">
+                                            <Border CornerRadius="4"
+                                                    Padding="4,1"
+                                                    Background="{DynamicResource SurfaceElevatedBrush}">
+                                                <TextBlock Text="{Binding TypeText, FallbackValue=版本}"
                                                            FontSize="11"
-                                                           VerticalAlignment="Center">
-                                                    <TextBlock.Foreground>
-                                                        <SolidColorBrush Color="{Binding StatusColor, FallbackValue=#3B82F6}" />
-                                                    </TextBlock.Foreground>
-                                                </TextBlock>
-                                            </StackPanel>
+                                                           Foreground="{DynamicResource TextTertiaryBrush}" />
+                                            </Border>
+                                            <TextBlock Text="{Binding Name}"
+                                                       FontSize="13"
+                                                       FontWeight="Medium"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       MaxWidth="220"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
 
-                                            <StackPanel Grid.Row="2" Grid.Column="1"
-                                                        Orientation="Horizontal" Spacing="8"
-                                                        HorizontalAlignment="Right">
-                                                <TextBlock Text="{Binding ProgressText, FallbackValue=0%}"
-                                                           FontSize="11"
-                                                           FontWeight="SemiBold"
-                                                           VerticalAlignment="Center">
-                                                    <TextBlock.Foreground>
-                                                        <SolidColorBrush Color="{Binding StatusColor, FallbackValue=#3B82F6}" />
-                                                    </TextBlock.Foreground>
-                                                </TextBlock>
-                                                <TextBlock Text="{Binding SpeedText}"
-                                                           FontSize="11"
-                                                           Foreground="{DynamicResource TextTertiaryBrush}"
-                                                           VerticalAlignment="Center" />
-                                            </StackPanel>
+                                        <Button Grid.Row="0" Grid.Column="1"
+                                                Width="24" Height="24"
+                                                Classes="ghost" Padding="0"
+                                                ToolTip.Tip="取消"
+                                                IsVisible="{Binding CanCancel, FallbackValue=False}"
+                                                Command="{Binding $parent[Window].DataContext.DownloadManager.CancelTaskCommand}"
+                                                CommandParameter="{Binding Id}">
+                                            <Path Data="M6 6L18 18M6 18L18 6"
+                                                  Width="10" Height="10"
+                                                  Stretch="Uniform"
+                                                  Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.6"/>
+                                        </Button>
 
-                                            <!-- 第4行：状态详情 -->
-                                            <TextBlock Grid.Row="3" Grid.ColumnSpan="2"
-                                                       Text="{Binding StatusMessage}"
-                                                       IsVisible="{Binding StatusMessage, Converter={x:Static converters:StringNotEqualsConverter.Instance}, ConverterParameter=''}"
+                                        <!-- 第2行：进度条 -->
+                                        <ProgressBar Grid.Row="1" Grid.ColumnSpan="2"
+                                                     Height="4"
+                                                     Minimum="0" Maximum="100"
+                                                     Value="{Binding Progress}"
+                                                     Margin="0,10,0,8" />
+
+                                        <!-- 第3行：状态（方块标记 + 文字）+ 百分比/速度 -->
+                                        <StackPanel Grid.Row="2" Grid.Column="0"
+                                                    Orientation="Horizontal" Spacing="6">
+                                            <Border Width="6" Height="6" CornerRadius="1"
+                                                    VerticalAlignment="Center">
+                                                <Border.Background>
+                                                    <SolidColorBrush Color="{Binding StatusColor, FallbackValue=#1FA36B}" />
+                                                </Border.Background>
+                                            </Border>
+                                            <TextBlock Text="{Binding StatusText, FallbackValue=下载中}"
+                                                       FontSize="11"
+                                                       VerticalAlignment="Center">
+                                                <TextBlock.Foreground>
+                                                    <SolidColorBrush Color="{Binding StatusColor, FallbackValue=#1FA36B}" />
+                                                </TextBlock.Foreground>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="2" Grid.Column="1"
+                                                    Orientation="Horizontal" Spacing="8"
+                                                    HorizontalAlignment="Right">
+                                            <TextBlock Text="{Binding ProgressText, FallbackValue=0%}"
+                                                       FontSize="11"
+                                                       FontWeight="Medium"
+                                                       Foreground="{DynamicResource TextBrush}"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding SpeedText}"
                                                        FontSize="11"
                                                        Foreground="{DynamicResource TextTertiaryBrush}"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       Margin="0,8,0,0" />
-                                        </Grid>
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+
+                                        <!-- 第4行：状态详情 -->
+                                        <TextBlock Grid.Row="3" Grid.ColumnSpan="2"
+                                                   Text="{Binding StatusMessage}"
+                                                   IsVisible="{Binding StatusMessage, Converter={x:Static converters:StringNotEqualsConverter.Instance}, ConverterParameter=''}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource TextTertiaryBrush}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Margin="0,8,0,0" />
                                     </Grid>
                                 </Border>
                             </DataTemplate>
@@ -498,10 +484,8 @@
                 <!-- 底部操作栏 -->
                 <Border Grid.Row="2"
                         BorderThickness="0,1,0,0"
-                        BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                        Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
-                        CornerRadius="0,0,14,14"
-                        Padding="14,10">
+                        BorderBrush="{DynamicResource DividerBrush}"
+                        Padding="16,8">
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Grid.Column="0"
                                    Text="{Binding DownloadManager.TaskSummary}"

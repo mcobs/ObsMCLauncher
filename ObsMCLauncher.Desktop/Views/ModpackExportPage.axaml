@@ -80,7 +80,7 @@
       <StackPanel Spacing="12">
 
         <StackPanel Spacing="4">
-          <TextBlock Text="导出整合包" FontSize="16" FontWeight="SemiBold"/>
+          <TextBlock Text="导出整合包" FontSize="16" FontWeight="Medium"/>
           <TextBlock Text="把当前版本的 Mod、配置、材质包、光影等打包成可分享的整合包"
                      FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
         </StackPanel>
@@ -228,8 +228,8 @@
                       <Border Background="{DynamicResource PrimarySoftBrush}"
                               CornerRadius="4" Padding="5,1" VerticalAlignment="Center"
                               IsVisible="{Binding IsRequired}">
-                        <TextBlock Text="必需" FontSize="11" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource AccentBrush}"/>
+                        <TextBlock Text="必需" FontSize="11" FontWeight="Medium"
+                                   Foreground="{DynamicResource AccentTextBrush}"/>
                       </Border>
                       <Border Background="{DynamicResource SurfaceElevatedBrush}"
                               CornerRadius="4" Padding="5,1" VerticalAlignment="Center"
@@ -248,7 +248,7 @@
 
             <StackPanel Classes="empty-state" IsVisible="{Binding !HasScanResult}">
               <ProgressBar Width="160" Height="4" IsIndeterminate="True" IsVisible="{Binding IsScanning}"/>
-              <TextBlock Text="正在扫描导出内容..." FontSize="12"
+              <TextBlock Text="正在扫描导出内容" FontSize="12"
                          Foreground="{DynamicResource TextTertiaryBrush}"
                          IsVisible="{Binding IsScanning}"/>
               <TextBlock Text="没有可导出的内容" FontSize="12"

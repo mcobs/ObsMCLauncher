@@ -149,4 +149,11 @@ public class CrashAnalysisResult
     /// 结论区的头部图标按它选（避免在 XAML 里绑 Causes[0]——空列表时绑定会抛错而不是走 FallbackValue）。
     /// </summary>
     public string PrimaryCategory => Causes.Count > 0 ? Causes[0].Category : "Unknown";
+
+    /// <summary>置信度最高的首条原因；没有原因时为 null。UI 把这一条当「结论」单独排版。</summary>
+    public CrashCause? PrimaryCause => Causes.Count > 0 ? Causes[0] : null;
+
+    /// <summary>除首条之外的其他可能原因（只读快照，供 UI 渲染次要列表）</summary>
+    public IReadOnlyList<CrashCause> OtherCauses =>
+        Causes.Count > 1 ? Causes.GetRange(1, Causes.Count - 1) : Array.Empty<CrashCause>();
 }

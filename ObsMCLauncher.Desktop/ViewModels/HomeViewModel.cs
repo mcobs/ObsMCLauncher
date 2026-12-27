@@ -342,8 +342,8 @@ public partial class HomeViewModel : ViewModelBase, IDisposable
 
         var defaultCards = new List<HomeCardInfo>
         {
-            new HomeCardInfo { CardId = HomeCardInfo.WelcomeCardId, Title = "欢迎使用黑曜石启动器", Description = "开始你的 Minecraft 之旅", Icon = IconRocket, Order = 0 },
-            new HomeCardInfo { CardId = "news", Title = "查看最新的 Minecraft 新闻", Description = "了解游戏动态", Icon = IconNews, CommandId = "url:https://zh.minecraft.wiki/", Order = 1 },
+            new HomeCardInfo { CardId = HomeCardInfo.WelcomeCardId, Title = "黑曜石启动器", Description = "选择账号和版本，然后启动游戏", Icon = IconRocket, Order = 0 },
+            new HomeCardInfo { CardId = "news", Title = "Minecraft 新闻", Description = "查看最新游戏动态", Icon = IconNews, CommandId = "url:https://zh.minecraft.wiki/", Order = 1 },
             new HomeCardInfo { CardId = "multiplayer", Title = "多人联机", Description = "加入服务器与好友一起游戏", Icon = IconGlobe, CommandId = "navigate:multiplayer", Order = 2 },
             new HomeCardInfo { CardId = "mods", Title = "资源下载", Description = "下载Mod、材质包等资源", Icon = IconDownload, CommandId = "navigate:resources", Order = 3 }
         };

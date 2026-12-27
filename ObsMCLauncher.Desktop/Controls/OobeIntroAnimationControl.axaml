@@ -47,7 +47,7 @@
                         </KeyFrame>
                         <KeyFrame Cue="100%">
                             <Setter Property="ScaleTransform.ScaleX" Value="2.17" />
-                            <Setter Property="Background" Value="#10B981" />
+                            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
                         </KeyFrame>
                     </Animation>
                 </Style.Animations>

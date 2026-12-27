@@ -29,7 +29,7 @@
             <StackPanel Spacing="4" HorizontalAlignment="Center">
               <TextBlock Text="{Binding Header}"
                          FontSize="14"
-                         FontWeight="SemiBold"
+                         FontWeight="Medium"
                          HorizontalAlignment="Center"/>
             </StackPanel>
           </DataTemplate>
@@ -85,7 +85,7 @@
 
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <TextBlock Text="ObsMCLauncher"
-                           FontSize="20" FontWeight="SemiBold"
+                           FontSize="20" FontWeight="Medium"
                            PointerPressed="TitleText_PointerPressed"/>
 
                 <TextBlock Text="黑曜石 Minecraft 启动器"
@@ -97,7 +97,7 @@
                              FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"/>
                   <TextBlock Text="{Binding UpdateChannelText}"
                              FontSize="12" FontWeight="Medium"
-                             Foreground="{DynamicResource PrimaryBrush}"/>
+                             Foreground="{DynamicResource AccentTextBrush}"/>
                 </StackPanel>
               </StackPanel>
 
@@ -235,7 +235,7 @@
 
                 <!-- 搜索框 -->
                 <Grid Grid.Row="0" Margin="12,12,12,12">
-                  <TextBox Text="{Binding SearchText}" Watermark="搜索插件..." Padding="26,7"/>
+                  <TextBox Text="{Binding SearchText}" Watermark="搜索插件" Padding="26,7"/>
                   <Path Data="M15.5 14H14.71L14.43 13.73C15.41 12.59 16 11.11 16 9.5C16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16C11.11 16 12.59 15.41 13.73 14.43L14 14.71V15.5L19 20.49L20.49 19L15.5 14M9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z"
                         Width="15" Height="15" Stretch="Uniform"
                         Fill="{DynamicResource TextTertiaryBrush}" Opacity="0.8"
@@ -336,33 +336,33 @@
                           </StackPanel>
                           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
                                       VerticalAlignment="Center" Margin="8,0,0,0">
-                            <Border CornerRadius="999" Padding="8,1"
+                            <Border CornerRadius="4" Padding="6,2"
                                     Background="{DynamicResource SurfaceHoverBrush}"
                                     IsVisible="{Binding ShowInstalledBadge}">
-                              <TextBlock Text="已安装" FontSize="11" FontWeight="SemiBold"
+                              <TextBlock Text="已安装" FontSize="11" FontWeight="Medium"
                                          Foreground="{DynamicResource TextSecondaryBrush}"
                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                            <Border CornerRadius="999" Padding="8,1"
+                            <Border CornerRadius="4" Padding="6,2"
                                     Background="{DynamicResource PrimarySoftBrush}"
                                     ToolTip.Tip="{Binding UpdateTooltip}"
                                     IsVisible="{Binding HasUpdate}">
-                              <TextBlock Text="{Binding UpdateBadgeText}" FontSize="11" FontWeight="SemiBold"
-                                         Foreground="{DynamicResource PrimaryBrush}"
+                              <TextBlock Text="{Binding UpdateBadgeText}" FontSize="11" FontWeight="Medium"
+                                         Foreground="{DynamicResource AccentTextBrush}"
                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <Border Width="18" Height="18" CornerRadius="9"
                                     Background="{DynamicResource DangerFillBrush}"
                                     ToolTip.Tip="插件加载异常"
                                     IsVisible="{Binding HasError}">
-                              <TextBlock Text="!" FontSize="11" FontWeight="Bold" Foreground="White"
-                                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                              <ui:SymbolIcon Symbol="Important" FontSize="11" Foreground="White"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                            <Border CornerRadius="999" Padding="8,1"
+                            <Border CornerRadius="4" Padding="6,2"
                                     Background="{DynamicResource WarningSoftBrush}"
                                     ToolTip.Tip="{Binding IncompatibleReason}"
                                     IsVisible="{Binding IsIncompatible}">
-                              <TextBlock Text="不兼容" FontSize="11" FontWeight="SemiBold"
+                              <TextBlock Text="不兼容" FontSize="11" FontWeight="Medium"
                                          Foreground="{DynamicResource WarningBrush}"
                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
@@ -419,45 +419,45 @@
 
                   <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <WrapPanel Orientation="Horizontal">
-                      <TextBlock Text="{Binding Detail.Title}" FontSize="16" FontWeight="SemiBold"
+                      <TextBlock Text="{Binding Detail.Title}" FontSize="16" FontWeight="Medium"
                                  TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                      <Border Background="{DynamicResource PrimarySoftBrush}" CornerRadius="999"
-                              Padding="10,2" Margin="8,0,0,0" VerticalAlignment="Center"
+                      <Border Background="{DynamicResource PrimarySoftBrush}" CornerRadius="4"
+                              Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center"
                               IsVisible="{Binding Detail.IsEnabledStatus}">
-                        <TextBlock Text="已启用" FontSize="11" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource PrimaryBrush}"/>
+                        <TextBlock Text="已启用" FontSize="11" FontWeight="Medium"
+                                   Foreground="{DynamicResource AccentTextBrush}"/>
                       </Border>
-                      <Border Background="{DynamicResource DangerSoftBrush}" CornerRadius="999"
-                              Padding="10,2" Margin="8,0,0,0" VerticalAlignment="Center"
+                      <Border Background="{DynamicResource DangerSoftBrush}" CornerRadius="4"
+                              Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center"
                               IsVisible="{Binding Detail.IsErrorStatus}">
-                        <TextBlock Text="异常" FontSize="11" FontWeight="SemiBold"
+                        <TextBlock Text="异常" FontSize="11" FontWeight="Medium"
                                    Foreground="{DynamicResource DangerBrush}"/>
                       </Border>
-                      <Border Background="{DynamicResource SurfaceHoverBrush}" CornerRadius="999"
-                              Padding="10,2" Margin="8,0,0,0" VerticalAlignment="Center"
+                      <Border Background="{DynamicResource SurfaceHoverBrush}" CornerRadius="4"
+                              Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center"
                               IsVisible="{Binding Detail.IsDisabledStatus}">
-                        <TextBlock Text="未启用" FontSize="11" FontWeight="SemiBold"
+                        <TextBlock Text="未启用" FontSize="11" FontWeight="Medium"
                                    Foreground="{DynamicResource TextSecondaryBrush}"/>
                       </Border>
-                      <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="999"
-                              Padding="10,2" Margin="8,0,0,0" VerticalAlignment="Center"
+                      <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="4"
+                              Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center"
                               ToolTip.Tip="{Binding Detail.IncompatibleReason}"
                               IsVisible="{Binding Detail.IsIncompatibleStatus}">
-                        <TextBlock Text="不兼容" FontSize="11" FontWeight="SemiBold"
+                        <TextBlock Text="不兼容" FontSize="11" FontWeight="Medium"
                                    Foreground="{DynamicResource WarningBrush}"/>
                       </Border>
-                      <Border Background="{DynamicResource SurfaceHoverBrush}" CornerRadius="999"
-                              Padding="10,2" Margin="8,0,0,0" VerticalAlignment="Center"
+                      <Border Background="{DynamicResource SurfaceHoverBrush}" CornerRadius="4"
+                              Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center"
                               ToolTip.Tip="本地已经安装该插件，可在「已安装」列表中管理"
                               IsVisible="{Binding Detail.IsInstalledStatus}">
-                        <TextBlock Text="已安装" FontSize="11" FontWeight="SemiBold"
+                        <TextBlock Text="已安装" FontSize="11" FontWeight="Medium"
                                    Foreground="{DynamicResource TextSecondaryBrush}"/>
                       </Border>
-                      <Border Background="{DynamicResource PrimarySoftBrush}" CornerRadius="999"
-                              Padding="10,2" Margin="8,0,0,0" VerticalAlignment="Center"
+                      <Border Background="{DynamicResource PrimarySoftBrush}" CornerRadius="4"
+                              Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center"
                               IsVisible="{Binding Detail.NewVersionVisible}">
-                        <TextBlock Text="{Binding Detail.NewVersionText}" FontSize="11" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource PrimaryBrush}"/>
+                        <TextBlock Text="{Binding Detail.NewVersionText}" FontSize="11" FontWeight="Medium"
+                                   Foreground="{DynamicResource AccentTextBrush}"/>
                       </Border>
                     </WrapPanel>
                     <TextBlock Text="{Binding Detail.Meta}" FontSize="12" Margin="0,4,0,0"
@@ -554,7 +554,7 @@
                 BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
           <Grid ColumnDefinitions="*,Auto,Auto,Auto">
             <TextBox Grid.Column="0" Text="{Binding SearchText}"
-                     Watermark="搜索截图..." Margin="0,0,12,0"/>
+                     Watermark="搜索截图" Margin="0,0,12,0"/>
             <ComboBox Grid.Column="1" ItemsSource="{Binding Versions}"
                       SelectedItem="{Binding SelectedVersion}"
                       Width="150" Margin="0,0,12,0"/>
@@ -628,7 +628,7 @@
         <StackPanel Grid.Row="1" Classes="empty-state"
                     IsVisible="{Binding IsEmpty}">
           <Path Data="M8.5 13.5L2.5 15.5L4.5 9.5L15.5 3.5L20.5 8.5L14.5 19.5L8.5 13.5ZM12 16L13.5 14.5L9.5 10.5L8 12L12 16ZM14.5 4.5L19.5 9.5L20.5 8.5L15.5 3.5L14.5 4.5Z" Width="64" Height="64" Stretch="Uniform" Fill="{DynamicResource TextTertiaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,16"/>
-          <TextBlock Text="暂无截图" FontSize="16" FontWeight="SemiBold"
+          <TextBlock Text="暂无截图" FontSize="16" FontWeight="Medium"
                      HorizontalAlignment="Center" Margin="0,0,0,8"
                      Foreground="{DynamicResource TextSecondaryBrush}"/>
           <TextBlock Text="您还没有任何游戏截图" FontSize="13"
@@ -658,7 +658,7 @@
                 BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
           <StackPanel Spacing="12">
             <TextBox Text="{Binding SearchText}"
-                     Watermark="搜索服务器（名称、地址、MOTD、版本）..."
+                     Watermark="搜索服务器（名称、地址、MOTD、版本）"
                      FontSize="14" Padding="12,10"/>
             <Grid ColumnDefinitions="Auto,*,Auto">
               <Button Grid.Column="0" Content="刷新状态" Classes="ghost"
@@ -712,7 +712,7 @@
             <ListBox.ItemTemplate>
               <DataTemplate>
                 <Border Background="{DynamicResource SurfaceBrush}"
-                        CornerRadius="14" Padding="22" Margin="0,0,16,16"
+                        CornerRadius="12" Padding="20" Margin="0,0,16,16"
                         Width="340" MinHeight="230"
                         BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
                   <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto">
@@ -847,11 +847,11 @@
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Stretch">
           <Border Background="{DynamicResource SurfaceElevatedBrush}"
-                  CornerRadius="14" Padding="28"
+                  CornerRadius="12" Padding="24"
                   Width="480" HorizontalAlignment="Center" VerticalAlignment="Center"
                   BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
             <StackPanel Spacing="20">
-              <TextBlock Text="添加服务器" FontSize="20" FontWeight="SemiBold"/>
+              <TextBlock Text="添加服务器" FontSize="20" FontWeight="Medium"/>
               
               <StackPanel Spacing="14">
                 <StackPanel Spacing="6">
@@ -895,11 +895,11 @@
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Stretch">
           <Border Background="{DynamicResource SurfaceElevatedBrush}"
-                  CornerRadius="14" Padding="28"
+                  CornerRadius="12" Padding="24"
                   Width="480" HorizontalAlignment="Center" VerticalAlignment="Center"
                   BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
             <StackPanel Spacing="20">
-              <TextBlock Text="编辑服务器" FontSize="20" FontWeight="SemiBold"/>
+              <TextBlock Text="编辑服务器" FontSize="20" FontWeight="Medium"/>
               
               <StackPanel Spacing="14">
                 <StackPanel Spacing="6">
@@ -949,7 +949,7 @@
         </Grid.IsVisible>
         <Grid Margin="16" MinWidth="840">
           <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="360"/>
+            <ColumnDefinition Width="340"/>
             <ColumnDefinition Width="16"/>
             <ColumnDefinition Width="*"/>
           </Grid.ColumnDefinitions>
@@ -965,17 +965,19 @@
                           SelectedItem="{Binding SelectedVersion}"
                           PlaceholderText="选择版本"/>
                 <Button Grid.Column="1" Content="刷新" Command="{Binding RefreshCommand}"
-                        Classes="ghost" Padding="12,4" FontSize="12" Margin="8,0,0,0"
+                        Classes="ghost" Padding="10,4" FontSize="12" Margin="8,0,0,0"
                         VerticalAlignment="Center"/>
               </Grid>
 
               <!-- 手动分析入口 -->
-              <Button Grid.Row="1" Margin="12,0,12,8" HorizontalAlignment="Stretch"
+              <Button Grid.Row="1" Margin="12,0,12,8" Height="36"
+                      HorizontalAlignment="Stretch"
                       HorizontalContentAlignment="Center"
+                      Classes="secondary"
                       Command="{Binding AnalyzeExternalFileCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <ui:SymbolIcon Symbol="Find" FontSize="13" VerticalAlignment="Center"/>
-                  <TextBlock Text="分析其他报告文件..." FontSize="13" VerticalAlignment="Center"/>
+                  <ui:SymbolIcon Symbol="Find" FontSize="14" VerticalAlignment="Center"/>
+                  <TextBlock Text="分析其他报告文件" FontSize="13" VerticalAlignment="Center"/>
                 </StackPanel>
               </Button>
 
@@ -990,27 +992,28 @@
 
               <!-- 报告列表 -->
               <ListBox Grid.Row="4" ItemsSource="{Binding Reports}" SelectedItem="{Binding SelectedReport}"
-                       Background="Transparent" BorderThickness="0" Padding="8,4,8,8">
+                       Background="Transparent" BorderThickness="0" Padding="6,2,6,6">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="coremodels:CrashReportInfo">
-                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="2">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="4,4">
                       <ui:SymbolIcon Grid.Column="0" Symbol="Document" FontSize="16"
                                      Foreground="{DynamicResource TextSecondaryBrush}"
-                                     VerticalAlignment="Center" Margin="4,0,8,0"/>
-                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                     VerticalAlignment="Center"/>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                         <TextBlock Text="{Binding FileName}" FontSize="13" FontWeight="Medium"
                                    TextTrimming="CharacterEllipsis"/>
-                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
                           <TextBlock Text="{Binding FormattedCreatedTime}" FontSize="11"
                                      Foreground="{DynamicResource TextSecondaryBrush}"/>
                           <TextBlock Text="{Binding FormattedSize, StringFormat='· {0}'}" FontSize="11"
                                      Foreground="{DynamicResource TextTertiaryBrush}"/>
-                          <TextBlock Text="{Binding VersionName, StringFormat='· {0}'}" FontSize="11"
-                                     Foreground="{DynamicResource TextTertiaryBrush}"/>
+                          <TextBlock Text="{Binding VersionName}" FontSize="11"
+                                     Foreground="{DynamicResource TextTertiaryBrush}"
+                                     TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                       </StackPanel>
-                      <Border Grid.Column="2" Classes="crash-chip" Margin="8,0,2,0">
-                        <TextBlock Text="{Binding KindLabel}" FontWeight="SemiBold"/>
+                      <Border Grid.Column="2" Classes="meta-tag">
+                        <TextBlock Text="{Binding KindLabel}"/>
                       </Border>
                     </Grid>
                   </DataTemplate>
@@ -1020,13 +1023,13 @@
               <!-- 空状态 -->
               <StackPanel Grid.Row="4" Classes="empty-state" Spacing="10"
                           IsVisible="{Binding IsEmpty}" Margin="16">
-                <ui:SymbolIcon Symbol="Document" FontSize="40" Foreground="{DynamicResource TextTertiaryBrush}"/>
-                <TextBlock Text="未发现崩溃报告" FontSize="13"
-                           Foreground="{DynamicResource TextSecondaryBrush}"
-                           TextAlignment="Center" TextWrapping="Wrap" MaxWidth="280"/>
-                <TextBlock Text="游戏崩溃后报告会出现在这里；也可以点击上方按钮手动分析一份报告文件"
-                           FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"
-                           TextAlignment="Center" TextWrapping="Wrap" MaxWidth="280"/>
+                <ui:SymbolIcon Symbol="Document" FontSize="32" Foreground="{DynamicResource TextTertiaryBrush}"
+                               HorizontalAlignment="Center"/>
+                <TextBlock Text="还没有崩溃报告" FontSize="14" FontWeight="Medium"
+                           Foreground="{DynamicResource TextSecondaryBrush}"/>
+                <TextBlock Text="游戏崩溃后报告会出现在这里，也可以点击上方按钮手动分析一份报告"
+                           FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"
+                           TextAlignment="Center" TextWrapping="Wrap" MaxWidth="260"/>
               </StackPanel>
             </Grid>
           </Border>
@@ -1037,9 +1040,9 @@
             <Grid>
 
               <!-- 无选中占位 -->
-              <StackPanel Classes="empty-state" Spacing="12"
+              <StackPanel Classes="empty-state" Spacing="10"
                           IsVisible="{Binding Analysis, Converter={x:Static converters:NullToBoolConverter.Instance}, ConverterParameter=Invert}">
-                <ui:SymbolIcon Symbol="Find" FontSize="40" Foreground="{DynamicResource TextTertiaryBrush}"
+                <ui:SymbolIcon Symbol="Find" FontSize="32" Foreground="{DynamicResource TextTertiaryBrush}"
                                HorizontalAlignment="Center"/>
                 <TextBlock Text="选择一份报告查看分析结果" FontSize="14"
                            Foreground="{DynamicResource TextSecondaryBrush}"/>
@@ -1047,9 +1050,9 @@
 
               <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                             IsVisible="{Binding Analysis, Converter={x:Static converters:NullToBoolConverter.Instance}}">
-                <StackPanel Margin="18,16,18,18">
+                <StackPanel Margin="20,18,20,18">
 
-                  <ProgressBar IsIndeterminate="True" Height="3" Margin="0,0,0,8"
+                  <ProgressBar IsIndeterminate="True" Height="3" Margin="0,0,0,10"
                                IsVisible="{Binding IsAnalyzing}"/>
 
                   <views:CrashAnalysisPanel DataContext="{Binding Analysis}"/>
@@ -1060,16 +1063,16 @@
                                            Orientation="Vertical" Spacing="8"
                                            Margin="0,12,0,0"/>
 
-                  <!-- 操作按钮（仅对列表中选中的报告可用） -->
-                  <WrapPanel Margin="0,14,0,0"
+                  <!-- 操作按钮（仅对列表中选中的报告可用）：统一安静的文字按钮，删除用红字不用红底 -->
+                  <WrapPanel Margin="0,16,0,0"
                              IsVisible="{Binding SelectedReport, Converter={x:Static converters:NullToBoolConverter.Instance}}">
-                    <Button Content="打开所在文件夹" Classes="ghost" Margin="0,0,8,8" Padding="12,6" FontSize="12"
+                    <Button Content="打开所在文件夹" Classes="ghost" Margin="0,0,4,0" Padding="10,5" FontSize="12"
                             Command="{Binding OpenReportFolderCommand}" CommandParameter="{Binding SelectedReport}"/>
-                    <Button Content="查看原文" Classes="ghost" Margin="0,0,8,8" Padding="12,6" FontSize="12"
+                    <Button Content="查看原文" Classes="ghost" Margin="0,0,4,0" Padding="10,5" FontSize="12"
                             Command="{Binding ViewReportCommand}" CommandParameter="{Binding SelectedReport}"/>
-                    <Button Content="复制全文" Classes="ghost" Margin="0,0,8,8" Padding="12,6" FontSize="12"
+                    <Button Content="复制全文" Classes="ghost" Margin="0,0,4,0" Padding="10,5" FontSize="12"
                             Command="{Binding CopyReportCommand}" CommandParameter="{Binding SelectedReport}"/>
-                    <Button Content="删除" Classes="danger" Margin="0,0,0,8" Padding="12,6" FontSize="12"
+                    <Button Content="删除" Classes="danger-ghost" Padding="10,5" FontSize="12"
                             Command="{Binding DeleteReportCommand}" CommandParameter="{Binding SelectedReport}"/>
                   </WrapPanel>
 

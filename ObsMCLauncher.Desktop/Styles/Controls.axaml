@@ -1,4 +1,4 @@
-﻿<Styles xmlns="https://github.com/avaloniaui"
+<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dg="using:Avalonia.Controls"
         xmlns:ui="using:FluentAvalonia.UI.Controls">
@@ -84,6 +84,21 @@
 
   <Style Selector="Button.danger:pressed /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource DangerFillHoverBrush}" />
+  </Style>
+
+  <!-- ===== 安静的危险操作（列表行内的删除、崩溃窗口的退出）：红字透明底，悬停才出浅红 ===== -->
+  <Style Selector="Button.danger-ghost">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style Selector="Button.danger-ghost:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+  </Style>
+
+  <Style Selector="Button.danger-ghost:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
   </Style>
 
   <!-- ===== 幽灵/文字按钮 ghost ===== -->
@@ -239,21 +254,10 @@
   <Style Selector="Slider /template/ Thumb">
     <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-    <Setter Property="Transitions">
-      <Transitions>
-        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.1" />
-      </Transitions>
-    </Setter>
   </Style>
 
   <Style Selector="Slider /template/ Thumb:pressed">
-    <Setter Property="Background" Value="{DynamicResource AccentSecondaryBrush}"/>
-    <Setter Property="RenderTransform" Value="scale(1.15)"/>
-  </Style>
-
-  <Style Selector="Slider /template/ Thumb:pointerover">
-    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-    <Setter Property="RenderTransform" Value="scale(1.15)"/>
+    <Setter Property="Background" Value="{DynamicResource AccentFillPressedBrush}"/>
   </Style>
 
   <!-- ===== TabControl ===== -->
@@ -265,7 +269,7 @@
   <!-- ===== 版本齿轮按钮 ===== -->
   <Style Selector="Button.version-gear">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="8" />
@@ -332,7 +336,6 @@
     <Setter Property="Transitions">
       <Transitions>
         <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.2" />
-        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="CircularEaseOut" />
       </Transitions>
     </Setter>
   </Style>
@@ -341,25 +344,24 @@
     <Setter Property="BoxShadow" Value="{DynamicResource CardShadowHover}" />
   </Style>
 
-  <!-- 可交互卡片（悬停上浮） -->
+  <!-- 可交互卡片：悬停只抬一层表面与描边，不做位移/缩放 -->
   <Style Selector="Border.card-interactive">
     <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
     <Setter Property="CornerRadius" Value="{DynamicResource CardCornerRadius}" />
     <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Padding" Value="20" />
-    <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
     <Setter Property="Transitions">
       <Transitions>
-        <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.2" />
-        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="CircularEaseOut" />
+        <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.15" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
       </Transitions>
     </Setter>
   </Style>
 
   <Style Selector="Border.card-interactive:pointerover">
     <Setter Property="BoxShadow" Value="{DynamicResource CardShadowHover}" />
-    <Setter Property="RenderTransform" Value="translateY(-2px)" />
+    <Setter Property="BorderBrush" Value="{DynamicResource TextTertiaryBrush}" />
   </Style>
 
   <!-- ===== 骨架屏（Shimmer） ===== -->
@@ -549,57 +551,69 @@
     结果就是一个 51px 高的"假参数行"。要分组就用嵌套 ui:SettingsExpander（默认收起）。
   -->
 
-  <!-- ===== 崩溃分析页（MoreView 崩溃标签 + CrashAnalysisPanel + GameCrashDialogContent 共用） ===== -->
-
-  <!-- 文字徽标 chip：FA 2.4.1 的 InfoBadge 只有 IconSource/Value 放不了文字，文字徽标统一走这套 -->
-  <Style Selector="Border.crash-chip">
-    <Setter Property="CornerRadius" Value="999" />
-    <Setter Property="Padding" Value="9,2" />
+  <!-- ===== 签名标记：4px 方块（来自 Minecraft 的方块网格） =====
+       只出现在三处：导航/列表选中项、分区标题前、状态点。
+       全项目统一用这个方块，不要再用圆点或彩色发光胶囊。 -->
+  <Style Selector="Border.block-marker">
+    <Setter Property="Width" Value="4" />
+    <Setter Property="Height" Value="4" />
+    <Setter Property="CornerRadius" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
     <Setter Property="VerticalAlignment" Value="Center" />
-    <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
   </Style>
-  <Style Selector="Border.crash-chip TextBlock">
+  <Style Selector="Border.block-marker-muted">
+    <Setter Property="Background" Value="{DynamicResource TextTertiaryBrush}" />
+  </Style>
+
+  <!-- ===== 崩溃诊断（MoreView 崩溃标签 + CrashAnalysisPanel + 崩溃窗口共用） ===== -->
+
+  <!-- 元信息小标签：方角、浅底、小字；不再用 999 胶囊 -->
+  <Style Selector="Border.meta-tag, Border.crash-chip">
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="6,2" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource SurfaceElevatedBrush}" />
+  </Style>
+  <Style Selector="Border.meta-tag TextBlock, Border.crash-chip TextBlock">
     <Setter Property="FontSize" Value="11" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
   </Style>
-
-  <!-- 语义色变体：底色换语义 soft 色阶，文字换语义色 -->
-  <Style Selector="Border.crash-chip-danger">
-    <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+  <Style Selector="Border.meta-tag-outline">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
   </Style>
-  <Style Selector="Border.crash-chip-danger TextBlock">
+  <Style Selector="Border.meta-tag-danger">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DangerSoftBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.meta-tag-danger TextBlock, Border.crash-chip-danger TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
     <Setter Property="FontWeight" Value="Medium" />
   </Style>
-
-  <!-- 图标容器（结论区 / 原因卡片 / 弹窗头部共用） -->
-  <Style Selector="Border.crash-icon-box">
-    <Setter Property="Width" Value="34" />
-    <Setter Property="Height" Value="34" />
-    <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+  <Style Selector="Border.meta-tag-accent TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
   </Style>
 
-  <!-- 原因卡片 -->
-  <Style Selector="Border.crash-cause-card">
-    <Setter Property="Background" Value="{DynamicResource SurfaceElevatedBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="10" />
-    <Setter Property="Padding" Value="14,12" />
+  <!-- 原因条目：平铺列表行 + 细分隔线，像一份诊断单而不是一叠彩盒 -->
+  <Style Selector="Border.crash-cause-row">
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="Padding" Value="0,12,0,0" />
   </Style>
 
-  <!-- 分区标题（可能原因 / 可疑 Mod 等） -->
+  <!-- 分区标题 -->
   <Style Selector="TextBlock.crash-section-title">
-    <Setter Property="FontSize" Value="13" />
-    <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
   </Style>
 
   <!-- 键值信息行（崩溃弹窗询问态） -->
   <Style Selector="TextBlock.crash-info-label">
     <Setter Property="FontSize" Value="12" />
-    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
   </Style>
   <Style Selector="TextBlock.crash-info-value">
     <Setter Property="FontSize" Value="12" />
@@ -607,10 +621,19 @@
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
 
-  <!-- 等宽文本（报告预览） -->
+  <!-- 凹入式代码/报告表面 -->
+  <Style Selector="Border.crash-code-surface">
+    <Setter Property="Background" Value="{DynamicResource LayerFillColorDefaultBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="12" />
+  </Style>
+
+  <!-- 等宽文本（报告预览 / 路径） -->
   <Style Selector="SelectableTextBlock.crash-code, TextBlock.crash-code">
     <Setter Property="FontFamily" Value="Consolas,Menlo,monospace" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="12" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
   </Style>
 

@@ -26,12 +26,20 @@ namespace ObsMCLauncher.Desktop.Services;
 /// </remarks>
 public static class AppearanceApplier
 {
-    /// <summary>默认强调色（品牌绿）</summary>
-    public const string DefaultAccentHex = "#10B981";
+    /// <summary>默认强调色（绿宝石绿）</summary>
+    public const string DefaultAccentHex = "#1FA36B";
 
-    /// <summary>强调色十六进制字符串，空值回退默认绿</summary>
+    /// <summary>旧版默认强调色：已保存的旧配置里出现它时按「未自定义」迁到新默认</summary>
+    private const string LegacyDefaultAccentHex = "#10B981";
+
+    /// <summary>强调色十六进制字符串，空值或旧默认回退新默认绿</summary>
     public static string ResolveAccentHex(LauncherConfig config)
-        => string.IsNullOrWhiteSpace(config.AccentColor) ? DefaultAccentHex : config.AccentColor;
+    {
+        if (string.IsNullOrWhiteSpace(config.AccentColor)) return DefaultAccentHex;
+        var normalized = NormalizeHex(config.AccentColor);
+        if (normalized == null) return DefaultAccentHex;
+        return normalized == LegacyDefaultAccentHex ? DefaultAccentHex : normalized;
+    }
 
     /// <summary>强调色，非法值回退默认绿</summary>
     public static Color ResolveAccentColor(LauncherConfig config)
@@ -176,7 +184,7 @@ public static class AppearanceApplier
         resources["AccentSecondaryBrush"] = new SolidColorBrush(Lighten(accent, 1.18));
         resources["AccentOverlayBrush"] = new SolidColorBrush(Color.FromArgb(0x59, accent.R, accent.G, accent.B));
         resources["PrimaryBrush"] = accentBrush;
-        resources["PrimarySoftBrush"] = new SolidColorBrush(accent) { Opacity = 0.18 };
+        resources["PrimarySoftBrush"] = new SolidColorBrush(accent) { Opacity = 0.16 };
         resources["NavItemSelectedBackgroundBrush"] = new SolidColorBrush(accent) { Opacity = tint };
         resources["AccentTintBrush"] = new SolidColorBrush(accent) { Opacity = tint };
 
@@ -185,17 +193,37 @@ public static class AppearanceApplier
         resources["AccentFillHoverBrush"] = new SolidColorBrush(Darken(accent, 0.86));
         resources["AccentFillPressedBrush"] = new SolidColorBrush(Darken(accent, 0.74));
 
-        // 主页欢迎卡片渐变：起点为压暗后的同色系
-        resources["HomeWelcomeGradientStart"] = Darken(accent, 0.7);
-        resources["HomeWelcomeGradientEnd"] = accent;
+        // 强调色当作文字时：浅色底上必须压暗、深色底上必要时提亮，直到过 4.5:1
+        resources["AccentTextBrush"] = new SolidColorBrush(ResolveAccentText(accent, isLight));
 
-        // 按名字读 SystemAccentColor 的着色面（悬浮下载按钮、下载管理器标题条）
+        // 按名字读 SystemAccentColor 的着色面
         resources["SystemAccentColor"] = accent;
 
         // TabView 选中态里跟强调色的三条；其余 TabView 键在 ThemeDictionaries 里
         resources["TabViewItemHeaderForegroundSelected"] = accentBrush;
         resources["TabViewItemIconForegroundSelected"] = accentBrush;
         resources["TabViewItemHeaderBackgroundPointerOver"] = new SolidColorBrush(accent) { Opacity = tint };
+    }
+
+    /// <summary>
+    /// 强调色作为文字时的可读变体：对当前主题的卡片底色取对比度，未达 4.5:1 时
+    /// 浅色底逐级压暗、深色底逐级提亮，直到过线（最多 24 步，极端颜色兜底为纯黑/纯白）。
+    /// </summary>
+    public static Color ResolveAccentText(Color accent, bool isLight)
+    {
+        var surface = Color.Parse(isLight ? "#FCFDFC" : "#131415");
+        const double target = 4.5;
+
+        if (ContrastRatio(accent, surface) >= target) return accent;
+
+        var c = accent;
+        for (var i = 0; i < 24; i++)
+        {
+            c = isLight ? Darken(c, 0.88) : Lighten(c, 1.12);
+            if (ContrastRatio(c, surface) >= target) return c;
+        }
+
+        return isLight ? Colors.Black : Colors.White;
     }
 
     /// <summary>按比例提亮颜色（factor 大于 1，用于强调色的浅色变体）</summary>

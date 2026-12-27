@@ -181,9 +181,9 @@ public class LauncherConfig
     public int ThemeMode { get; set; } = 0;
 
     /// <summary>
-    /// 自定义强调色（hex 字符串），默认绿色 #10B981，为空时回退默认
+    /// 自定义强调色（hex 字符串），默认绿宝石绿 #1FA36B，为空时回退默认
     /// </summary>
-    public string AccentColor { get; set; } = "#10B981";
+    public string AccentColor { get; set; } = "#1FA36B";
 
     /// <summary>
     /// 圆角半径（0-28），0 为直角，默认 12

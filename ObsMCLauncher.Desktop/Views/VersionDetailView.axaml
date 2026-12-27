@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ObsMCLauncher.Desktop.ViewModels"
              xmlns:ui="using:FluentAvalonia.UI.Controls"
@@ -35,7 +35,7 @@
             <Image Grid.Column="0" Source="{Binding VersionInfo.IconPath, Converter={StaticResource BitmapConverter}}" Width="32" Height="32" Margin="0,0,12,0" VerticalAlignment="Center"/>
             <TextBlock Grid.Column="1" Text="{Binding SelectedMcVersion, StringFormat='Minecraft {0}'}"
                        FontSize="24"
-                       FontWeight="SemiBold"
+                       FontWeight="Medium"
                        VerticalAlignment="Center"/>
           </Grid>
           <TextBlock Text="配置版本信息和加载器选项"
@@ -62,7 +62,7 @@
             <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,8,12">
               <TextBlock Text="版本类型" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
               <Border Background="{Binding VersionTypeColor}" CornerRadius="4" Padding="8,4" HorizontalAlignment="Left">
-                <TextBlock Text="{Binding VersionTypeText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource OnBrandBrush}"/>
+                <TextBlock Text="{Binding VersionTypeText}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource OnBrandBrush}"/>
               </Border>
             </StackPanel>
 
@@ -76,8 +76,8 @@
               <TextBox Text="{Binding CustomVersionName}" Watermark="自定义版本名称" FontSize="14"/>
               <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0">
                 <Run Text="提示：版本将安装到 "/>
-                <Run Text=".minecraft/versions/" FontWeight="SemiBold"/>
-                <Run Text="{Binding CustomVersionName}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                <Run Text=".minecraft/versions/" FontWeight="Medium"/>
+                <Run Text="{Binding CustomVersionName}" FontWeight="Medium" Foreground="{DynamicResource AccentTextBrush}"/>
               </TextBlock>
               <TextBlock Text="该版本名称已存在，请修改安装名称"
                          FontSize="12"
@@ -219,16 +219,16 @@
               Width="480"
               HorizontalAlignment="Center"
               VerticalAlignment="Center"
-              BoxShadow="0 8 32 0 #66000000">
+              BoxShadow="{DynamicResource WindowShadow}">
         <StackPanel Spacing="14">
           <!-- 标题 -->
           <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
             <StackPanel>
-              <TextBlock Text="正在安装版本" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,4"/>
+              <TextBlock Text="正在安装版本" FontSize="16" FontWeight="Medium" Margin="0,0,0,4"/>
               <TextBlock Text="{Binding SelectedMcVersion, StringFormat='Minecraft {0}'}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"/>
             </StackPanel>
             <TextBlock Grid.Column="1" Text="{Binding Progress, StringFormat='{}{0:F0}%'}"
-                       FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center"/>
+                       FontSize="24" FontWeight="Medium" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center"/>
           </Grid>
 
           <!-- 总体进度 -->
@@ -239,7 +239,7 @@
             <Grid ColumnDefinitions="Auto,*,Auto">
               <TextBlock Text="当前文件" FontSize="13" FontWeight="Medium" Margin="0,0,8,0"/>
               <TextBlock Grid.Column="1" Text="{Binding CurrentFileName}" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-              <TextBlock Grid.Column="2" Text="{Binding CurrentFileProgress, StringFormat='{}{0:F0}%'}" FontSize="13" Foreground="{DynamicResource PrimaryBrush}" Margin="8,0,0,0"/>
+              <TextBlock Grid.Column="2" Text="{Binding CurrentFileProgress, StringFormat='{}{0:F0}%'}" FontSize="13" Foreground="{DynamicResource AccentTextBrush}" Margin="8,0,0,0"/>
             </Grid>
             <ProgressBar Height="6" Value="{Binding CurrentFileProgress}" Maximum="100"/>
           </StackPanel>

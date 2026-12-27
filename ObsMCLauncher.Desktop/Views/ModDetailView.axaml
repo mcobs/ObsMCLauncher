@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ObsMCLauncher.Desktop.ViewModels"
              xmlns:conv="using:ObsMCLauncher.Desktop.Converters"
@@ -122,7 +122,7 @@
         </Border>
         <StackPanel Spacing="4" VerticalAlignment="Center">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="{Binding DisplayName}" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding DisplayName}" FontSize="20" FontWeight="Medium" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
             <Border Classes="tag" Background="{DynamicResource SurfaceElevatedBrush}">
               <TextBlock Text="{Binding SourceDisplay}" Foreground="{DynamicResource TextSecondaryBrush}"/>
             </Border>
@@ -164,8 +164,8 @@
               IsVisible="{Binding ShowSummaryToggle}" HorizontalAlignment="Left"
               Padding="0" Margin="0,2,0,0">
         <StackPanel Orientation="Horizontal" Spacing="4">
-          <TextBlock Text="{Binding SummaryToggleText}" FontSize="11" Foreground="{DynamicResource AccentBrush}"/>
-          <ui:SymbolIcon Symbol="ChevronDown" FontSize="11" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+          <TextBlock Text="{Binding SummaryToggleText}" FontSize="11" Foreground="{DynamicResource AccentTextBrush}"/>
+          <ui:SymbolIcon Symbol="ChevronDown" FontSize="11" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center"/>
         </StackPanel>
       </Button>
     </StackPanel>
@@ -181,7 +181,7 @@
     <Grid Grid.Row="5">
       <Grid RowDefinitions="Auto,Auto,*">
 
-        <TextBlock Grid.Row="0" Text="可用版本" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12"/>
+        <TextBlock Grid.Row="0" Text="可用版本" FontSize="16" FontWeight="Medium" Margin="0,0,0,12"/>
 
         <!-- 加载器筛选栏 -->
         <ListBox Grid.Row="1" Classes="loader-filter"
@@ -220,7 +220,7 @@
                       <Expander.Header>
                         <Grid ColumnDefinitions="*,Auto" Margin="2">
                           <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="{Binding McVersion}" FontSize="14" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding McVersion}" FontSize="14" FontWeight="Medium"/>
                             <Border Classes="tag tag-accent" IsVisible="{Binding IsLatest}">
                               <TextBlock Text="最新"/>
                             </Border>
@@ -298,8 +298,8 @@
 
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2"
                                                 VerticalAlignment="Center" IsVisible="{Binding CanNavigate}">
-                                      <TextBlock Text="详情" FontSize="11" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
-                                      <ui:SymbolIcon Symbol="ChevronRight" FontSize="11" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                      <TextBlock Text="详情" FontSize="11" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center"/>
+                                      <ui:SymbolIcon Symbol="ChevronRight" FontSize="11" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                   </Grid>
                                 </Border>
@@ -344,7 +344,7 @@
                                           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="12,0,0,0">
                                             <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsDownloading}" VerticalAlignment="Center">
                                               <ui:ProgressRing Width="16" Height="16" IsIndeterminate="True" IsActive="True"/>
-                                              <TextBlock Text="下载中..." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                              <TextBlock Text="下载中" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                             </StackPanel>
                                             <Border Classes="tag tag-brand" Background="{DynamicResource SuccessBrush}" IsVisible="{Binding IsDownloaded}">
                                               <TextBlock Text="已下载"/>
@@ -374,7 +374,7 @@
           <!-- 加载中 -->
           <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsLoading}" Spacing="12">
             <ui:ProgressRing Width="40" Height="40" IsIndeterminate="True" IsActive="True" HorizontalAlignment="Center"/>
-            <TextBlock Text="正在加载版本信息..." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+            <TextBlock Text="正在加载版本信息" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
           </StackPanel>
 
           <!-- 空状态 -->

@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ObsMCLauncher.Desktop.ViewModels"
              xmlns:ui="using:FluentAvalonia.UI.Controls"
@@ -26,7 +26,7 @@
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="12,16,12,24" Spacing="16" MaxWidth="1000">
 
-      <TextBlock Text="外观设置" FontSize="20" FontWeight="SemiBold"/>
+      <TextBlock Text="外观设置" FontSize="20" FontWeight="Medium"/>
 
       <!-- ===================== 主题 ===================== -->
       <ui:SettingsExpander Header="主题" Description="启动器的整体配色" IsExpanded="True">
@@ -345,7 +345,7 @@
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6">
                   <ui:SymbolIcon Symbol="Add" FontSize="20"
                                  HorizontalAlignment="Center"
-                                 Foreground="{DynamicResource AccentBrush}"/>
+                                 Foreground="{DynamicResource AccentTextBrush}"/>
                   <TextBlock Text="添加壁纸" FontSize="12"
                              HorizontalAlignment="Center"
                              Foreground="{DynamicResource TextSecondaryBrush}"/>

@@ -1,4 +1,4 @@
-﻿<Window xmlns="https://github.com/avaloniaui"
+<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ObsMCLauncher.Desktop.ViewModels"
         xmlns:controls="using:ObsMCLauncher.Desktop.Controls"
@@ -40,18 +40,18 @@
     <Grid Grid.Row="1" RowDefinitions="*,Auto">
 
     <!-- 输出区 -->
-    <Border Grid.Row="0" Background="#151515" Padding="0">
+    <Border Grid.Row="0" Background="{DynamicResource LayerFillColorDefaultBrush}" Padding="0">
       <ScrollViewer x:Name="OutputScrollViewer"
                     VerticalScrollBarVisibility="Auto"
                     HorizontalScrollBarVisibility="Auto">
         <SelectableTextBlock Text="{Binding Output}"
                              Background="Transparent"
-                             Foreground="#FFFFFF"
+                             Foreground="{DynamicResource TextBrush}"
                              FontFamily="Consolas,Courier New"
                              FontSize="12"
                              TextWrapping="NoWrap"
                              Padding="12"
-                             SelectionBrush="#40FFFFFF"/>
+                             SelectionBrush="{DynamicResource AccentOverlayBrush}"/>
       </ScrollViewer>
     </Border>
 

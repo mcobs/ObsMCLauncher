@@ -93,13 +93,13 @@ public sealed partial class DialogRequest : ObservableObject
         }
 
         var progress = (double)_animationStep / TotalSteps;
-        var easedProgress = EaseOutBack(progress);
+        var easedProgress = EaseOutCubic(progress);
 
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
             AnimationOpacity = Math.Min(1, progress * 2);
-            AnimationScale = 0.5 + 0.5 * easedProgress;
-            AnimationOffsetY = -40 + 40 * EaseOutCubic(progress);
+            AnimationScale = 1;
+            AnimationOffsetY = 12 * (1 - EaseOutCubic(progress));
             _animationStep++;
         });
     }
@@ -124,8 +124,8 @@ public sealed partial class DialogRequest : ObservableObject
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
             AnimationOpacity = 1 - progress;
-            AnimationScale = 1 - 0.2 * progress;
-            AnimationOffsetY = -20 * progress;
+            AnimationScale = 1;
+            AnimationOffsetY = 0;
             _animationStep++;
         });
     }
@@ -205,13 +205,13 @@ public sealed partial class UpdateDialogRequest : ObservableObject
         }
 
         var progress = (double)_animationStep / TotalSteps;
-        var easedProgress = EaseOutBack(progress);
+        var easedProgress = EaseOutCubic(progress);
 
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
             AnimationOpacity = Math.Min(1, progress * 2);
-            AnimationScale = 0.5 + 0.5 * easedProgress;
-            AnimationOffsetY = -40 + 40 * EaseOutCubic(progress);
+            AnimationScale = 1;
+            AnimationOffsetY = 12 * (1 - EaseOutCubic(progress));
             _animationStep++;
         });
     }
@@ -236,8 +236,8 @@ public sealed partial class UpdateDialogRequest : ObservableObject
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
             AnimationOpacity = 1 - progress;
-            AnimationScale = 1 - 0.2 * progress;
-            AnimationOffsetY = -20 * progress;
+            AnimationScale = 1;
+            AnimationOffsetY = 0;
             _animationStep++;
         });
     }

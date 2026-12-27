@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ObsMCLauncher.Desktop.ViewModels"
              xmlns:converters="using:ObsMCLauncher.Desktop.Converters"
@@ -13,14 +13,12 @@
     <Style Selector="Border.account-card">
       <Setter Property="Transitions">
         <Transitions>
-          <BrushTransition Property="BorderBrush" Duration="0:0:0.3" Easing="CircularEaseOut"/>
-          <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.3" Easing="CircularEaseOut"/>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.2" Easing="CubicEaseOut"/>
         </Transitions>
       </Setter>
     </Style>
     <Style Selector="Border.account-card.highlighted">
       <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-      <Setter Property="BoxShadow" Value="0 0 0 3 #3310B981"/>
     </Style>
   </UserControl.Styles>
 
@@ -28,24 +26,24 @@
 
     <!-- ===== 页头 ===== -->
     <StackPanel Grid.Row="0">
-      <TextBlock Text="账号管理" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,8" />
-      <TextBlock Text="管理您的 Minecraft 账号，支持微软账户和离线模式" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,16" />
+      <TextBlock Text="账号管理" FontSize="20" FontWeight="Medium" Margin="0,0,0,6" />
+      <TextBlock Text="管理 Minecraft 账号，支持微软账户、外置登录和离线模式" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,16" />
     </StackPanel>
 
     <!-- ===== 添加账号 ===== -->
-    <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="24" Margin="0,0,0,16" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
+    <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" CornerRadius="{DynamicResource CardCornerRadius}" Padding="20" Margin="0,0,0,16" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel Grid.Column="0" VerticalAlignment="Center">
-          <TextBlock Text="添加新账号" FontSize="16" FontWeight="Medium" Margin="0,0,0,4" />
-          <TextBlock Text="登录微软账户、外置登录或创建离线账号" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+          <TextBlock Text="添加新账号" FontSize="14" FontWeight="Medium" Margin="0,0,0,4" />
+          <TextBlock Text="微软账户、外置登录或离线账号" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
         </StackPanel>
 
-        <DropDownButton Grid.Column="1" Classes="primary" MinWidth="140" Height="44" Padding="16,10"
+        <DropDownButton Grid.Column="1" Classes="primary" MinWidth="132" Height="36" Padding="14,0"
                         VerticalAlignment="Center">
-          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
             <Path Data="M19 13H13V19H11V13H5V11H11V5H13V11H19V13Z"
-                  Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource OnAccentBrush}" VerticalAlignment="Center"/>
-            <TextBlock Text="添加账号" FontSize="13" VerticalAlignment="Center"/>
+                  Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource OnAccentBrush}" VerticalAlignment="Center"/>
+            <TextBlock Text="添加账号" FontSize="13" Foreground="{DynamicResource OnAccentBrush}" VerticalAlignment="Center"/>
           </StackPanel>
           <DropDownButton.Flyout>
             <MenuFlyout>
@@ -98,11 +96,11 @@
     </Border>
 
     <!-- ===== 添加离线账号面板 ===== -->
-    <Border Grid.Row="2" Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="12" Padding="24" Margin="0,0,0,20" IsVisible="{Binding IsAddOfflinePanelVisible}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
+    <Border Grid.Row="2" Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="{DynamicResource CardCornerRadius}" Padding="20" Margin="0,0,0,16" IsVisible="{Binding IsAddOfflinePanelVisible}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
       <StackPanel>
-        <TextBlock Text="添加离线账户" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,16" />
+        <TextBlock Text="添加离线账户" FontSize="14" FontWeight="Medium" Margin="0,0,0,12" />
         <TextBlock Text="用户名" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8" />
-        <TextBox Watermark="请输入用户名（3-16个字符）" Text="{Binding UsernameInput}" FontSize="13" MaxLength="16" Margin="0,0,0,16" />
+        <TextBox Watermark="3–16 个字符" Text="{Binding UsernameInput}" FontSize="13" MaxLength="16" Margin="0,0,0,12" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
           <Button Content="取消" Command="{Binding CancelAddOfflineCommand}" />
           <Button Content="确认添加" Classes="primary" Command="{Binding AddOfflineCommand}" />
@@ -113,9 +111,9 @@
     <!-- ===== 账号列表（虚拟化 ListBox + 状态 InfoBar + 空状态） ===== -->
     <Grid Grid.Row="3" RowDefinitions="Auto,Auto,*">
       <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
-        <TextBlock Text="我的账号" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <TextBlock Text="我的账号" FontSize="14" FontWeight="Medium" VerticalAlignment="Center"/>
         <TextBox Grid.Column="1" Width="220" Height="34" Padding="10,6" FontSize="12"
-                 Watermark="搜索账号..." Text="{Binding SearchText}"/>
+                 Watermark="搜索账号" Text="{Binding SearchText}"/>
       </Grid>
 
       <ui:InfoBar Grid.Row="1"
@@ -149,7 +147,7 @@
             <DataTemplate x:DataType="vm:AccountItemViewModel">
               <Border Classes="account-card"
                       Classes.highlighted="{Binding Account.IsHighlighted}"
-                      Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="12" Padding="20" Margin="0,0,0,12" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
+                      Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="{DynamicResource CardCornerRadius}" Padding="16" Margin="0,0,0,8" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
                 <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
                   <Panel Margin="0,0,16,0">
                     <Border Width="52" Height="52" CornerRadius="10" Background="{DynamicResource SurfaceBrush}" ClipToBounds="True">
@@ -178,18 +176,11 @@
                   <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <TextBlock Text="{Binding Account.Username}" FontSize="14" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
-                      <Border Background="{DynamicResource PrimaryBrush}" CornerRadius="4" Padding="6,1"
+                      <Border Background="{DynamicResource AccentBrush}" CornerRadius="4" Padding="6,2"
                               VerticalAlignment="Center"
-                              Opacity="{Binding Account.IsDefault, Converter={x:Static converters:BoolToDoubleConverter.Instance}, ConverterParameter='1,0'}"
-                              RenderTransform="{Binding Account.IsDefault, Converter={x:Static converters:BoolToTransformConverter.Instance}, ConverterParameter='scale(1)|scale(0.8)'}"
+                              IsVisible="{Binding Account.IsDefault}"
                               IsHitTestVisible="False">
-                        <Border.Transitions>
-                          <Transitions>
-                            <DoubleTransition Property="Opacity" Duration="0:0:0.3" Easing="CircularEaseOut"/>
-                            <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.3" Easing="CircularEaseOut"/>
-                          </Transitions>
-                        </Border.Transitions>
-                        <TextBlock Text="默认" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}"/>
+                        <TextBlock Text="默认" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource OnAccentBrush}"/>
                       </Border>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="8">
@@ -214,7 +205,7 @@
                               Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource TextBrush}"
                               IsVisible="{Binding !IsRefreshing}"/>
                         <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16"
-                                         Foreground="{DynamicResource AccentBrush}"
+                                         Foreground="{DynamicResource AccentTextBrush}"
                                          IsVisible="{Binding IsRefreshing}"/>
                       </Panel>
                     </Button>
@@ -224,15 +215,14 @@
                             CommandParameter="{Binding}"
                             IsEnabled="{Binding !Account.IsDefault, FallbackValue=False}"
                             FontSize="12"/>
-                    <Button Classes="danger"
+                    <Button Classes="danger-ghost"
                             Command="{Binding #AccountPage.DataContext.DeleteSelectedCommand}"
                             CommandParameter="{Binding}"
                             IsEnabled="{Binding CanDelete}"
-                            FontSize="12">
+                            FontSize="12" Padding="10,6">
                       <StackPanel Orientation="Horizontal" Spacing="4">
-                        <Path Data="M9 3V4H4V6H5V19C5 20.1 5.9 21 7 21H17C18.1 21 19 20.1 19 19V6H20V4H15V3H9M7 6H17V19H7V6M9 8V17H11V8H9M13 8V17H15V8H13Z"
-                              Width="12" Height="12" Stretch="Uniform" Fill="White"/>
-                        <TextBlock Text="删除" Foreground="White"/>
+                        <ui:SymbolIcon Symbol="Delete" FontSize="14"/>
+                        <TextBlock Text="删除" Foreground="{Binding $parent[Button].Foreground}"/>
                       </StackPanel>
                     </Button>
                   </StackPanel>
@@ -281,7 +271,7 @@
                 <ComboBox.ItemTemplate>
                   <DataTemplate x:DataType="models:YggdrasilServer">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                      <TextBlock Text="🛡" VerticalAlignment="Center"/>
+                      <ui:SymbolIcon Symbol="Globe" FontSize="14" VerticalAlignment="Center"/>
                       <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
                     </StackPanel>
                   </DataTemplate>
@@ -292,7 +282,7 @@
 
               <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="16" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
                 <StackPanel Spacing="10">
-                  <TextBlock Text="账号信息" FontSize="13" FontWeight="SemiBold"/>
+                  <TextBlock Text="账号信息" FontSize="13" FontWeight="Medium"/>
 
                   <StackPanel Spacing="4">
                     <TextBlock Text="用户名/邮箱" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
@@ -322,13 +312,13 @@
                   <TextBlock Text="返回登录" VerticalAlignment="Center"/>
                 </StackPanel>
               </Button>
-              <TextBlock Text="管理认证服务器" FontSize="16" FontWeight="Bold"/>
+              <TextBlock Text="管理认证服务器" FontSize="14" FontWeight="Medium"/>
 
               <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="16" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
                 <StackPanel Spacing="10">
                   <TextBlock Text="添加新服务器" FontWeight="Medium"/>
                   <TextBox Text="{Binding YggdrasilLoginDialog.NewServerName}" Watermark="服务器名称"/>
-                  <TextBox Text="{Binding YggdrasilLoginDialog.NewServerUrl}" Watermark="服务器地址 (如 littleskin.cn)"/>
+                  <TextBox Text="{Binding YggdrasilLoginDialog.NewServerUrl}" Watermark="服务器地址，如 littleskin.cn"/>
                   <Button Content="添加" Classes="primary" HorizontalAlignment="Right" Command="{Binding YggdrasilLoginDialog.AddServerCommand}"/>
                 </StackPanel>
               </Border>
@@ -365,7 +355,7 @@
           <!-- 角色选择遮罩 -->
           <Border Background="{DynamicResource BackgroundBrush}" Opacity="0.95" IsVisible="{Binding YggdrasilLoginDialog.ShowProfileSelection}" CornerRadius="8">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14" MaxWidth="350">
-              <TextBlock Text="选择角色" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+              <TextBlock Text="选择角色" FontSize="14" FontWeight="Medium" HorizontalAlignment="Center"/>
               <TextBlock Text="此账号有多个游戏角色，请选择一个" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" TextWrapping="Wrap"/>
 
               <ItemsControl ItemsSource="{Binding YggdrasilLoginDialog.AvailableProfiles}">

@@ -47,10 +47,11 @@ public sealed class GameCrashDialog
 
         Dialog = new ContentDialog
         {
-            Title = "游戏崩溃了",
+            Title = info.IsCrash ? "游戏异常退出" : "游戏已退出",
             Content = new GameCrashDialogContent { DataContext = _viewModel },
             DefaultButton = ContentDialogButton.Primary,
-            // 文案在打开前一次定死，之后只切启用状态（见类注释）
+            // 主按钮文案随状态切换（FA 2.4.1 里 PrimaryButtonText 运行期修改能生效；
+            // 次按钮「关闭」在打开前一次定死，不再改）。
             PrimaryButtonText = "分析崩溃日志",
             CloseButtonText = "关闭",
         };
@@ -94,7 +95,26 @@ public sealed class GameCrashDialog
     }
 
     private void OnPrimaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args)
-        => args.Cancel = RequestAnalyze();
+    {
+        switch (_viewModel.State)
+        {
+            case GameCrashViewState.Prompt:
+                args.Cancel = RequestAnalyze();
+                break;
+            case GameCrashViewState.Result:
+                _viewModel.CopyResultCommand.Execute(null);
+                args.Cancel = true;
+                break;
+            case GameCrashViewState.NoReport:
+                _viewModel.OpenReportFolderCommand.Execute(null);
+                args.Cancel = true;
+                break;
+            default:
+                // 分析中：主按钮禁用，不会走到这里
+                args.Cancel = true;
+                break;
+        }
+    }
 
     /// <summary>
     /// 点了「分析崩溃日志」。返回 true 表示"不要关闭对话框"——就地转成
@@ -109,9 +129,30 @@ public sealed class GameCrashDialog
         return true;
     }
 
-    /// <summary>状态变化后同步页脚：只有询问态的主按钮可用</summary>
+    /// <summary>
+    /// 状态变化后同步页脚：主按钮随状态变成该状态下最合适的下一步，
+    /// 永远不留一个整宽的灰色禁用条；「关闭」常驻。
+    /// </summary>
     private void SyncButtons()
     {
-        Dialog.IsPrimaryButtonEnabled = _viewModel.State == GameCrashViewState.Prompt;
+        switch (_viewModel.State)
+        {
+            case GameCrashViewState.Prompt:
+                Dialog.PrimaryButtonText = "分析崩溃日志";
+                Dialog.IsPrimaryButtonEnabled = true;
+                break;
+            case GameCrashViewState.Analyzing:
+                Dialog.PrimaryButtonText = "分析中";
+                Dialog.IsPrimaryButtonEnabled = false;
+                break;
+            case GameCrashViewState.Result:
+                Dialog.PrimaryButtonText = "复制分析结果";
+                Dialog.IsPrimaryButtonEnabled = true;
+                break;
+            default:
+                Dialog.PrimaryButtonText = "打开游戏日志文件夹";
+                Dialog.IsPrimaryButtonEnabled = true;
+                break;
+        }
     }
 }

@@ -58,9 +58,9 @@ public sealed class CrashConfidenceToBrushConverter : IValueConverter
 {
     public static readonly CrashConfidenceToBrushConverter Instance = new();
 
-    private const string HighFallback = "#10B981";
-    private const string MediumFallback = "#F59E0B";
-    private const string LowColor = "#8A8A8A";
+    private const string HighFallback = "#1FA36B";
+    private const string MediumFallback = "#D99A2B";
+    private const string LowColor = "#7B827E";
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {

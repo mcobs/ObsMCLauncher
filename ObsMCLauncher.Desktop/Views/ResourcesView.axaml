@@ -48,7 +48,7 @@
 
     <!-- 页头 -->
     <StackPanel Grid.Row="0" Spacing="4" IsVisible="{Binding IsListVisible}">
-      <TextBlock Text="资源中心" FontSize="20" FontWeight="SemiBold" />
+      <TextBlock Text="资源中心" FontSize="20" FontWeight="Medium" />
       <TextBlock Text="下载 MOD、材质包、光影、数据包和整合包" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,12" />
     </StackPanel>
 

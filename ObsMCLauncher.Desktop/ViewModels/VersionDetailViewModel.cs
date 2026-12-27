@@ -40,7 +40,7 @@ public class VersionDetailViewModel : ViewModelBase
         set => SetProperty(ref _versionTypeText, value);
     }
 
-    private string _versionTypeColor = "#9E9E9E"; // 默认灰色
+    private string _versionTypeColor = "#7B827E"; // 默认灰色
     public string VersionTypeColor
     {
         get => _versionTypeColor;
@@ -79,23 +79,23 @@ public class VersionDetailViewModel : ViewModelBase
         {
             case "release":
                 VersionTypeText = "正式版";
-                VersionTypeColor = "#22C55E"; // Success Green
+                VersionTypeColor = "#3FAD7E"; // Success Green
                 break;
             case "snapshot":
                 VersionTypeText = "快照版";
-                VersionTypeColor = "#3B82F6"; // Info Blue
+                VersionTypeColor = "#8A9AA8"; // Info Blue
                 break;
             case "old_alpha":
                 VersionTypeText = "远古Alpha";
-                VersionTypeColor = "#F59E0B"; // Warning Orange
+                VersionTypeColor = "#D99A2B"; // Warning Orange
                 break;
             case "old_beta":
                 VersionTypeText = "远古Beta";
-                VersionTypeColor = "#F59E0B";
+                VersionTypeColor = "#D99A2B";
                 break;
             default:
                 VersionTypeText = "其他";
-                VersionTypeColor = "#6B7280"; // Gray
+                VersionTypeColor = "#7B827E"; // Gray
                 break;
         }
     }

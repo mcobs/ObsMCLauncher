@@ -124,11 +124,11 @@ public class DownloadTask : INotifyPropertyChanged
 
     public string StatusColor => Status switch
     {
-        DownloadTaskStatus.Downloading => "#3B82F6",
-        DownloadTaskStatus.Completed => "#10B981",
-        DownloadTaskStatus.Failed => "#EF4444",
-        DownloadTaskStatus.Cancelled => "#9CA3AF",
-        _ => "#9CA3AF"
+        DownloadTaskStatus.Downloading => "#1FA36B",
+        DownloadTaskStatus.Completed => "#3FAD7E",
+        DownloadTaskStatus.Failed => "#E5484D",
+        DownloadTaskStatus.Cancelled => "#7B827E",
+        _ => "#7B827E"
     };
 
     public string TypeText => Type switch

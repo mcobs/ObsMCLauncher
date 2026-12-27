@@ -172,9 +172,9 @@ public class EnumToChineseTextConverter : IValueConverter, IMultiValueConverter
     {
         return at switch
         {
-            AccountType.Microsoft => "⊞",
-            AccountType.Yggdrasil => "🛡",
-            _ => "👤"
+            AccountType.Microsoft => "M",
+            AccountType.Yggdrasil => "Y",
+            _ => "O"
         };
     }
 

@@ -1,70 +1,87 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ObsMCLauncher.Desktop.ViewModels"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
              x:Class="ObsMCLauncher.Desktop.Views.PluginTabView"
              x:DataType="vm:PluginTabViewModel">
 
+  <!-- 插件页面的默认外观（示例 / 未自定义 UI 的插件）：安静的文档式排版，
+       去掉了 emoji 与"Hello World!"式示例文案；插件自己的内容由插件决定。 -->
   <Grid>
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24">
-      <StackPanel Spacing="24" MaxWidth="800">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="24" Spacing="16" MaxWidth="760" HorizontalAlignment="Left">
 
-        <!-- 插件标题区域 -->
-        <Border Background="{DynamicResource SurfaceElevatedBrush}"
-                CornerRadius="12" Padding="24">
-          <StackPanel Spacing="16">
-            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-              <TextBlock Text="🔧" FontSize="32"/>
-              <TextBlock Text="{Binding Title}" FontSize="24" FontWeight="SemiBold"/>
+        <!-- 插件标题 -->
+        <Border Background="{DynamicResource CardBackgroundBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                CornerRadius="{DynamicResource CardCornerRadius}" Padding="20">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Border Classes="block-marker"/>
+              <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="Medium"
+                         VerticalAlignment="Center"/>
             </StackPanel>
-
             <TextBlock Text="{Binding ContentText}"
-                       FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}"
+                       FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"
                        TextWrapping="Wrap" LineHeight="22"/>
           </StackPanel>
         </Border>
 
-        <!-- 插件信息卡片 -->
-        <Border Background="{DynamicResource SurfaceElevatedBrush}"
-                CornerRadius="12" Padding="24">
-          <StackPanel Spacing="16">
-            <TextBlock Text="插件信息" FontSize="16" FontWeight="Medium"/>
+        <!-- 插件信息 -->
+        <Border Background="{DynamicResource CardBackgroundBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                CornerRadius="{DynamicResource CardCornerRadius}" Padding="20">
+          <StackPanel Spacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Border Classes="block-marker block-marker-muted"/>
+              <TextBlock Classes="crash-section-title" Text="插件信息" VerticalAlignment="Center"/>
+            </StackPanel>
 
-            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="12" ColumnSpacing="16">
-              <TextBlock Grid.Row="0" Grid.Column="0" Text="插件ID:" FontSize="14" Foreground="{DynamicResource TextTertiaryBrush}"/>
-              <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Title}" FontSize="14" FontWeight="Medium"/>
+            <Grid ColumnDefinitions="88,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="插件 ID" FontSize="12"
+                         Foreground="{DynamicResource TextTertiaryBrush}"/>
+              <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Title}" FontSize="13"
+                         FontWeight="Medium"/>
 
-              <TextBlock Grid.Row="1" Grid.Column="0" Text="标签页ID:" FontSize="14" Foreground="{DynamicResource TextTertiaryBrush}"/>
-              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ContentText}" FontSize="14" FontWeight="Medium"/>
+              <TextBlock Grid.Row="1" Grid.Column="0" Text="标签页 ID" FontSize="12"
+                         Foreground="{DynamicResource TextTertiaryBrush}"/>
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ContentText}" FontSize="13"
+                         TextTrimming="CharacterEllipsis"/>
 
-              <TextBlock Grid.Row="2" Grid.Column="0" Text="状态:" FontSize="14" Foreground="{DynamicResource TextTertiaryBrush}"/>
-              <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <TextBlock Grid.Row="2" Grid.Column="0" Text="状态" FontSize="12"
+                         Foreground="{DynamicResource TextTertiaryBrush}"/>
+              <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="6">
                 <Border Background="{DynamicResource AccentBrush}" CornerRadius="4" Padding="6,2">
-                  <TextBlock Text="已加载" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}"/>
+                  <TextBlock Text="已加载" FontSize="11" FontWeight="Medium"
+                             Foreground="{DynamicResource OnAccentBrush}"/>
                 </Border>
-                <TextBlock Text="正常运行中" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                <TextBlock Text="正常运行中" FontSize="12"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
               </StackPanel>
             </Grid>
           </StackPanel>
         </Border>
 
-        <!-- Hello World 区域 -->
-        <Border Background="{DynamicResource SurfaceElevatedBrush}"
-                CornerRadius="12" Padding="24">
-          <StackPanel Spacing="16">
-            <TextBlock Text="Hello World!" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}"/>
-
-            <TextBlock Text="这是一个示例插件页面，来自 ExamplePlugin 插件。"
-                       FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}"
+        <!-- 示例内容 -->
+        <Border Background="{DynamicResource CardBackgroundBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                CornerRadius="{DynamicResource CardCornerRadius}" Padding="20">
+          <StackPanel Spacing="10">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Border Classes="block-marker block-marker-muted"/>
+              <TextBlock Classes="crash-section-title" Text="示例内容" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock Text="这是来自示例插件的标签页，用于验证插件系统。"
+                       FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"
                        TextWrapping="Wrap" LineHeight="22"/>
-
-            <TextBlock Text="插件系统允许开发者扩展 ObsMCLauncher 的功能，添加新的标签页、主页卡片和功能。"
-                       FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}"
-                       TextWrapping="Wrap" LineHeight="22"/>
-
-            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="16" Margin="0,8,0,0">
-              <TextBlock Text="🎉 恭喜！插件系统工作正常！"
-                         FontSize="16" FontWeight="Medium"
-                         HorizontalAlignment="Center"/>
+            <Border Background="{DynamicResource SurfaceElevatedBrush}"
+                    CornerRadius="8" Padding="12,10" Margin="0,4,0,0">
+              <StackPanel Spacing="4">
+                <TextBlock Text="插件系统工作正常" FontSize="13" FontWeight="Medium"/>
+                <TextBlock Text="插件可以注册标签页、主页卡片、启动步骤与崩溃分析入口。"
+                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                           TextWrapping="Wrap" LineHeight="20"/>
+              </StackPanel>
             </Border>
           </StackPanel>
         </Border>

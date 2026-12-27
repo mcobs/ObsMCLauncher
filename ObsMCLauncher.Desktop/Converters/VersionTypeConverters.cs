@@ -37,9 +37,9 @@ public class VersionTypeColorConverter : IValueConverter
 {
     public static readonly VersionTypeColorConverter Instance = new();
 
-    private static readonly IBrush ReleaseBrush = new SolidColorBrush(Color.Parse("#10B981"));
-    private static readonly IBrush SnapshotBrush = new SolidColorBrush(Color.Parse("#F59E0B"));
-    private static readonly IBrush LegacyBrush = new SolidColorBrush(Color.Parse("#9CA3AF"));
+    private static readonly IBrush ReleaseBrush = new SolidColorBrush(Color.Parse("#3FAD7E"));
+    private static readonly IBrush SnapshotBrush = new SolidColorBrush(Color.Parse("#D99A2B"));
+    private static readonly IBrush LegacyBrush = new SolidColorBrush(Color.Parse("#7B827E"));
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {

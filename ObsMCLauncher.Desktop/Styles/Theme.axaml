@@ -6,15 +6,15 @@
   <!--
     ============================================================================
     主题资源：深/浅两套值放在 ThemeDictionaries 里，由 Avalonia 按 ActualThemeVariant
-    自动选，**不再靠 AppearanceApplier 手写覆盖**。
+    自动选，不再靠 AppearanceApplier 手写覆盖。
 
-    历史做法是"只写深色 + 20 个 Light* 键 + 一段命令式代码覆盖 35 个资源"，代价是：
-    新增一个 token 要改两处、Light* 键全项目零引用、跟随系统时系统主题翻转只重算一次。
+    方向：「黑曜石 × 绿宝石」——中性色是去掉蓝味的矿物石墨，强调色是压暗过的绿宝石绿，
+    只用在主操作、选中和关键状态上。
 
-    现在分三层：
-      1. 与变体无关（字体/圆角/密度/动效/语义色）        → 直接放本字典
-      2. 随深浅色变化（表面/文字/边框/FA 控件/阴影）      → ThemeDictionaries
-      3. 随用户强调色变化（Accent*/Primary*/NavItemSelected/TabView 选中）
+    分三层：
+      1. 与变体无关（字体/圆角/密度/动效/语义色/黑曜石面板色） → 直接放本字典
+      2. 随深浅色变化（表面/文字/边框/FA 控件/阴影/强调色文字）   → ThemeDictionaries
+      3. 随用户强调色变化（Accent*/Primary*/OnAccent*/AccentText/选中态）
                                                         → 放本字典当默认值，
                                                           AppearanceApplier 运行期重写
 
@@ -23,7 +23,7 @@
 
     ===========================================================================
     字号尺度（全项目只用这 9 档，不要再手调出第 10 档）
-        11  caption / 徽标 / 元信息          ← 中文最小可读字号，不要再往下
+        11  caption / 元信息
         12  body-small / 说明文字 / 次要行
         13  body / 正文、列表主文本
         14  subtitle / 卡片标题、按钮、空态标题
@@ -33,8 +33,7 @@
         32  hero / 欢迎页主标题、OOBE 动画
         40  icon / 空态装饰图标（不是文字）
 
-      11~14 是 1px 步进，这是中文密集界面下的刻意选择：字号在这里同时承担
-      "角色"（说明/正文/标题），不像英文那样可以靠字重拉开。16 以上才按 1.25 倍跳。
+    圆角四档：4 小标签 / 8 控件与行 / 10 卡片 / 12 面板与弹窗。
     ===========================================================================
   -->
   <Styles.Resources>
@@ -42,7 +41,7 @@
 
       <!-- ===== 与主题变体无关 ===== -->
 
-      <!-- 全局字体：默认内置 HarmonyOS Sans SC，运行时由 SettingsViewModel 按配置覆盖 -->
+      <!-- 全局字体：默认内置 HarmonyOS Sans SC，运行时由设置页按配置覆盖 -->
       <FontFamily x:Key="GlobalFontFamily">avares://ObsMCLauncher.Desktop/Assets/Fonts/#HarmonyOS Sans SC, HarmonyOS Sans SC, Microsoft YaHei UI, PingFang SC, Noto Sans SC, Segoe UI, sans-serif</FontFamily>
       <FontFamily x:Key="ContentControlThemeFontFamily">avares://ObsMCLauncher.Desktop/Assets/Fonts/#HarmonyOS Sans SC, HarmonyOS Sans SC, Microsoft YaHei UI, PingFang SC, Noto Sans SC, Segoe UI, sans-serif</FontFamily>
       <FontWeight x:Key="GlobalFontWeight">Normal</FontWeight>
@@ -50,11 +49,9 @@
       <!-- ===== 圆角 ===== -->
       <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
       <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
-      <CornerRadius x:Key="CardCornerRadius">12</CornerRadius>
+      <CornerRadius x:Key="CardCornerRadius">10</CornerRadius>
 
-      <!-- ===== 布局：密度/边距（由设置页按密度覆盖） =====
-           ContentMargin = 内容区相对导航栏的外框
-           PageMargin    = 页面自身的留白（真正决定"松/紧"的那层） -->
+      <!-- ===== 布局：密度/边距（由设置页按密度覆盖） ===== -->
       <Thickness x:Key="ContentMargin">20,20,20,20</Thickness>
       <Thickness x:Key="PageMargin">24,24,24,16</Thickness>
 
@@ -63,238 +60,225 @@
       <x:Boolean x:Key="EnabledAnimations">true</x:Boolean>
 
       <!-- ===== 语义色：不随强调色、不随深浅色变化 =====
-           SuccessBrush 不再与 AccentBrush 共用同一个值 —— 强调色改成蓝的之后，
-           "成功"仍然应该是绿的。 -->
-      <SolidColorBrush x:Key="DangerBrush" Color="#EF4444"/>
-      <SolidColorBrush x:Key="DangerSoftBrush" Color="#EF4444" Opacity="0.18"/>
-      <SolidColorBrush x:Key="DangerFillBrush" Color="#DC2626"/>
-      <SolidColorBrush x:Key="DangerFillHoverBrush" Color="#B91C1C"/>
-      <SolidColorBrush x:Key="WarningBrush" Color="#F59E0B"/>
-      <SolidColorBrush x:Key="WarningSoftBrush" Color="#F59E0B" Opacity="0.18"/>
-      <SolidColorBrush x:Key="SuccessBrush" Color="#10B981"/>
+           压暗一档，避免在深色底上发荧光；同样不与强调色共用。 -->
+      <SolidColorBrush x:Key="DangerBrush" Color="#E5484D"/>
+      <SolidColorBrush x:Key="DangerSoftBrush" Color="#E5484D" Opacity="0.16"/>
+      <SolidColorBrush x:Key="DangerFillBrush" Color="#C9363A"/>
+      <SolidColorBrush x:Key="DangerFillHoverBrush" Color="#B02F33"/>
+      <SolidColorBrush x:Key="WarningBrush" Color="#D99A2B"/>
+      <SolidColorBrush x:Key="WarningSoftBrush" Color="#D99A2B" Opacity="0.16"/>
+      <SolidColorBrush x:Key="SuccessBrush" Color="#3FAD7E"/>
+
+      <!-- ===== 黑曜石面板（启动器自己的「黑玻璃」表面）：两个主题里都是深色 ===== -->
+      <SolidColorBrush x:Key="ObsidianSurfaceBrush" Color="#14171A"/>
+      <SolidColorBrush x:Key="ObsidianSurfaceRaisedBrush" Color="#1B1F22"/>
+      <SolidColorBrush x:Key="ObsidianBorderBrush" Color="#2B3032"/>
+      <SolidColorBrush x:Key="OnObsidianBrush" Color="#F0F3F1"/>
+      <SolidColorBrush x:Key="OnObsidianSecondaryBrush" Color="#A4ABA7"/>
 
       <!-- ===== 强调色家族（默认值；运行时由 AppearanceApplier 整族重写） =====
-           改强调色时这些键必须一起更新，否则会出现"按钮变了、导航选中没变"的半截状态。 -->
-      <Color x:Key="AccentColor">#10B981</Color>
-      <SolidColorBrush x:Key="AccentBrush" Color="#10B981"/>
-      <SolidColorBrush x:Key="AccentSecondaryBrush" Color="#13DA98"/>
-      <SolidColorBrush x:Key="AccentOverlayBrush" Color="#5910B981"/>
-      <!-- 填充型强调面（实心按钮 / 徽标 / 角标）上的前景色。
-           #10B981 上的白字只有 2.54:1，默认给近黑（7.67:1）；强调色换成深色时自动变白。
-           规则：背景是 AccentBrush，前景就取它，不要写死 White。 -->
+           默认绿宝石绿 #1FA36B。改强调色时这些键必须一起更新。 -->
+      <Color x:Key="AccentColor">#1FA36B</Color>
+      <SolidColorBrush x:Key="AccentBrush" Color="#1FA36B"/>
+      <SolidColorBrush x:Key="AccentSecondaryBrush" Color="#25C07E"/>
+      <SolidColorBrush x:Key="AccentOverlayBrush" Color="#591FA36B"/>
+      <!-- 填充型强调面上的前景色：由 AppearanceApplier 按实际填充色亮度在近黑/白之间选 -->
       <SolidColorBrush x:Key="OnAccentBrush" Color="#0B0D10"/>
-      <SolidColorBrush x:Key="AccentFillHoverBrush" Color="#0E9F6F"/>
-      <SolidColorBrush x:Key="AccentFillPressedBrush" Color="#0C895F"/>
-      <SolidColorBrush x:Key="PrimaryBrush" Color="#10B981"/>
-      <SolidColorBrush x:Key="PrimarySoftBrush" Color="#10B981" Opacity="0.18"/>
-      <SolidColorBrush x:Key="NavItemSelectedBackgroundBrush" Color="#10B981" Opacity="0.08"/>
-      <Color x:Key="HomeWelcomeGradientStart">#0C815A</Color>
-      <Color x:Key="HomeWelcomeGradientEnd">#10B981</Color>
-      <Color x:Key="SystemAccentColor">#10B981</Color>
+      <SolidColorBrush x:Key="AccentFillHoverBrush" Color="#1B8C5C"/>
+      <SolidColorBrush x:Key="AccentFillPressedBrush" Color="#17794F"/>
+      <SolidColorBrush x:Key="PrimaryBrush" Color="#1FA36B"/>
+      <SolidColorBrush x:Key="PrimarySoftBrush" Color="#1FA36B" Opacity="0.16"/>
+      <SolidColorBrush x:Key="NavItemSelectedBackgroundBrush" Color="#1FA36B" Opacity="0.08"/>
+      <Color x:Key="SystemAccentColor">#1FA36B</Color>
       <!-- TabView 选中态里跟强调色走的三条（其余 TabView 键在 ThemeDictionaries） -->
-      <SolidColorBrush x:Key="TabViewItemHeaderForegroundSelected" Color="#10B981"/>
-      <SolidColorBrush x:Key="TabViewItemIconForegroundSelected" Color="#10B981"/>
-      <SolidColorBrush x:Key="TabViewItemHeaderBackgroundPointerOver" Color="#10B981" Opacity="0.08"/>
+      <SolidColorBrush x:Key="TabViewItemHeaderForegroundSelected" Color="#1FA36B"/>
+      <SolidColorBrush x:Key="TabViewItemIconForegroundSelected" Color="#1FA36B"/>
+      <SolidColorBrush x:Key="TabViewItemHeaderBackgroundPointerOver" Color="#1FA36B" Opacity="0.08"/>
 
       <!-- ===== 遮罩 / 第三方品牌色：与变体无关，也不受强调色影响 ===== -->
-      <!-- 弹窗、抽屉后面压住背景的那层。深色下也用它，不要各写各的透明度。 -->
       <SolidColorBrush x:Key="ScrimBrush" Color="#80000000"/>
       <SolidColorBrush x:Key="ScrimStrongBrush" Color="#CC000000"/>
-      <!-- CurseForge / Modrinth 的官方品牌色。只出现在来源徽标上，
-           不要拿它当强调色或状态色 —— 语义色走 Success/Danger/Info。 -->
       <SolidColorBrush x:Key="CurseForgeBrush" Color="#F16436"/>
       <SolidColorBrush x:Key="ModrinthBrush" Color="#1BD96A"/>
-      <!-- 强调色的 8% 淡底：选中态 / 拖拽落点 / 悬停高亮。
-           不要在这些地方写死 #1410B981 —— 那是"绿色 accent 的 8%"，换强调色就露馅。 -->
-      <SolidColorBrush x:Key="AccentTintBrush" Color="#10B981" Opacity="0.08"/>
-      <!-- 亮品牌色底上的文字（近黑）。配 .tag-brand 用，比 #0B0D10 字面量更能说明意图。 -->
+      <SolidColorBrush x:Key="AccentTintBrush" Color="#1FA36B" Opacity="0.08"/>
       <SolidColorBrush x:Key="OnBrandBrush" Color="#0B0D10"/>
 
       <!-- 自绘标题栏圆角窗口的投影，本项目不画窗口阴影 -->
       <BoxShadows x:Key="WindowShadow">0 0 0 0 transparent</BoxShadows>
 
-      <!-- FA 控件主题会按名字读这几个键，项目侧零引用但保留（删了控件会退回内部默认值） -->
-      <Color x:Key="SystemAltHighColor">#0B0D10</Color>
-      <Color x:Key="SystemAltLowColor">#0B0D10</Color>
-      <Color x:Key="SystemBaseHighColor">#F1F5F9</Color>
-      <Color x:Key="SystemBaseMediumColor">#8B99AE</Color>
+      <!-- FA 控件主题会按名字读这几个键，项目侧零引用但保留 -->
+      <Color x:Key="SystemAltHighColor">#0C0D0E</Color>
+      <Color x:Key="SystemAltLowColor">#0C0D0E</Color>
+      <Color x:Key="SystemBaseHighColor">#ECEEEC</Color>
+      <Color x:Key="SystemBaseMediumColor">#A1A7A3</Color>
 
       <!-- ============================================================
-           按主题变体取值（Default = 深色；Avalonia 对未匹配的变体回落到 Default）
+           按主题变体取值（Default = 深色）
            ============================================================ -->
       <ResourceDictionary.ThemeDictionaries>
 
-        <!-- ================= 深色 ================= -->
+        <!-- ================= 深色（矿物石墨） ================= -->
         <ResourceDictionary x:Key="Default">
 
-          <!-- 三级表面色阶：用固定明度差表达层级，不依赖透明度
-               Default=窗口底 / Alt=标题栏·导航栏 / Primary=卡片 / Secondary=悬浮态 -->
-          <SolidColorBrush x:Key="LayerFillColorDefaultBrush" Color="#0B0D10"/>
-          <SolidColorBrush x:Key="LayerFillColorAltBrush" Color="#141619"/>
-          <SolidColorBrush x:Key="LayerFillColorPrimaryBrush" Color="#1C1F26"/>
-          <SolidColorBrush x:Key="LayerFillColorSecondaryBrush" Color="#252830"/>
+          <SolidColorBrush x:Key="LayerFillColorDefaultBrush" Color="#0C0D0E"/>
+          <SolidColorBrush x:Key="LayerFillColorAltBrush" Color="#131415"/>
+          <SolidColorBrush x:Key="LayerFillColorPrimaryBrush" Color="#1A1C1D"/>
+          <SolidColorBrush x:Key="LayerFillColorSecondaryBrush" Color="#232627"/>
 
-          <SolidColorBrush x:Key="BackgroundBrush" Color="#0B0D10"/>
-          <SolidColorBrush x:Key="SurfaceBrush" Color="#141619"/>
-          <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#1C1F26"/>
-          <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#252830"/>
-          <SolidColorBrush x:Key="NavHoverBrush" Color="#252830"/>
+          <SolidColorBrush x:Key="BackgroundBrush" Color="#0C0D0E"/>
+          <SolidColorBrush x:Key="SurfaceBrush" Color="#131415"/>
+          <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#1A1C1D"/>
+          <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#232627"/>
+          <SolidColorBrush x:Key="NavHoverBrush" Color="#232627"/>
 
-          <SolidColorBrush x:Key="TextBrush" Color="#F1F5F9"/>
-          <SolidColorBrush x:Key="TextSecondaryBrush" Color="#94A3B8"/>
-          <SolidColorBrush x:Key="TextTertiaryBrush" Color="#8B99AE"/>
+          <SolidColorBrush x:Key="TextBrush" Color="#ECEEEC"/>
+          <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A1A7A3"/>
+          <SolidColorBrush x:Key="TextTertiaryBrush" Color="#7B827E"/>
 
-          <SolidColorBrush x:Key="BorderBrush" Color="#2A2E37"/>
-          <SolidColorBrush x:Key="DividerBrush" Color="#1E2128"/>
+          <SolidColorBrush x:Key="BorderBrush" Color="#2A2E2C"/>
+          <SolidColorBrush x:Key="DividerBrush" Color="#1F2220"/>
 
-          <SolidColorBrush x:Key="InputBackgroundBrush" Color="#141619"/>
-          <SolidColorBrush x:Key="InputForegroundBrush" Color="#F1F5F9"/>
+          <SolidColorBrush x:Key="InputBackgroundBrush" Color="#131415"/>
+          <SolidColorBrush x:Key="InputForegroundBrush" Color="#ECEEEC"/>
 
-          <SolidColorBrush x:Key="GlassmorphismBackgroundBrush" Color="#141619" Opacity="0.88"/>
-          <SolidColorBrush x:Key="GlassmorphismBorderBrush" Color="#FFFFFF" Opacity="0.08"/>
+          <SolidColorBrush x:Key="GlassmorphismBackgroundBrush" Color="#131415" Opacity="0.9"/>
+          <SolidColorBrush x:Key="GlassmorphismBorderBrush" Color="#FFFFFF" Opacity="0.07"/>
 
-          <SolidColorBrush x:Key="SystemControlBackgroundBaseHighBrush" Color="#0B0D10"/>
-          <SolidColorBrush x:Key="SystemControlBackgroundAltHighBrush" Color="#141619"/>
-          <SolidColorBrush x:Key="SystemControlBackgroundBaseLowBrush" Color="#252830"/>
-          <SolidColorBrush x:Key="SystemControlBackgroundBaseMediumBrush" Color="#1C1F26"/>
-          <SolidColorBrush x:Key="SystemControlForegroundBaseHighBrush" Color="#F1F5F9"/>
-          <SolidColorBrush x:Key="SystemControlForegroundBaseLowBrush" Color="#2A2E37"/>
+          <SolidColorBrush x:Key="SystemControlBackgroundBaseHighBrush" Color="#0C0D0E"/>
+          <SolidColorBrush x:Key="SystemControlBackgroundAltHighBrush" Color="#131415"/>
+          <SolidColorBrush x:Key="SystemControlBackgroundBaseLowBrush" Color="#232627"/>
+          <SolidColorBrush x:Key="SystemControlBackgroundBaseMediumBrush" Color="#1A1C1D"/>
+          <SolidColorBrush x:Key="SystemControlForegroundBaseHighBrush" Color="#ECEEEC"/>
+          <SolidColorBrush x:Key="SystemControlForegroundBaseLowBrush" Color="#2A2E2C"/>
 
-          <SolidColorBrush x:Key="CardBackgroundBrush" Color="#1C1F26"/>
-          <SolidColorBrush x:Key="CardBorderBrush" Color="#2A2E37"/>
-          <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#0B0D10"/>
-          <!-- 启动遮罩底：接近页面底色但不完全挡住，留一点操作区的影子 -->
-          <SolidColorBrush x:Key="LaunchOverlayBrush" Color="#E60B0D10"/>
-          <SolidColorBrush x:Key="NavBackgroundBrush" Color="#141619"/>
-          <SolidColorBrush x:Key="NavBorderBrush" Color="#1E2128"/>
-          <SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="#141619"/>
-          <SolidColorBrush x:Key="TitleBarBorderBrush" Color="#1E2128"/>
+          <SolidColorBrush x:Key="CardBackgroundBrush" Color="#1A1C1D"/>
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#2A2E2C"/>
+          <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#0C0D0E"/>
+          <SolidColorBrush x:Key="LaunchOverlayBrush" Color="#E60C0D0E"/>
+          <SolidColorBrush x:Key="NavBackgroundBrush" Color="#131415"/>
+          <SolidColorBrush x:Key="NavBorderBrush" Color="#1F2220"/>
+          <SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="#131415"/>
+          <SolidColorBrush x:Key="TitleBarBorderBrush" Color="#1F2220"/>
 
-          <!-- 自绘标题栏的系统按钮底：悬停/按下用低透明度叠层，深色叠白、浅色叠黑 -->
-          <SolidColorBrush x:Key="TitleBarButtonHoverBrush" Color="#FFFFFF" Opacity="0.09"/>
-          <SolidColorBrush x:Key="TitleBarButtonPressedBrush" Color="#FFFFFF" Opacity="0.16"/>
+          <SolidColorBrush x:Key="TitleBarButtonHoverBrush" Color="#FFFFFF" Opacity="0.08"/>
+          <SolidColorBrush x:Key="TitleBarButtonPressedBrush" Color="#FFFFFF" Opacity="0.14"/>
 
-          <!-- FluentAvalonia 控件资源（NavigationView / SettingsExpander 等） -->
-          <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#141619"/>
-          <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#141619"/>
+          <!-- FluentAvalonia 控件资源 -->
+          <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#131415"/>
+          <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#131415"/>
           <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent"/>
-          <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#2A2E37"/>
-          <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#1E2128"/>
-          <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#F1F5F9"/>
-          <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#94A3B8"/>
-          <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="#8B99AE"/>
-          <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#252830"/>
-          <SolidColorBrush x:Key="SubtleFillColorTertiaryBrush" Color="#1C1F26"/>
-          <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#141619"/>
+          <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#2A2E2C"/>
+          <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#1F2220"/>
+          <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#ECEEEC"/>
+          <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#A1A7A3"/>
+          <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="#7B827E"/>
+          <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#232627"/>
+          <SolidColorBrush x:Key="SubtleFillColorTertiaryBrush" Color="#1A1C1D"/>
+          <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#131415"/>
+
+          <!-- 强调色作为文字时的取值：深色下用绿宝石绿本身 -->
+          <SolidColorBrush x:Key="AccentTextBrush" Color="#1FA36B"/>
 
           <!-- TabView（版本实例页 tab 栏）：70% 半透明蒙层让壁纸透出 -->
-          <SolidColorBrush x:Key="TabViewBackground" Color="#B3141619"/>
-          <SolidColorBrush x:Key="InstanceHeaderBackgroundBrush" Color="#B3141619"/>
-          <SolidColorBrush x:Key="TabViewBorderBrush" Color="#1E2128"/>
+          <SolidColorBrush x:Key="TabViewBackground" Color="#B3131415"/>
+          <SolidColorBrush x:Key="InstanceHeaderBackgroundBrush" Color="#B3131415"/>
+          <SolidColorBrush x:Key="TabViewBorderBrush" Color="#1F2220"/>
           <SolidColorBrush x:Key="TabViewItemHeaderBackground" Color="#00FFFFFF"/>
-          <SolidColorBrush x:Key="TabViewItemHeaderBackgroundSelected" Color="#E60B0D10"/>
-          <SolidColorBrush x:Key="TabViewItemHeaderBackgroundPressed" Color="#801C1F26"/>
-          <SolidColorBrush x:Key="TabViewItemHeaderForeground" Color="#94A3B8"/>
-          <SolidColorBrush x:Key="TabViewItemHeaderForegroundPointerOver" Color="#F1F5F9"/>
-          <SolidColorBrush x:Key="TabViewItemHeaderForegroundPressed" Color="#94A3B8"/>
-          <SolidColorBrush x:Key="TabViewItemIconForeground" Color="#94A3B8"/>
-          <SolidColorBrush x:Key="TabViewItemIconForegroundPointerOver" Color="#F1F5F9"/>
-          <SolidColorBrush x:Key="TabViewItemIconForegroundPressed" Color="#94A3B8"/>
+          <SolidColorBrush x:Key="TabViewItemHeaderBackgroundSelected" Color="#E60C0D0E"/>
+          <SolidColorBrush x:Key="TabViewItemHeaderBackgroundPressed" Color="#801A1C1D"/>
+          <SolidColorBrush x:Key="TabViewItemHeaderForeground" Color="#A1A7A3"/>
+          <SolidColorBrush x:Key="TabViewItemHeaderForegroundPointerOver" Color="#ECEEEC"/>
+          <SolidColorBrush x:Key="TabViewItemHeaderForegroundPressed" Color="#A1A7A3"/>
+          <SolidColorBrush x:Key="TabViewItemIconForeground" Color="#A1A7A3"/>
+          <SolidColorBrush x:Key="TabViewItemIconForegroundPointerOver" Color="#ECEEEC"/>
+          <SolidColorBrush x:Key="TabViewItemIconForegroundPressed" Color="#A1A7A3"/>
 
-          <!-- InfoBar 信息级底色：默认 50% 半透明叠在内容上读不清，改不透明 -->
-          <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#1C1F26"/>
+          <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#1A1C1D"/>
 
-          <!-- 深色下不画卡片阴影：表面色阶本身已经表达层级，
-               #20000000 叠在 #0B0D10 上几乎不可见，却每张卡片都要跑一次模糊。 -->
           <BoxShadows x:Key="CardShadow">0 0 0 0 transparent</BoxShadows>
           <BoxShadows x:Key="CardShadowHover">0 0 0 0 transparent</BoxShadows>
         </ResourceDictionary>
 
-        <!-- ================= 浅色 =================
-             这一套刻意不用纯白打底。整屏 #FFFFFF 在亮环境下等于拿屏幕当灯，
-             卡片、导航、标题栏全是白的，看久了眼睛发飘。
-             做法是把峰值亮度压下来：窗口底 #EEF1F5、导航/标题栏 #F2F5F9、
-             卡片停在 #FAFBFD；正文也不用近黑，#1E293B 对浅底的对比度约 13:1，
-             比原来的 17:1 柔和，仍然远超 4.5:1 的可读线。 -->
+        <!-- ================= 浅色（矿物纸面） =================
+             不用纯白打底：窗口底 #F2F4F2、导航 #F6F8F6、卡片 #FCFDFC，
+             正文 #1B1F1C 对浅底约 15:1，比纯黑柔和。 -->
         <ResourceDictionary x:Key="Light">
 
-          <SolidColorBrush x:Key="LayerFillColorDefaultBrush" Color="#E9EDF3"/>
-          <SolidColorBrush x:Key="LayerFillColorAltBrush" Color="#F2F5F9"/>
-          <SolidColorBrush x:Key="LayerFillColorPrimaryBrush" Color="#FAFBFD"/>
-          <SolidColorBrush x:Key="LayerFillColorSecondaryBrush" Color="#E1E6ED"/>
+          <SolidColorBrush x:Key="LayerFillColorDefaultBrush" Color="#ECEFEC"/>
+          <SolidColorBrush x:Key="LayerFillColorAltBrush" Color="#F6F8F6"/>
+          <SolidColorBrush x:Key="LayerFillColorPrimaryBrush" Color="#FCFDFC"/>
+          <SolidColorBrush x:Key="LayerFillColorSecondaryBrush" Color="#E5EAE6"/>
 
-          <SolidColorBrush x:Key="BackgroundBrush" Color="#EEF1F5"/>
-          <SolidColorBrush x:Key="SurfaceBrush" Color="#FAFBFD"/>
-          <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#F1F4F8"/>
-          <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#E5EAF0"/>
-          <SolidColorBrush x:Key="NavHoverBrush" Color="#E5EAF0"/>
+          <SolidColorBrush x:Key="BackgroundBrush" Color="#F2F4F2"/>
+          <SolidColorBrush x:Key="SurfaceBrush" Color="#FCFDFC"/>
+          <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#F0F3F0"/>
+          <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#E5EAE6"/>
+          <SolidColorBrush x:Key="NavHoverBrush" Color="#E5EAE6"/>
 
-          <SolidColorBrush x:Key="TextBrush" Color="#1E293B"/>
-          <SolidColorBrush x:Key="TextSecondaryBrush" Color="#475569"/>
-          <!-- 三级文字原为 #94A3B8（白底 2.56:1）。#5A6675 在浅底上约 5.6:1，
-               悬停底 #E5EAF0 上仍有 4.8:1，是这条线里最暗又不掉出 4.5:1 的取值。 -->
-          <SolidColorBrush x:Key="TextTertiaryBrush" Color="#5A6675"/>
+          <SolidColorBrush x:Key="TextBrush" Color="#1B1F1C"/>
+          <SolidColorBrush x:Key="TextSecondaryBrush" Color="#4A524D"/>
+          <SolidColorBrush x:Key="TextTertiaryBrush" Color="#66706A"/>
 
-          <SolidColorBrush x:Key="BorderBrush" Color="#DDE3EA"/>
-          <SolidColorBrush x:Key="DividerBrush" Color="#E8EDF3"/>
+          <SolidColorBrush x:Key="BorderBrush" Color="#DCE2DD"/>
+          <SolidColorBrush x:Key="DividerBrush" Color="#E8EDE8"/>
 
-          <!-- 输入框是唯一保留纯白的地方：它面积小，且要和卡片 #FAFBFD 拉开 -->
           <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FFFFFF"/>
-          <SolidColorBrush x:Key="InputForegroundBrush" Color="#1E293B"/>
+          <SolidColorBrush x:Key="InputForegroundBrush" Color="#1B1F1C"/>
 
-          <SolidColorBrush x:Key="GlassmorphismBackgroundBrush" Color="#FAFBFD" Opacity="0.92"/>
-          <SolidColorBrush x:Key="GlassmorphismBorderBrush" Color="#000000" Opacity="0.06"/>
+          <SolidColorBrush x:Key="GlassmorphismBackgroundBrush" Color="#FCFDFC" Opacity="0.94"/>
+          <SolidColorBrush x:Key="GlassmorphismBorderBrush" Color="#000000" Opacity="0.07"/>
 
-          <SolidColorBrush x:Key="SystemControlBackgroundBaseHighBrush" Color="#EEF1F5"/>
-          <SolidColorBrush x:Key="SystemControlBackgroundAltHighBrush" Color="#FAFBFD"/>
-          <SolidColorBrush x:Key="SystemControlBackgroundBaseLowBrush" Color="#E5EAF0"/>
-          <SolidColorBrush x:Key="SystemControlBackgroundBaseMediumBrush" Color="#F1F4F8"/>
-          <SolidColorBrush x:Key="SystemControlForegroundBaseHighBrush" Color="#1E293B"/>
-          <SolidColorBrush x:Key="SystemControlForegroundBaseLowBrush" Color="#DDE3EA"/>
+          <SolidColorBrush x:Key="SystemControlBackgroundBaseHighBrush" Color="#F2F4F2"/>
+          <SolidColorBrush x:Key="SystemControlBackgroundAltHighBrush" Color="#FCFDFC"/>
+          <SolidColorBrush x:Key="SystemControlBackgroundBaseLowBrush" Color="#E5EAE6"/>
+          <SolidColorBrush x:Key="SystemControlBackgroundBaseMediumBrush" Color="#F0F3F0"/>
+          <SolidColorBrush x:Key="SystemControlForegroundBaseHighBrush" Color="#1B1F1C"/>
+          <SolidColorBrush x:Key="SystemControlForegroundBaseLowBrush" Color="#DCE2DD"/>
 
-          <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FAFBFD"/>
-          <SolidColorBrush x:Key="CardBorderBrush" Color="#DDE3EA"/>
-          <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#EEF1F5"/>
-          <SolidColorBrush x:Key="LaunchOverlayBrush" Color="#EDEEF1F5"/>
-          <SolidColorBrush x:Key="NavBackgroundBrush" Color="#F2F5F9"/>
-          <SolidColorBrush x:Key="NavBorderBrush" Color="#DDE3EA"/>
-          <SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="#F2F5F9"/>
-          <SolidColorBrush x:Key="TitleBarBorderBrush" Color="#DDE3EA"/>
+          <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FCFDFC"/>
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#DCE2DD"/>
+          <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#F2F4F2"/>
+          <SolidColorBrush x:Key="LaunchOverlayBrush" Color="#EDF2F4F2"/>
+          <SolidColorBrush x:Key="NavBackgroundBrush" Color="#F6F8F6"/>
+          <SolidColorBrush x:Key="NavBorderBrush" Color="#DCE2DD"/>
+          <SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="#F6F8F6"/>
+          <SolidColorBrush x:Key="TitleBarBorderBrush" Color="#DCE2DD"/>
 
           <SolidColorBrush x:Key="TitleBarButtonHoverBrush" Color="#000000" Opacity="0.06"/>
           <SolidColorBrush x:Key="TitleBarButtonPressedBrush" Color="#000000" Opacity="0.10"/>
 
-          <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#F2F5F9"/>
-          <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#F4F6FA"/>
+          <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#F6F8F6"/>
+          <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#F6F8F6"/>
           <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent"/>
-          <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#DDE3EA"/>
-          <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#E8EDF3"/>
-          <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#1E293B"/>
-          <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#475569"/>
-          <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="#5A6675"/>
-          <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#E5EAF0"/>
-          <SolidColorBrush x:Key="SubtleFillColorTertiaryBrush" Color="#F1F4F8"/>
-          <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#FAFBFD"/>
+          <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#DCE2DD"/>
+          <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#E8EDE8"/>
+          <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#1B1F1C"/>
+          <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#4A524D"/>
+          <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="#66706A"/>
+          <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#E5EAE6"/>
+          <SolidColorBrush x:Key="SubtleFillColorTertiaryBrush" Color="#F0F3F0"/>
+          <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#FCFDFC"/>
 
-          <SolidColorBrush x:Key="TabViewBackground" Color="#B3F4F6FA"/>
-          <SolidColorBrush x:Key="InstanceHeaderBackgroundBrush" Color="#B3F4F6FA"/>
-          <SolidColorBrush x:Key="TabViewBorderBrush" Color="#E8EDF3"/>
+          <!-- 强调色作为文字时的取值：浅色下必须压暗到 5.5:1 才能读清 -->
+          <SolidColorBrush x:Key="AccentTextBrush" Color="#16754D"/>
+
+          <SolidColorBrush x:Key="TabViewBackground" Color="#B3F6F8F6"/>
+          <SolidColorBrush x:Key="InstanceHeaderBackgroundBrush" Color="#B3F6F8F6"/>
+          <SolidColorBrush x:Key="TabViewBorderBrush" Color="#E8EDE8"/>
           <SolidColorBrush x:Key="TabViewItemHeaderBackground" Color="#00FFFFFF"/>
-          <SolidColorBrush x:Key="TabViewItemHeaderBackgroundSelected" Color="#E6F2F5F9"/>
-          <SolidColorBrush x:Key="TabViewItemHeaderBackgroundPressed" Color="#80E9EDF3"/>
-          <SolidColorBrush x:Key="TabViewItemHeaderForeground" Color="#475569"/>
-          <SolidColorBrush x:Key="TabViewItemHeaderForegroundPointerOver" Color="#1E293B"/>
-          <SolidColorBrush x:Key="TabViewItemHeaderForegroundPressed" Color="#5A6675"/>
-          <SolidColorBrush x:Key="TabViewItemIconForeground" Color="#475569"/>
-          <SolidColorBrush x:Key="TabViewItemIconForegroundPointerOver" Color="#1E293B"/>
-          <SolidColorBrush x:Key="TabViewItemIconForegroundPressed" Color="#5A6675"/>
+          <SolidColorBrush x:Key="TabViewItemHeaderBackgroundSelected" Color="#E6F2F4F2"/>
+          <SolidColorBrush x:Key="TabViewItemHeaderBackgroundPressed" Color="#80ECEFEC"/>
+          <SolidColorBrush x:Key="TabViewItemHeaderForeground" Color="#4A524D"/>
+          <SolidColorBrush x:Key="TabViewItemHeaderForegroundPointerOver" Color="#1B1F1C"/>
+          <SolidColorBrush x:Key="TabViewItemHeaderForegroundPressed" Color="#66706A"/>
+          <SolidColorBrush x:Key="TabViewItemIconForeground" Color="#4A524D"/>
+          <SolidColorBrush x:Key="TabViewItemIconForegroundPointerOver" Color="#1B1F1C"/>
+          <SolidColorBrush x:Key="TabViewItemIconForegroundPressed" Color="#66706A"/>
 
-          <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#FAFBFD"/>
+          <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#FCFDFC"/>
 
-          <!-- 浅色下卡片和底色的差只有几个百分点，靠阴影补层级；
-               原来 #1A(10%) + 12px 模糊在白底上拖出一圈灰边，这里收到 6% / 8px -->
-          <BoxShadows x:Key="CardShadow">0 2 8 0 #100F172A</BoxShadows>
-          <BoxShadows x:Key="CardShadowHover">0 5 12 0 #1A1E293B</BoxShadows>
+          <BoxShadows x:Key="CardShadow">0 2 8 0 #100F171A</BoxShadows>
+          <BoxShadows x:Key="CardShadowHover">0 5 12 0 #1A1B1F1C</BoxShadows>
         </ResourceDictionary>
 
       </ResourceDictionary.ThemeDictionaries>
@@ -355,12 +339,12 @@
   <Style Selector="ProgressBar">
     <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
     <Setter Property="Background" Value="{DynamicResource SurfaceElevatedBrush}"/>
-    <Setter Property="CornerRadius" Value="3"/>
-    <Setter Property="Height" Value="6"/>
+    <Setter Property="CornerRadius" Value="2"/>
+    <Setter Property="Height" Value="4"/>
   </Style>
 
   <Style Selector="ProgressBar /template/ Border#ProgressBarTrack">
-    <Setter Property="CornerRadius" Value="3"/>
+    <Setter Property="CornerRadius" Value="2"/>
   </Style>
 
   <Style Selector="Separator">
