@@ -274,7 +274,6 @@ example-plugin-submission.json
 .gitignore
 plugin-market-example.json
 INTRODUCTION.md
-FEATURES.md
 UPDATE_SYSTEM_DESIGN.md
 DYNAMIC_BACKGROUND_DESIGN.md
 .trae/
