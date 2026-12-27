@@ -20,12 +20,12 @@
             <TextBlock Classes="wizard-subtitle" Text="{Binding Subtitle}" />
 
             <StackPanel Classes="wizard-rows">
-                <ui:SettingsExpander Header="游戏文件夹位置"
+                <ui:FASettingsExpander Header="游戏文件夹位置"
                                      Description="{Binding GameDirectoryDisplay}">
-                    <ui:SettingsExpander.IconSource>
-                        <ui:SymbolIconSource Symbol="FolderLink" />
-                    </ui:SettingsExpander.IconSource>
-                    <ui:SettingsExpander.Footer>
+                    <ui:FASettingsExpander.IconSource>
+                        <ui:FASymbolIconSource Symbol="FolderLink" />
+                    </ui:FASettingsExpander.IconSource>
+                    <ui:FASettingsExpander.Footer>
                         <ComboBox Width="180"
                                   ItemsSource="{Binding GameDirectoryLocationOptions}"
                                   SelectedItem="{Binding GameDirectoryLocation, Mode=TwoWay}"
@@ -36,34 +36,34 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </ui:SettingsExpander.Footer>
-                </ui:SettingsExpander>
+                    </ui:FASettingsExpander.Footer>
+                </ui:FASettingsExpander>
 
-                <ui:SettingsExpander Header="自定义文件夹"
+                <ui:FASettingsExpander Header="自定义文件夹"
                                      Description="游戏文件将放在这个目录下"
                                      IsVisible="{Binding IsCustomGameDirectory}">
-                    <ui:SettingsExpander.IconSource>
-                        <ui:SymbolIconSource Symbol="Edit" />
-                    </ui:SettingsExpander.IconSource>
-                    <ui:SettingsExpander.Footer>
+                    <ui:FASettingsExpander.IconSource>
+                        <ui:FASymbolIconSource Symbol="Edit" />
+                    </ui:FASettingsExpander.IconSource>
+                    <ui:FASettingsExpander.Footer>
                         <Grid ColumnDefinitions="*,Auto" Width="420">
                             <TextBox Grid.Column="0"
                                      Text="{Binding CustomGameDirectory, Mode=TwoWay}"
-                                     Watermark="选择一个空目录或已有的 .minecraft 目录"
+                                     PlaceholderText="选择一个空目录或已有的 .minecraft 目录"
                                      FontSize="12"
                                      Margin="0 0 8 0" />
                             <Button Grid.Column="1" Content="浏览" Width="72"
                                     Click="BrowseGameDirectoryButton_OnClick" />
                         </Grid>
-                    </ui:SettingsExpander.Footer>
-                </ui:SettingsExpander>
+                    </ui:FASettingsExpander.Footer>
+                </ui:FASettingsExpander>
 
-                <ui:SettingsExpander Header="版本隔离"
+                <ui:FASettingsExpander Header="版本隔离"
                                      Description="开启后每个版本使用独立的 mods / saves 等文件夹">
-                    <ui:SettingsExpander.IconSource>
-                        <ui:SymbolIconSource Symbol="Library" />
-                    </ui:SettingsExpander.IconSource>
-                    <ui:SettingsExpander.Footer>
+                    <ui:FASettingsExpander.IconSource>
+                        <ui:FASymbolIconSource Symbol="Library" />
+                    </ui:FASettingsExpander.IconSource>
+                    <ui:FASettingsExpander.Footer>
                         <ComboBox Width="260"
                                   ItemsSource="{Binding GameDirectoryTypeOptions}"
                                   SelectedItem="{Binding GameDirectoryType, Mode=TwoWay}"
@@ -74,15 +74,15 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </ui:SettingsExpander.Footer>
-                </ui:SettingsExpander>
+                    </ui:FASettingsExpander.Footer>
+                </ui:FASettingsExpander>
 
-                <ui:SettingsExpander Header="最大内存分配"
+                <ui:FASettingsExpander Header="最大内存分配"
                                      Description="按物理内存的一半左右填比较稳妥；之后可在设置里再改">
-                    <ui:SettingsExpander.IconSource>
-                        <ui:SymbolIconSource Symbol="Calculator" />
-                    </ui:SettingsExpander.IconSource>
-                    <ui:SettingsExpander.Footer>
+                    <ui:FASettingsExpander.IconSource>
+                        <ui:FASymbolIconSource Symbol="Calculator" />
+                    </ui:FASettingsExpander.IconSource>
+                    <ui:FASettingsExpander.Footer>
                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                             <Slider Width="180" Minimum="1024" Maximum="65536"
                                     TickFrequency="1024" IsSnapToTickEnabled="True"
@@ -90,12 +90,12 @@
                             <TextBox Text="{Binding MaxMemory, Mode=TwoWay}" Width="70"
                                      FontSize="12"
                                      HorizontalContentAlignment="Right"
-                                     Watermark="MB" />
+                                     PlaceholderText="MB" />
                             <TextBlock Text="MB" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextSecondaryBrush}" />
                         </StackPanel>
-                    </ui:SettingsExpander.Footer>
-                </ui:SettingsExpander>
+                    </ui:FASettingsExpander.Footer>
+                </ui:FASettingsExpander>
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center" Margin="0 12 0 0">
@@ -103,12 +103,12 @@
                         Command="{Binding BackCommand}"
                         IsVisible="{Binding CanGoBack}"
                         ToolTip.Tip="上一步">
-                    <ui:SymbolIcon Symbol="ChevronLeft" FontSize="16" />
+                    <ui:FASymbolIcon Symbol="ChevronLeft" FontSize="16" />
                 </Button>
                 <Button Classes="wizard-nav primary"
                         Command="{Binding NextCommand}"
                         ToolTip.Tip="{Binding NextToolTip}">
-                    <ui:SymbolIcon Symbol="ChevronRight" FontSize="16" />
+                    <ui:FASymbolIcon Symbol="ChevronRight" FontSize="16" />
                 </Button>
             </StackPanel>
         </StackPanel>

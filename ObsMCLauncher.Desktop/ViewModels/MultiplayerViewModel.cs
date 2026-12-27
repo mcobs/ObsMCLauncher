@@ -6,6 +6,7 @@ using ObsMCLauncher.Core.Services;
 using ObsMCLauncher.Desktop.ViewModels.Notifications;
 using ObsMCLauncher.Desktop.ViewModels.Dialogs;
 using System.Threading.Tasks;
+using Avalonia.Input.Platform;
 using Avalonia.Threading;
 using System.Text.Json;
 using System.Text.RegularExpressions;

@@ -12,7 +12,7 @@ using ObsMCLauncher.Desktop.Views;
 namespace ObsMCLauncher.Desktop.ViewModels.Dialogs;
 
 /// <summary>
-/// 游戏崩溃弹窗（FluentAvalonia <see cref="ContentDialog"/>）。
+/// 游戏崩溃弹窗（FluentAvalonia <see cref="FAContentDialog"/>）。
 ///
 /// 按钮分工：
 /// <list type="bullet">
@@ -22,7 +22,7 @@ namespace ObsMCLauncher.Desktop.ViewModels.Dialogs;
 ///
 /// 为什么不在运行期改按钮文案：实测 FA 2.4.1 里 `PrimaryButtonText` 改了能生效，
 /// 但**打开时为空、之后再赋值的次按钮不会真正渲染出文字**（会留一个空白按钮）。
-/// 所以页脚按钮文案一次性定死，状态切换只动 <see cref="ContentDialog.IsPrimaryButtonEnabled"/>。
+/// 所以页脚按钮文案一次性定死，状态切换只动 <see cref="FAContentDialog.IsPrimaryButtonEnabled"/>。
 ///
 /// 点「分析崩溃日志」时用 <c>args.Cancel = true</c> 阻止对话框关闭，
 /// 让它就地切换到"分析中 → 结果"，避免关掉再开第二个弹窗。
@@ -32,7 +32,7 @@ public sealed class GameCrashDialog
     private readonly Window _host;
     private readonly GameCrashViewModel _viewModel;
 
-    public ContentDialog Dialog { get; }
+    public FAContentDialog Dialog { get; }
 
     /// <summary>承载弹窗的窗口（需要把它带到前台时用）</summary>
     public Window Host => _host;
@@ -45,11 +45,11 @@ public sealed class GameCrashDialog
         _host = host;
         _viewModel = new GameCrashViewModel(info, host, notificationService);
 
-        Dialog = new ContentDialog
+        Dialog = new FAContentDialog
         {
             Title = info.IsCrash ? "游戏异常退出" : "游戏已退出",
             Content = new GameCrashDialogContent { DataContext = _viewModel },
-            DefaultButton = ContentDialogButton.Primary,
+            DefaultButton = FAContentDialogButton.Primary,
             // 主按钮文案随状态切换（FA 2.4.1 里 PrimaryButtonText 运行期修改能生效；
             // 次按钮「关闭」在打开前一次定死，不再改）。
             PrimaryButtonText = "分析崩溃日志",
@@ -77,9 +77,9 @@ public sealed class GameCrashDialog
         SyncButtons();
     }
 
-    public Task<ContentDialogResult> ShowAsync() => Dialog.ShowAsync(_host);
+    public Task<FAContentDialogResult> ShowAsync() => Dialog.ShowAsync(_host);
 
-    private void OnDialogClosed(ContentDialog sender, ContentDialogClosedEventArgs args)
+    private void OnDialogClosed(FAContentDialog sender, FAContentDialogClosedEventArgs args)
     {
         _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         // 只在上下文仍指向本弹窗的报告时清空，避免把崩溃分析页的上下文一起清掉
@@ -94,7 +94,7 @@ public sealed class GameCrashDialog
         }
     }
 
-    private void OnPrimaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args)
+    private void OnPrimaryButtonClick(FAContentDialog sender, FAContentDialogButtonClickEventArgs args)
     {
         switch (_viewModel.State)
         {

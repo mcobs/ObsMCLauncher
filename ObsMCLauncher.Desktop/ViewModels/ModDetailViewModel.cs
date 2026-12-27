@@ -57,7 +57,7 @@ public partial class ModDetailViewModel : ViewModelBase
 
     // 顶部提示条（下载 / 安装结果反馈）
     [ObservableProperty] private bool _isInfoBarOpen;
-    [ObservableProperty] private InfoBarSeverity _infoBarSeverity = InfoBarSeverity.Informational;
+    [ObservableProperty] private FAInfoBarSeverity _infoBarSeverity = FAInfoBarSeverity.Informational;
     [ObservableProperty] private string _infoBarTitle = "";
     [ObservableProperty] private string _infoBarMessage = "";
 
@@ -135,7 +135,7 @@ public partial class ModDetailViewModel : ViewModelBase
         IsSummaryExpanded = !IsSummaryExpanded;
     }
 
-    private void ShowInfo(InfoBarSeverity severity, string title, string message)
+    private void ShowInfo(FAInfoBarSeverity severity, string title, string message)
     {
         InfoBarSeverity = severity;
         InfoBarTitle = title;
@@ -1136,7 +1136,7 @@ public partial class ModDetailViewModel : ViewModelBase
 
         if (dialogResult != DialogResult.OK || string.IsNullOrWhiteSpace(versionName))
         {
-            ShowInfo(InfoBarSeverity.Informational, "已取消", "未安装整合包");
+            ShowInfo(FAInfoBarSeverity.Informational, "已取消", "未安装整合包");
             return;
         }
 
@@ -1200,7 +1200,7 @@ public partial class ModDetailViewModel : ViewModelBase
             {
                 if (File.Exists(savePath)) try { File.Delete(savePath); } catch { }
                 Core.Services.Download.DownloadTaskManager.Instance.FailTask(taskId, "下载中断或失败");
-                ShowInfo(InfoBarSeverity.Error, "整合包下载失败", "下载中断或失败，请检查网络后重试");
+                ShowInfo(FAInfoBarSeverity.Error, "整合包下载失败", "下载中断或失败，请检查网络后重试");
                 return;
             }
 
@@ -1221,13 +1221,13 @@ public partial class ModDetailViewModel : ViewModelBase
 
             Core.Services.Download.DownloadTaskManager.Instance.CompleteTask(taskId);
             entry.IsDownloaded = true;
-            ShowInfo(InfoBarSeverity.Success, "安装完成", $"整合包「{versionName}」已安装成功");
+            ShowInfo(FAInfoBarSeverity.Success, "安装完成", $"整合包「{versionName}」已安装成功");
         }
         catch (Exception ex)
         {
             if (taskId != null)
                 Core.Services.Download.DownloadTaskManager.Instance.FailTask(taskId, ex.Message);
-            ShowInfo(InfoBarSeverity.Error, "整合包安装失败", ex.Message);
+            ShowInfo(FAInfoBarSeverity.Error, "整合包安装失败", ex.Message);
         }
         finally
         {
@@ -1288,7 +1288,7 @@ public partial class ModDetailViewModel : ViewModelBase
             var savePath = await ShowSaveFileDialogAsync(defaultDir, file.FileName);
             if (string.IsNullOrEmpty(savePath))
             {
-                ShowInfo(InfoBarSeverity.Informational, "已取消下载", "未选择保存位置");
+                ShowInfo(FAInfoBarSeverity.Informational, "已取消下载", "未选择保存位置");
                 return false;
             }
 
@@ -1322,7 +1322,7 @@ public partial class ModDetailViewModel : ViewModelBase
                 {
                     try { File.Delete(savePath); } catch { }
                 }
-                ShowInfo(InfoBarSeverity.Informational, "已取消下载", $"{file.FileName} 已取消");
+                ShowInfo(FAInfoBarSeverity.Informational, "已取消下载", $"{file.FileName} 已取消");
                 return false;
             }
 
@@ -1331,14 +1331,14 @@ public partial class ModDetailViewModel : ViewModelBase
                 if (taskId != null)
                     Core.Services.Download.DownloadTaskManager.Instance.CompleteTask(taskId);
                 entry.IsDownloaded = true;
-                ShowInfo(InfoBarSeverity.Success, "下载完成", $"{file.FileName} 已保存到 {finalDir}");
+                ShowInfo(FAInfoBarSeverity.Success, "下载完成", $"{file.FileName} 已保存到 {finalDir}");
                 return true;
             }
             else
             {
                 if (taskId != null)
                     Core.Services.Download.DownloadTaskManager.Instance.FailTask(taskId, "下载失败");
-                ShowInfo(InfoBarSeverity.Error, "下载失败", "下载未完成，请检查网络后重试");
+                ShowInfo(FAInfoBarSeverity.Error, "下载失败", "下载未完成，请检查网络后重试");
                 return false;
             }
         }
@@ -1346,7 +1346,7 @@ public partial class ModDetailViewModel : ViewModelBase
         {
             if (taskId != null)
                 Core.Services.Download.DownloadTaskManager.Instance.FailTask(taskId, "下载失败");
-            ShowInfo(InfoBarSeverity.Error, "下载失败", ex.Message);
+            ShowInfo(FAInfoBarSeverity.Error, "下载失败", ex.Message);
             return false;
         }
         finally
@@ -1391,7 +1391,7 @@ public partial class ModDetailViewModel : ViewModelBase
             var savePath = await ShowSaveFileDialogAsync(defaultDir, file.Filename);
             if (string.IsNullOrEmpty(savePath))
             {
-                ShowInfo(InfoBarSeverity.Informational, "已取消下载", "未选择保存位置");
+                ShowInfo(FAInfoBarSeverity.Informational, "已取消下载", "未选择保存位置");
                 return false;
             }
 
@@ -1425,7 +1425,7 @@ public partial class ModDetailViewModel : ViewModelBase
                 {
                     try { File.Delete(savePath); } catch { }
                 }
-                ShowInfo(InfoBarSeverity.Informational, "已取消下载", $"{file.Filename} 已取消");
+                ShowInfo(FAInfoBarSeverity.Informational, "已取消下载", $"{file.Filename} 已取消");
                 return false;
             }
 
@@ -1434,14 +1434,14 @@ public partial class ModDetailViewModel : ViewModelBase
                 if (taskId != null)
                     Core.Services.Download.DownloadTaskManager.Instance.CompleteTask(taskId);
                 entry.IsDownloaded = true;
-                ShowInfo(InfoBarSeverity.Success, "下载完成", $"{file.Filename} 已保存到 {finalDir}");
+                ShowInfo(FAInfoBarSeverity.Success, "下载完成", $"{file.Filename} 已保存到 {finalDir}");
                 return true;
             }
             else
             {
                 if (taskId != null)
                     Core.Services.Download.DownloadTaskManager.Instance.FailTask(taskId, "下载失败");
-                ShowInfo(InfoBarSeverity.Error, "下载失败", "下载未完成，请检查网络后重试");
+                ShowInfo(FAInfoBarSeverity.Error, "下载失败", "下载未完成，请检查网络后重试");
                 return false;
             }
         }
@@ -1449,7 +1449,7 @@ public partial class ModDetailViewModel : ViewModelBase
         {
             if (taskId != null)
                 Core.Services.Download.DownloadTaskManager.Instance.FailTask(taskId, "下载失败");
-            ShowInfo(InfoBarSeverity.Error, "下载失败", ex.Message);
+            ShowInfo(FAInfoBarSeverity.Error, "下载失败", ex.Message);
             return false;
         }
         finally

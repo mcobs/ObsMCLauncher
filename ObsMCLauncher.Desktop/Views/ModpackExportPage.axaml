@@ -27,9 +27,9 @@
             Padding="16,12">
       <StackPanel Spacing="10">
 
-        <ui:InfoBar IsOpen="{Binding HasResult}" Severity="Success"
+        <ui:FAInfoBar IsOpen="{Binding HasResult}" Severity="Success"
                     Title="导出完成" Message="{Binding ResultSummary}"/>
-        <ui:InfoBar IsOpen="{Binding HasResultWarnings}" Severity="Warning"
+        <ui:FAInfoBar IsOpen="{Binding HasResultWarnings}" Severity="Warning"
                     Title="部分内容已自动处理" Message="{Binding ResultWarnings}"/>
 
         <!-- 进度 -->
@@ -86,12 +86,12 @@
         </StackPanel>
 
         <!-- 导出格式（Fluent 分段选择） -->
-        <ui:SettingsExpander Header="导出格式"
+        <ui:FASettingsExpander Header="导出格式"
                              Description="两种格式都能在其它启动器里导入"
                              IsExpanded="True">
-          <ui:SettingsExpander.IconSource>
-            <ui:SymbolIconSource Symbol="Download"/>
-          </ui:SettingsExpander.IconSource>
+          <ui:FASettingsExpander.IconSource>
+            <ui:FASymbolIconSource Symbol="Download"/>
+          </ui:FASettingsExpander.IconSource>
 
           <StackPanel Spacing="8">
             <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" BorderThickness="1"
@@ -110,28 +110,28 @@
             <TextBlock Text="{Binding FormatHint}" FontSize="11"
                        Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"/>
           </StackPanel>
-        </ui:SettingsExpander>
+        </ui:FASettingsExpander>
 
         <!-- 未启用版本隔离时的警示 -->
-        <ui:InfoBar IsOpen="{Binding HasIsolationWarning}" Severity="Warning"
+        <ui:FAInfoBar IsOpen="{Binding HasIsolationWarning}" Severity="Warning"
                     Title="当前版本未启用版本隔离" Message="{Binding IsolationWarning}"/>
 
         <!-- 整合包信息 -->
-        <ui:SettingsExpander Header="整合包信息"
+        <ui:FASettingsExpander Header="整合包信息"
                              Description="写进整合包清单里的元数据"
                              IsExpanded="True">
-          <ui:SettingsExpander.IconSource>
-            <ui:SymbolIconSource Symbol="TwoPage"/>
-          </ui:SettingsExpander.IconSource>
+          <ui:FASettingsExpander.IconSource>
+            <ui:FASymbolIconSource Symbol="TwoPage"/>
+          </ui:FASettingsExpander.IconSource>
 
           <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
             <StackPanel Spacing="4">
               <TextBlock Text="名称" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
-              <TextBox Text="{Binding PackName}" FontSize="12" Watermark="整合包名称"/>
+              <TextBox Text="{Binding PackName}" FontSize="12" PlaceholderText="整合包名称"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Spacing="4">
               <TextBlock Text="版本号" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
-              <TextBox Text="{Binding PackVersion}" FontSize="12" Watermark="1.0.0"/>
+              <TextBox Text="{Binding PackVersion}" FontSize="12" PlaceholderText="1.0.0"/>
             </StackPanel>
             <StackPanel Grid.Column="2" Spacing="4">
               <StackPanel Orientation="Horizontal" Spacing="4">
@@ -139,32 +139,32 @@
                 <TextBlock Text="必填" FontSize="11" Foreground="{DynamicResource WarningBrush}"
                            IsVisible="{Binding IsAuthorRequired}"/>
               </StackPanel>
-              <TextBox Text="{Binding Author}" FontSize="12" Watermark="你的名字"/>
+              <TextBox Text="{Binding Author}" FontSize="12" PlaceholderText="你的名字"/>
             </StackPanel>
             <StackPanel Grid.Row="1" Spacing="4">
               <TextBlock Text="主页链接（可选）" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
-              <TextBox Text="{Binding HomepageUrl}" FontSize="12" Watermark="https://"/>
+              <TextBox Text="{Binding HomepageUrl}" FontSize="12" PlaceholderText="https://"/>
             </StackPanel>
             <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Spacing="4">
               <TextBlock Text="简介（可选）" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
-              <TextBox Text="{Binding PackDescription}" FontSize="12" Watermark="这个整合包有什么特色"/>
+              <TextBox Text="{Binding PackDescription}" FontSize="12" PlaceholderText="这个整合包有什么特色"/>
             </StackPanel>
           </Grid>
-        </ui:SettingsExpander>
+        </ui:FASettingsExpander>
 
         <!-- 资源处理 -->
-        <ui:SettingsExpander Header="资源处理" IsExpanded="True">
-          <ui:SettingsExpander.IconSource>
-            <ui:SymbolIconSource Symbol="Cloud"/>
-          </ui:SettingsExpander.IconSource>
+        <ui:FASettingsExpander Header="资源处理" IsExpanded="True">
+          <ui:FASettingsExpander.IconSource>
+            <ui:FASymbolIconSource Symbol="Cloud"/>
+          </ui:FASettingsExpander.IconSource>
 
-          <ui:SettingsExpanderItem Content="联网匹配已托管的资源"
+          <ui:FASettingsExpanderItem Content="联网匹配已托管的资源"
                                    Description="开启后，已托管的 Mod / 材质包只写下载地址、不放进包里；命中不到的文件仍然直接打包。关闭则全部文件进包，可离线分享。">
-            <ui:SettingsExpanderItem.Footer>
+            <ui:FASettingsExpanderItem.Footer>
               <CheckBox IsChecked="{Binding ResolveRemoteFiles}" MinWidth="0" VerticalAlignment="Center"/>
-            </ui:SettingsExpanderItem.Footer>
-          </ui:SettingsExpanderItem>
-        </ui:SettingsExpander>
+            </ui:FASettingsExpanderItem.Footer>
+          </ui:FASettingsExpanderItem>
+        </ui:FASettingsExpander>
 
         <!-- 导出内容标题行 -->
         <Grid ColumnDefinitions="*,Auto">
@@ -258,7 +258,7 @@
           </Panel>
         </Border>
 
-        <ui:InfoBar IsOpen="{Binding HasScanWarning}" Severity="Warning"
+        <ui:FAInfoBar IsOpen="{Binding HasScanWarning}" Severity="Warning"
                     Title="扫描时遇到问题" Message="{Binding ScanWarning}"/>
       </StackPanel>
     </ScrollViewer>

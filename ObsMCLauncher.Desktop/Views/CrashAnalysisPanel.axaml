@@ -19,7 +19,7 @@
 
     <!-- 结论：首条原因（视觉中心） -->
     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-      <ui:SymbolIcon Grid.Column="0" FontSize="20" Margin="0,2,0,0"
+      <ui:FASymbolIcon Grid.Column="0" FontSize="20" Margin="0,2,0,0"
                      Foreground="{DynamicResource TextSecondaryBrush}"
                      VerticalAlignment="Top"
                      Symbol="{Binding PrimaryCategory, Converter={x:Static converters:CrashCategoryToSymbolConverter.Instance}}"/>
@@ -94,7 +94,7 @@
           <DataTemplate x:DataType="coremodels:CrashCause">
             <Border Classes="crash-cause-row">
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                <ui:SymbolIcon Grid.Column="0" FontSize="16" Margin="0,2,0,0"
+                <ui:FASymbolIcon Grid.Column="0" FontSize="16" Margin="0,2,0,0"
                                Foreground="{DynamicResource TextSecondaryBrush}"
                                VerticalAlignment="Top"
                                Symbol="{Binding Category, Converter={x:Static converters:CrashCategoryToSymbolConverter.Instance}}"/>

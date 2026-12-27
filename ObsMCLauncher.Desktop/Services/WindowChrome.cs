@@ -44,14 +44,15 @@ public static class WindowChrome
     {
         if (UseSystemTitleBar)
         {
-            // 两次赋值都发生在「仍在扩展客户区」的状态下，避免出现无标题栏的中间态
-            window.ExtendClientAreaChromeHints = ExtendClientAreaChromeHints.Default;
+            // 先恢复系统标题栏再取消扩展客户区，避免出现无标题栏的中间态
+            window.WindowDecorations = WindowDecorations.Full;
             window.ExtendClientAreaToDecorationsHint = false;
         }
         else
         {
+            // BorderOnly：保留窗口边框和缩放边缘，只去掉系统标题栏与系统按钮，交给自绘标题栏
             window.ExtendClientAreaToDecorationsHint = true;
-            window.ExtendClientAreaChromeHints = ExtendClientAreaChromeHints.NoChrome;
+            window.WindowDecorations = WindowDecorations.BorderOnly;
         }
     }
 

@@ -1,7 +1,7 @@
 # ObsMCLauncher - 黑曜石MC启动器
 
 <div align="center">
-  <img src="https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet" alt=".NET 8.0"/>
+  <img src="https://img.shields.io/badge/.NET-10.0-512BD4?style=for-the-badge&logo=dotnet" alt=".NET 10.0"/>
   <img src="https://img.shields.io/badge/Avalonia-Cross%20Platform-1E9BDB?style=for-the-badge" alt="Avalonia"/>
   <img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge" alt="License"/>
   <br/>
@@ -154,6 +154,8 @@ ObsMCLauncher/
 
 `IPluginContext.ApiVersion` 与启动器版本号同步（去掉预发布后缀，如 `1.1.0-beta.1` → `1.1.0`）。语义：主版本递进可能包含破坏性变更，小版本只新增成员。插件在 `plugin.json` 中通过 `minPluginApiVersion` / `maxPluginApiVersion` 声明兼容范围。
 
+自 v1.2.0 起，启动器已升级到 .NET 10 与 Avalonia 12（FluentAvalonia 3.1.0），插件需以 `net10.0` 为目标框架并使用 Avalonia 12 重新编译，详见 [Plugin-Development.md](Plugin-Development.md)。
+
 详细 API 文档与示例见 [Plugin-Development.md](Plugin-Development.md)。
 
 ---
@@ -185,8 +187,8 @@ ObsMCLauncher/
 ## 运行要求
 
 - Windows 10/11、Linux、macOS（x64 / ARM64）
-- **发布包自带 .NET 8 运行时**：解压（安装版则安装）后直接运行
-- 只有从源码构建运行才需要 [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)，见下一节
+- **发布包自带 .NET 10 运行时**：解压（安装版则安装）后直接运行
+- 只有从源码构建运行才需要 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)，见下一节
 
 ---
 
@@ -195,7 +197,7 @@ ObsMCLauncher/
 ### 前置要求
 
 - Windows 10/11、Linux 或 macOS
-- .NET 8.0 SDK
+- .NET 10 SDK
 
 ### 构建运行
 

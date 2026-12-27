@@ -294,7 +294,7 @@
           <Grid Margin="0,8,0,0" RowDefinitions="Auto,Auto,*">
 
             <Grid Grid.Row="0" Margin="0,0,0,8" ColumnDefinitions="*,Auto,Auto">
-              <TextBox Grid.Column="0" Watermark="搜索版本号" FontSize="13"
+              <TextBox Grid.Column="0" PlaceholderText="搜索版本号" FontSize="13"
                        Margin="0,0,12,0" Text="{Binding SearchText}"/>
               <ComboBox Grid.Column="1" Width="120" FontSize="13"
                         Margin="0,0,12,0" SelectedIndex="{Binding SelectedTypeIndex}">

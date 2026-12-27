@@ -18,7 +18,7 @@ public partial class WelcomeLicensePageView : UserControl
         if (DataContext is not WelcomeLicensePageViewModel vm)
             return;
 
-        var dialog = new ContentDialog
+        var dialog = new FAContentDialog
         {
             Title = "开放源代码许可",
             // ContentDialog 自带内容滚动，这里不能再套 ScrollViewer，否则出现双重滚动条
@@ -28,7 +28,7 @@ public partial class WelcomeLicensePageView : UserControl
                 TextWrapping = TextWrapping.Wrap
             },
             PrimaryButtonText = "关闭",
-            DefaultButton = ContentDialogButton.Primary
+            DefaultButton = FAContentDialogButton.Primary
         };
 
         await dialog.ShowAsync(TopLevel.GetTopLevel(this)!);

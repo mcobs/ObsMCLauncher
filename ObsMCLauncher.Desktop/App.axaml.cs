@@ -4,8 +4,6 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Data.Core;
-using Avalonia.Data.Core.Plugins;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
@@ -34,8 +32,6 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            DisableAvaloniaDataAnnotationValidation();
-
             // ⚠️ 必须在读配置之前：macOS(.app 内) / Linux AppImage 上数据根会从程序目录换到用户目录，
             // 而 LauncherConfig.Load() 会顺手 CreateDirectory(新根/OMCL/config)。若先读配置，
             // 迁移就会看到"目标已存在"而跳过，老数据留在包里等下一次更新被整包替换掉。
@@ -241,17 +237,6 @@ public partial class App : Application
             var crashWindow = new CrashWindow(summary, report);
             crashWindow.Show();
         });
-    }
-
-    private void DisableAvaloniaDataAnnotationValidation()
-    {
-        var dataValidationPluginsToRemove =
-            BindingPlugins.DataValidators.OfType<DataAnnotationsValidationPlugin>().ToArray();
-
-        foreach (var plugin in dataValidationPluginsToRemove)
-        {
-            BindingPlugins.DataValidators.Remove(plugin);
-        }
     }
 
     // 主页卡片点击（模板定义在 App 级，真实主页与设置页模拟器共用）

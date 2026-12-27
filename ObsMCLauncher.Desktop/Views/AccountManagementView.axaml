@@ -100,7 +100,7 @@
       <StackPanel>
         <TextBlock Text="添加离线账户" FontSize="14" FontWeight="Medium" Margin="0,0,0,12" />
         <TextBlock Text="用户名" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8" />
-        <TextBox Watermark="3–16 个字符" Text="{Binding UsernameInput}" FontSize="13" MaxLength="16" Margin="0,0,0,12" />
+        <TextBox PlaceholderText="3–16 个字符" Text="{Binding UsernameInput}" FontSize="13" MaxLength="16" Margin="0,0,0,12" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
           <Button Content="取消" Command="{Binding CancelAddOfflineCommand}" />
           <Button Content="确认添加" Classes="primary" Command="{Binding AddOfflineCommand}" />
@@ -113,10 +113,10 @@
       <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
         <TextBlock Text="我的账号" FontSize="14" FontWeight="Medium" VerticalAlignment="Center"/>
         <TextBox Grid.Column="1" Width="220" Height="34" Padding="10,6" FontSize="12"
-                 Watermark="搜索账号" Text="{Binding SearchText}"/>
+                 PlaceholderText="搜索账号" Text="{Binding SearchText}"/>
       </Grid>
 
-      <ui:InfoBar Grid.Row="1"
+      <ui:FAInfoBar Grid.Row="1"
                   IsOpen="{Binding Status, Converter={x:Static converters:StringNotEqualsConverter.Instance}, ConverterParameter=''}"
                   Message="{Binding Status}"
                   Severity="{Binding StatusSeverity}"
@@ -204,7 +204,7 @@
                         <Path Data="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"
                               Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource TextBrush}"
                               IsVisible="{Binding !IsRefreshing}"/>
-                        <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16"
+                        <ui:FAProgressRing IsIndeterminate="True" Width="16" Height="16"
                                          Foreground="{DynamicResource AccentTextBrush}"
                                          IsVisible="{Binding IsRefreshing}"/>
                       </Panel>
@@ -221,7 +221,7 @@
                             IsEnabled="{Binding CanDelete}"
                             FontSize="12" Padding="10,6">
                       <StackPanel Orientation="Horizontal" Spacing="4">
-                        <ui:SymbolIcon Symbol="Delete" FontSize="14"/>
+                        <ui:FASymbolIcon Symbol="Delete" FontSize="14"/>
                         <TextBlock Text="删除" Foreground="{Binding $parent[Button].Foreground}"/>
                       </StackPanel>
                     </Button>
@@ -255,7 +255,7 @@
     <!-- ===== 外置登录对话框（FluentAvalonia ContentDialog） =====
          用始终隐藏的 Panel 包住，避免视图显示时触发主题 :hidden 淡出动画导致弹窗闪现 -->
     <Panel IsVisible="False">
-      <ui:ContentDialog x:Name="YggdrasilDialog"
+      <ui:FAContentDialog x:Name="YggdrasilDialog"
                         Title="外置登录"
                         DefaultButton="None">
         <Grid RowDefinitions="*,Auto" Width="460">
@@ -271,7 +271,7 @@
                 <ComboBox.ItemTemplate>
                   <DataTemplate x:DataType="models:YggdrasilServer">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                      <ui:SymbolIcon Symbol="Globe" FontSize="14" VerticalAlignment="Center"/>
+                      <ui:FASymbolIcon Symbol="Globe" FontSize="14" VerticalAlignment="Center"/>
                       <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
                     </StackPanel>
                   </DataTemplate>
@@ -286,17 +286,17 @@
 
                   <StackPanel Spacing="4">
                     <TextBlock Text="用户名/邮箱" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                    <TextBox Text="{Binding YggdrasilLoginDialog.Username}" Watermark="请输入用户名或邮箱"/>
+                    <TextBox Text="{Binding YggdrasilLoginDialog.Username}" PlaceholderText="请输入用户名或邮箱"/>
                   </StackPanel>
 
                   <StackPanel Spacing="4">
                     <TextBlock Text="密码" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                    <TextBox Text="{Binding YggdrasilLoginDialog.Password}" PasswordChar="*" Watermark="请输入密码"/>
+                    <TextBox Text="{Binding YggdrasilLoginDialog.Password}" PasswordChar="*" PlaceholderText="请输入密码"/>
                   </StackPanel>
                 </StackPanel>
               </Border>
 
-              <ui:InfoBar IsOpen="True"
+              <ui:FAInfoBar IsOpen="True"
                           IsClosable="False"
                           Severity="Informational"
                           Message="外置登录需要在第三方认证服务器注册账号。推荐使用 LittleSkin 服务。"/>
@@ -317,8 +317,8 @@
               <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="16" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
                 <StackPanel Spacing="10">
                   <TextBlock Text="添加新服务器" FontWeight="Medium"/>
-                  <TextBox Text="{Binding YggdrasilLoginDialog.NewServerName}" Watermark="服务器名称"/>
-                  <TextBox Text="{Binding YggdrasilLoginDialog.NewServerUrl}" Watermark="服务器地址，如 littleskin.cn"/>
+                  <TextBox Text="{Binding YggdrasilLoginDialog.NewServerName}" PlaceholderText="服务器名称"/>
+                  <TextBox Text="{Binding YggdrasilLoginDialog.NewServerUrl}" PlaceholderText="服务器地址，如 littleskin.cn"/>
                   <Button Content="添加" Classes="primary" HorizontalAlignment="Right" Command="{Binding YggdrasilLoginDialog.AddServerCommand}"/>
                 </StackPanel>
               </Border>
@@ -388,7 +388,7 @@
                   IsVisible="{Binding !YggdrasilLoginDialog.ShowServerManagement}"/>
         </StackPanel>
       </Grid>
-      </ui:ContentDialog>
+      </ui:FAContentDialog>
     </Panel>
   </Grid>
 

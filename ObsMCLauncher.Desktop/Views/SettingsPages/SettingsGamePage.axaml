@@ -25,12 +25,12 @@
       <TextBlock Text="游戏设置" FontSize="20" FontWeight="Medium"/>
 
       <!-- ===== Java 路径 ===== -->
-      <ui:SettingsExpander Header="Java 路径"
+      <ui:FASettingsExpander Header="Java 路径"
                            Description="选择游戏启动所使用的 Java 运行时"
                            IsExpanded="True">
-        <ui:SettingsExpander.IconSource>
-          <ui:SymbolIconSource Symbol="Code"/>
-        </ui:SettingsExpander.IconSource>
+        <ui:FASettingsExpander.IconSource>
+          <ui:FASymbolIconSource Symbol="Code"/>
+        </ui:FASettingsExpander.IconSource>
 
         <StackPanel Spacing="8">
           <ComboBox ItemsSource="{Binding JavaOptions}"
@@ -51,25 +51,25 @@
 
           <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsCustomJava}">
             <TextBox Grid.Column="0" Text="{Binding CustomJavaPath, Mode=TwoWay}"
-                     Watermark="自定义Java路径" Margin="0,0,8,0"/>
+                     PlaceholderText="自定义Java路径" Margin="0,0,8,0"/>
             <Button Grid.Column="1" Content="浏览" Width="72" Command="{Binding BrowseJavaPathCommand}"/>
           </Grid>
         </StackPanel>
-      </ui:SettingsExpander>
+      </ui:FASettingsExpander>
 
       <!-- ===== 最大内存分配 ===== -->
-      <ui:SettingsExpander Header="最大内存分配"
+      <ui:FASettingsExpander Header="最大内存分配"
                            Description="最小内存固定为 512MB"
                            IsExpanded="True">
-        <ui:SettingsExpander.IconSource>
-          <ui:SymbolIconSource Symbol="Calculator"/>
-        </ui:SettingsExpander.IconSource>
+        <ui:FASettingsExpander.IconSource>
+          <ui:FASymbolIconSource Symbol="Calculator"/>
+        </ui:FASettingsExpander.IconSource>
 
         <StackPanel Spacing="4">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Slider Minimum="1024" Maximum="65536" Value="{Binding MaxMemory, Mode=TwoWay}" Width="240"/>
             <TextBox Text="{Binding MaxMemory, Mode=TwoWay}" Width="70"
-                     HorizontalContentAlignment="Right" Watermark="MB"/>
+                     HorizontalContentAlignment="Right" PlaceholderText="MB"/>
             <TextBlock Text="MB" VerticalAlignment="Center"
                        Foreground="{DynamicResource TextSecondaryBrush}"/>
           </StackPanel>
@@ -82,20 +82,20 @@
                      Foreground="{DynamicResource WarningBrush}"
                      IsVisible="{Binding IsMemoryHintWarning}"/>
         </StackPanel>
-      </ui:SettingsExpander>
+      </ui:FASettingsExpander>
 
       <!-- ===== 运行环境 ===== -->
-      <ui:SettingsExpander Header="运行环境" IsExpanded="True">
-        <ui:SettingsExpander.IconSource>
-          <ui:SymbolIconSource Symbol="Target"/>
-        </ui:SettingsExpander.IconSource>
+      <ui:FASettingsExpander Header="运行环境" IsExpanded="True">
+        <ui:FASettingsExpander.IconSource>
+          <ui:FASymbolIconSource Symbol="Target"/>
+        </ui:FASettingsExpander.IconSource>
 
-        <ui:SettingsExpanderItem Content="版本隔离"
+        <ui:FASettingsExpanderItem Content="版本隔离"
                                  Description="开启后，每个版本将使用独立的 mods、saves、resourcepacks 等文件夹">
-          <ui:SettingsExpanderItem.IconSource>
-            <ui:SymbolIconSource Symbol="FolderLink"/>
-          </ui:SettingsExpanderItem.IconSource>
-          <ui:SettingsExpanderItem.Footer>
+          <ui:FASettingsExpanderItem.IconSource>
+            <ui:FASymbolIconSource Symbol="FolderLink"/>
+          </ui:FASettingsExpanderItem.IconSource>
+          <ui:FASettingsExpanderItem.Footer>
             <ComboBox Width="200"
                       ItemsSource="{Binding GameDirectoryTypeOptions}"
                       SelectedItem="{Binding GameDirectoryType, Mode=TwoWay}"
@@ -106,39 +106,39 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-          </ui:SettingsExpanderItem.Footer>
-        </ui:SettingsExpanderItem>
-      </ui:SettingsExpander>
+          </ui:FASettingsExpanderItem.Footer>
+        </ui:FASettingsExpanderItem>
+      </ui:FASettingsExpander>
 
       <!-- ===== 启动选项 ===== -->
-      <ui:SettingsExpander Header="启动选项" IsExpanded="True">
-        <ui:SettingsExpander.IconSource>
-          <ui:SymbolIconSource Symbol="Play"/>
-        </ui:SettingsExpander.IconSource>
+      <ui:FASettingsExpander Header="启动选项" IsExpanded="True">
+        <ui:FASettingsExpander.IconSource>
+          <ui:FASymbolIconSource Symbol="Play"/>
+        </ui:FASettingsExpander.IconSource>
 
-        <ui:SettingsExpanderItem Content="游戏启动后关闭启动器"
+        <ui:FASettingsExpanderItem Content="游戏启动后关闭启动器"
                                  Description="减少内存占用">
-          <ui:SettingsExpanderItem.IconSource>
-            <ui:SymbolIconSource Symbol="Dismiss"/>
-          </ui:SettingsExpanderItem.IconSource>
-          <ui:SettingsExpanderItem.Footer>
+          <ui:FASettingsExpanderItem.IconSource>
+            <ui:FASymbolIconSource Symbol="Dismiss"/>
+          </ui:FASettingsExpanderItem.IconSource>
+          <ui:FASettingsExpanderItem.Footer>
             <ToggleSwitch IsChecked="{Binding CloseAfterLaunch, Mode=TwoWay}"
                           OnContent="" OffContent="" VerticalAlignment="Center"/>
-          </ui:SettingsExpanderItem.Footer>
-        </ui:SettingsExpanderItem>
-      </ui:SettingsExpander>
+          </ui:FASettingsExpanderItem.Footer>
+        </ui:FASettingsExpanderItem>
+      </ui:FASettingsExpander>
 
       <!-- ===== JVM 参数 ===== -->
-      <ui:SettingsExpander Header="JVM 参数"
+      <ui:FASettingsExpander Header="JVM 参数"
                            Description="自定义游戏启动参数（高级选项），支持预设方案与常用参数快捷开关"
                            IsExpanded="True">
-        <ui:SettingsExpander.IconSource>
-          <ui:SymbolIconSource Symbol="Edit"/>
-        </ui:SettingsExpander.IconSource>
+        <ui:FASettingsExpander.IconSource>
+          <ui:FASymbolIconSource Symbol="Edit"/>
+        </ui:FASettingsExpander.IconSource>
 
         <views:JvmArgumentsEditorView DataContext="{Binding JvmArgumentsEditor}"
                                       Width="380" HorizontalAlignment="Left"/>
-      </ui:SettingsExpander>
+      </ui:FASettingsExpander>
 
     </StackPanel>
   </ScrollViewer>

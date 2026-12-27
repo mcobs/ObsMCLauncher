@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ObsMCLauncher.Core.Models;
@@ -238,10 +239,12 @@ public partial class VersionDownloadViewModel : ViewModelBase
             if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop || desktop.MainWindow == null)
                 return;
 
-#pragma warning disable CS0618
-            var dlg = new OpenFolderDialog { Title = "选择游戏目录 (.minecraft)" };
-            var path = await dlg.ShowAsync(desktop.MainWindow);
-#pragma warning restore CS0618
+            var folders = await desktop.MainWindow.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            {
+                Title = "选择游戏目录 (.minecraft)",
+                AllowMultiple = false
+            });
+            var path = folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
 
             if (!string.IsNullOrWhiteSpace(path))
             {

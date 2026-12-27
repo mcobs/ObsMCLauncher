@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ObsMCLauncher.Desktop.ViewModels"
              xmlns:ui="using:FluentAvalonia.UI.Controls"
@@ -47,7 +47,7 @@
                 Classes="primary"
                 HorizontalAlignment="Center"
                 Margin="0 16 0 0">
-            <ui:SymbolIcon Symbol="ChevronRight" FontSize="16" />
+            <ui:FASymbolIcon Symbol="ChevronRight" FontSize="16" />
         </Button>
     </StackPanel>
 

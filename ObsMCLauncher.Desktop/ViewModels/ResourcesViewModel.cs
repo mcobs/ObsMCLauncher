@@ -67,7 +67,7 @@ public partial class ResourcesViewModel : ViewModelBase
     [ObservableProperty] private bool _isInfoBarOpen;
     [ObservableProperty] private string _infoBarTitle = "";
     [ObservableProperty] private string _infoBarMessage = "";
-    [ObservableProperty] private InfoBarSeverity _infoBarSeverity = InfoBarSeverity.Informational;
+    [ObservableProperty] private FAInfoBarSeverity _infoBarSeverity = FAInfoBarSeverity.Informational;
 
     // 实际用于 API 的排序值
     private object _sortValue = 2;
@@ -276,7 +276,7 @@ public partial class ResourcesViewModel : ViewModelBase
         catch (Exception ex)
         {
             Status = $"加载本地版本失败: {ex.Message}";
-            InfoBarSeverity = InfoBarSeverity.Warning;
+            InfoBarSeverity = FAInfoBarSeverity.Warning;
             InfoBarTitle = "读取本地版本失败";
             InfoBarMessage = ex.Message;
             IsInfoBarOpen = true;
@@ -440,7 +440,7 @@ public partial class ResourcesViewModel : ViewModelBase
             Status = ct.IsCancellationRequested ? "搜索超时，已显示部分结果" : "搜索已取消";
             if (ct.IsCancellationRequested)
             {
-                InfoBarSeverity = InfoBarSeverity.Warning;
+                InfoBarSeverity = FAInfoBarSeverity.Warning;
                 InfoBarTitle = "搜索超时";
                 InfoBarMessage = "云端响应较慢，当前仅显示了部分结果，可稍后重试";
                 IsInfoBarOpen = true;
@@ -449,7 +449,7 @@ public partial class ResourcesViewModel : ViewModelBase
         catch (Exception ex)
         {
             Status = $"搜索异常: {ex.Message}";
-            InfoBarSeverity = InfoBarSeverity.Error;
+            InfoBarSeverity = FAInfoBarSeverity.Error;
             InfoBarTitle = "搜索失败";
             InfoBarMessage = ex.Message;
             IsInfoBarOpen = true;
@@ -613,7 +613,7 @@ public partial class ResourcesViewModel : ViewModelBase
         catch (Exception ex)
         {
             Status = $"加载更多失败: {ex.Message}";
-            InfoBarSeverity = InfoBarSeverity.Error;
+            InfoBarSeverity = FAInfoBarSeverity.Error;
             InfoBarTitle = "加载更多失败";
             InfoBarMessage = ex.Message;
             IsInfoBarOpen = true;

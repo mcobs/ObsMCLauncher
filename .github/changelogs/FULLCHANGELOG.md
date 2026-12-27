@@ -25,6 +25,7 @@
 - 【账号】修复账号令牌刷新失败却提示「刷新成功」的问题：微软账号或外置登录账号刷新失败（如网络异常、SSL 握手失败）时，账号管理页之前没有检查刷新结果而继续显示「刷新成功」；现在按实际结果提示，失败显示「刷新失败，请检查网络后重试或重新登录」，离线账号点刷新改为提示无需刷新；进入账号管理页的自动刷新若失败也会给出警告提示，不再静默失败
 
 ### 优化
+- 【构建】项目从 .NET 8 / Avalonia 11.3 / FluentAvalonia 2.4.1 升级到 .NET 10、Avalonia 12.2.2 与 FluentAvalonia 3.1.0：适配 Avalonia 12 的窗口装饰、文件选择器、剪贴板与输入 API；FluentAvalonia 控件统一改用带 `FA` 前缀的类型并同步设置页与导航栏样式；SVG 渲染改用 `Svg.Controls.Skia.Avalonia`、Markdown.Avalonia 升级到 12.0.2、SkiaSharp 对齐 3.119.4；测试工具链升级，CI 改用 .NET 10 SDK。插件 API 文档注明自 v1.2.0 起升级到 .NET 10 与 Avalonia 12，插件需使用 `net10.0` 并针对 Avalonia 12 重新编译
 - 【实例】版本实例页「版本设置」新增「启动参数」分组：可选择进入游戏后停留在主菜单 / 直接连接服务器 / 直接进入存档，服务器支持地址与端口（默认 25565），存档下拉框自动列出当前版本的存档；窗口模式可选默认 / 全屏 / 自定义尺寸（320–7680），另有「附加游戏参数」输入框；所有改动即时保存到该版本的 `OMCL/init.json`，并在下方实时预览最终会追加的参数与校验提示。与服务器收藏的「启动并连接」同时存在时以服务器收藏为准，不会重复追加；「直接进入存档」需要 1.20+，版本过低、存档已删除或参数不合法时跳过该参数并写入日志
 - 【插件】新增 `GetLaunchOptions(versionId)`（插件 API 版本 `1.2.0`）：只读查询某个版本保存的启动参数预设，返回 `PluginLaunchOptions`（`QuickPlayMode` / `ServerAddress` / `ServerPort` / `WorldName` / `WindowMode` / `Width` / `Height` / `ExtraGameArguments`），版本不存在时返回 `null`；插件只能查询，不能修改
 

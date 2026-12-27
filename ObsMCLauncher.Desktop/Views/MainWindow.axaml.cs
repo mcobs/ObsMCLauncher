@@ -125,7 +125,7 @@ public partial class MainWindow : Window
         }, DispatcherPriority.Loaded);
     }
 
-    private void OnNavSelectionChanged(object? sender, NavigationViewSelectionChangedEventArgs e)
+    private void OnNavSelectionChanged(object? sender, FANavigationViewSelectionChangedEventArgs e)
     {
         if (_vm == null) return;
 
@@ -168,10 +168,10 @@ public partial class MainWindow : Window
             return;
         }
 
-        MainFrame.NavigateFromObject(page, new FrameNavigationOptions
+        MainFrame.NavigateFromObject(page, new FAFrameNavigationOptions
         {
             IsNavigationStackEnabled = false,
-            TransitionInfoOverride = new EntranceNavigationTransitionInfo()
+            TransitionInfoOverride = new FAEntranceNavigationTransitionInfo()
         });
     }
 
@@ -181,9 +181,9 @@ public partial class MainWindow : Window
     {
         var selected = MainNav.SelectedItem;
 
-        foreach (var presenter in MainNav.GetVisualDescendants().OfType<NavigationViewItemPresenter>())
+        foreach (var presenter in MainNav.GetVisualDescendants().OfType<FANavigationViewItemPresenter>())
         {
-            var hostItem = presenter.FindAncestorOfType<NavigationViewItem>();
+            var hostItem = presenter.FindAncestorOfType<FANavigationViewItem>();
             if (hostItem == null) continue;
 
             var indicator = presenter.GetVisualDescendants().OfType<Border>()

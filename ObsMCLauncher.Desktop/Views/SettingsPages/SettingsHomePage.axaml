@@ -278,21 +278,21 @@
         <!--
           选中组件操作条。
           与其余设置页统一：它本质就是"标题 + 副标题 + 右侧控件"的一行，
-          因此用 ui:SettingsExpanderItem（Footer 是右侧控件槽），不再手写 settings-card。
+          因此用 ui:FASettingsExpanderItem（Footer 是右侧控件槽），不再手写 settings-card。
         -->
-        <ui:SettingsExpander Header="选中的组件"
+        <ui:FASettingsExpander Header="选中的组件"
                              IsVisible="{Binding HasSelectedComponent}"
                              IsExpanded="True">
-          <ui:SettingsExpander.IconSource>
-            <ui:SymbolIconSource Symbol="Edit"/>
-          </ui:SettingsExpander.IconSource>
+          <ui:FASettingsExpander.IconSource>
+            <ui:FASymbolIconSource Symbol="Edit"/>
+          </ui:FASettingsExpander.IconSource>
 
-          <ui:SettingsExpanderItem Description="拖拽可移动位置，删除后可从组件库重新添加">
+          <ui:FASettingsExpanderItem Description="拖拽可移动位置，删除后可从组件库重新添加">
             <TextBlock FontSize="13" FontWeight="Medium">
               <Run Text="已选中："/>
               <Run Text="{Binding SelectedComponentTitle}"/>
             </TextBlock>
-            <ui:SettingsExpanderItem.Footer>
+            <ui:FASettingsExpanderItem.Footer>
               <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <TextBlock Text="尺寸" FontSize="12" VerticalAlignment="Center"
                            Foreground="{DynamicResource TextSecondaryBrush}"/>
@@ -302,14 +302,14 @@
                 <Button Content="删除组件" Classes="ghost" Click="DeleteSelected_Click"
                         VerticalAlignment="Center"/>
               </StackPanel>
-            </ui:SettingsExpanderItem.Footer>
-          </ui:SettingsExpanderItem>
-        </ui:SettingsExpander>
+            </ui:FASettingsExpanderItem.Footer>
+          </ui:FASettingsExpanderItem>
+        </ui:FASettingsExpander>
 
         <!-- 组件库 -->
         <StackPanel Spacing="8">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <ui:SymbolIcon Symbol="Library" FontSize="14" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center"/>
+            <ui:FASymbolIcon Symbol="Library" FontSize="14" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center"/>
             <TextBlock Text="组件库" FontSize="14" FontWeight="Medium" VerticalAlignment="Center"/>
             <TextBlock Text="点击或拖拽到上方预览中添加，同一组件可添加多个" FontSize="11"
                        Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>

@@ -120,7 +120,7 @@ public partial class AccountManagementViewModel : ViewModelBase
 
     /// <summary>状态消息分级（InfoBar 展示）</summary>
     [ObservableProperty]
-    private InfoBarSeverity _statusSeverity = InfoBarSeverity.Informational;
+    private FAInfoBarSeverity _statusSeverity = FAInfoBarSeverity.Informational;
 
     /// <summary>账号搜索关键词</summary>
     [ObservableProperty]
@@ -174,7 +174,7 @@ public partial class AccountManagementViewModel : ViewModelBase
             var username = UsernameInput.Trim();
             if (username.Length < 3 || username.Length > 16)
             {
-                SetStatus("用户名长度必须在 3-16 个字符之间", InfoBarSeverity.Warning);
+                SetStatus("用户名长度必须在 3-16 个字符之间", FAInfoBarSeverity.Warning);
                 return;
             }
 
@@ -184,7 +184,7 @@ public partial class AccountManagementViewModel : ViewModelBase
                 UsernameInput = "";
                 IsAddOfflinePanelVisible = false;
                 Load();
-                SetStatus("已添加离线账号", InfoBarSeverity.Success);
+                SetStatus("已添加离线账号", FAInfoBarSeverity.Success);
                 
                 // 通知主页等订阅方刷新账号列表
                 AccountEvents.NotifyAccountsChanged();
@@ -197,11 +197,11 @@ public partial class AccountManagementViewModel : ViewModelBase
             catch (InvalidOperationException ex)
             {
                 // 服务层业务校验（如用户名重复）直接展示其消息
-                SetStatus(ex.Message, InfoBarSeverity.Warning);
+                SetStatus(ex.Message, FAInfoBarSeverity.Warning);
             }
             catch (Exception ex)
             {
-                SetStatus($"添加失败: {ex.Message}", InfoBarSeverity.Error);
+                SetStatus($"添加失败: {ex.Message}", FAInfoBarSeverity.Error);
             }
         }, () => !string.IsNullOrWhiteSpace(UsernameInput));
 
@@ -230,11 +230,11 @@ public partial class AccountManagementViewModel : ViewModelBase
                     var newDefault = Items.FirstOrDefault(w => w.Account.IsDefault)?.Account;
                     SetStatus(newDefault != null
                         ? $"已删除默认账号，已自动将「{newDefault.Username}」设为默认账号"
-                        : "已删除默认账号，当前没有可用账号", InfoBarSeverity.Success);
+                        : "已删除默认账号，当前没有可用账号", FAInfoBarSeverity.Success);
                 }
                 else
                 {
-                    SetStatus("已删除账号", InfoBarSeverity.Success);
+                    SetStatus("已删除账号", FAInfoBarSeverity.Success);
                 }
                 
                 // 通知主页等订阅方刷新账号列表
@@ -242,7 +242,7 @@ public partial class AccountManagementViewModel : ViewModelBase
             }
             catch (Exception ex)
             {
-                SetStatus($"删除失败: {ex.Message}", InfoBarSeverity.Error);
+                SetStatus($"删除失败: {ex.Message}", FAInfoBarSeverity.Error);
             }
             finally
             {
@@ -264,7 +264,7 @@ public partial class AccountManagementViewModel : ViewModelBase
                     w.Account.IsDefault = w.Account.Id == acc.Id;
                 }
 
-                SetStatus("已设置为默认账号", InfoBarSeverity.Success);
+                SetStatus("已设置为默认账号", FAInfoBarSeverity.Success);
 
                 if (NavigationStore.MainWindow?.Home is { } homeVm)
                 {
@@ -281,7 +281,7 @@ public partial class AccountManagementViewModel : ViewModelBase
             }
             catch (Exception ex)
             {
-                SetStatus($"设置失败: {ex.Message}", InfoBarSeverity.Error);
+                SetStatus($"设置失败: {ex.Message}", FAInfoBarSeverity.Error);
             }
         });
 
@@ -298,7 +298,7 @@ public partial class AccountManagementViewModel : ViewModelBase
         var acc = item.Account;
 
         item.IsRefreshing = true;
-        SetStatus($"正在刷新账号: {acc.Username}", InfoBarSeverity.Informational);
+        SetStatus($"正在刷新账号: {acc.Username}", FAInfoBarSeverity.Informational);
         try
         {
             bool refreshed;
@@ -312,13 +312,13 @@ public partial class AccountManagementViewModel : ViewModelBase
             }
             else
             {
-                SetStatus($"账号 {acc.Username} 是离线账号，无需刷新令牌", InfoBarSeverity.Informational);
+                SetStatus($"账号 {acc.Username} 是离线账号，无需刷新令牌", FAInfoBarSeverity.Informational);
                 return;
             }
 
             if (!refreshed)
             {
-                SetStatus($"账号 {acc.Username} 刷新失败，请检查网络后重试或重新登录", InfoBarSeverity.Error);
+                SetStatus($"账号 {acc.Username} 刷新失败，请检查网络后重试或重新登录", FAInfoBarSeverity.Error);
                 return;
             }
 
@@ -330,11 +330,11 @@ public partial class AccountManagementViewModel : ViewModelBase
                     acc.Avatar = bitmap;
                 });
             }
-            SetStatus($"账号 {acc.Username} 刷新成功", InfoBarSeverity.Success);
+            SetStatus($"账号 {acc.Username} 刷新成功", FAInfoBarSeverity.Success);
         }
         catch (Exception ex)
         {
-            SetStatus($"刷新失败: {ex.Message}", InfoBarSeverity.Error);
+            SetStatus($"刷新失败: {ex.Message}", FAInfoBarSeverity.Error);
         }
         finally
         {
@@ -453,7 +453,7 @@ public partial class AccountManagementViewModel : ViewModelBase
         var main = NavigationStore.MainWindow;
         if (main == null)
         {
-            SetStatus("MainWindow 未就绪", InfoBarSeverity.Error);
+            SetStatus("MainWindow 未就绪", FAInfoBarSeverity.Error);
             return;
         }
 
@@ -470,7 +470,7 @@ public partial class AccountManagementViewModel : ViewModelBase
 
             auth.OnProgressUpdate = msg =>
             {
-                SetStatus(msg, InfoBarSeverity.Informational);
+                SetStatus(msg, FAInfoBarSeverity.Informational);
 
                 if (progressId == null)
                 {
@@ -510,7 +510,7 @@ public partial class AccountManagementViewModel : ViewModelBase
 
             if (account == null)
             {
-                SetStatus("微软登录失败或已取消", InfoBarSeverity.Warning);
+                SetStatus("微软登录失败或已取消", FAInfoBarSeverity.Warning);
                 main.Notifications.Show("微软账户登录", Status, NotificationType.Warning, 3);
                 return;
             }
@@ -532,17 +532,17 @@ public partial class AccountManagementViewModel : ViewModelBase
             }
             catch { }
 
-            SetStatus($"已添加微软账号: {account.Username}", InfoBarSeverity.Success);
+            SetStatus($"已添加微软账号: {account.Username}", FAInfoBarSeverity.Success);
             main.Notifications.Show("微软账户登录", $"已添加微软账号: {account.Username}", NotificationType.Success, 3);
         }
         catch (OperationCanceledException)
         {
-            SetStatus("微软登录已取消", InfoBarSeverity.Warning);
+            SetStatus("微软登录已取消", FAInfoBarSeverity.Warning);
             main.Notifications.Show("微软账户登录", Status, NotificationType.Warning, 3);
         }
         catch (Exception ex)
         {
-            SetStatus($"微软登录失败: {ex.Message}", InfoBarSeverity.Error);
+            SetStatus($"微软登录失败: {ex.Message}", FAInfoBarSeverity.Error);
             main.Notifications.Show("微软账户登录", Status, NotificationType.Error, 5);
         }
         finally
@@ -626,11 +626,11 @@ public partial class AccountManagementViewModel : ViewModelBase
             }
 
             ApplyFilter();
-            SetStatus($"已加载 {Items.Count} 个账号", InfoBarSeverity.Informational);
+            SetStatus($"已加载 {Items.Count} 个账号", FAInfoBarSeverity.Informational);
         }
         catch (Exception ex)
         {
-            SetStatus($"加载失败: {ex.Message}", InfoBarSeverity.Error);
+            SetStatus($"加载失败: {ex.Message}", FAInfoBarSeverity.Error);
         }
     }
 
@@ -774,7 +774,7 @@ public partial class AccountManagementViewModel : ViewModelBase
 
             if (failedNames.Count > 0)
             {
-                SetStatus($"以下账号自动刷新失败，请重新登录：{string.Join("、", failedNames)}", InfoBarSeverity.Warning);
+                SetStatus($"以下账号自动刷新失败，请重新登录：{string.Join("、", failedNames)}", FAInfoBarSeverity.Warning);
             }
         }
         finally
@@ -786,7 +786,7 @@ public partial class AccountManagementViewModel : ViewModelBase
     /// <summary>
     /// 设置状态消息及其分级（InfoBar 按分级着色）。
     /// </summary>
-    private void SetStatus(string message, InfoBarSeverity severity = InfoBarSeverity.Informational)
+    private void SetStatus(string message, FAInfoBarSeverity severity = FAInfoBarSeverity.Informational)
     {
         Status = message;
         StatusSeverity = severity;

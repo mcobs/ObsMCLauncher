@@ -5,7 +5,7 @@
     欢迎向导步骤页的公共视觉语言（仿 ClassIsland 的设置向导）。
 
     只承担三样东西：居中限宽的内容容器、标题/副标题排版、底部一对圆形导航按钮。
-    参数行本身不用这里管——每一行都是一个平级的 ui:SettingsExpander
+    参数行本身不用这里管——每一行都是一个平级的 ui:FASettingsExpander
     （Header 行标题 / Description 副标题 / IconSource 行首图标 / Footer 右侧控件槽）。
 
     为什么是"平级 SettingsExpander"而不是 SettingsExpanderItem：

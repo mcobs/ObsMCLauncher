@@ -68,7 +68,7 @@
                  Height="34"
                  VerticalContentAlignment="Center"
                  FontFamily="Consolas,Courier New"
-                 Watermark="输入命令（help 查看可用命令）"
+                 PlaceholderText="输入命令（help 查看可用命令）"
                  KeyDown="CommandTextBox_KeyDown"/>
 
         <Button Grid.Column="1"

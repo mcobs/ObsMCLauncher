@@ -101,7 +101,7 @@
       </Border>
 
       <!-- 内容区：FluentAvalonia TabView -->
-      <ui:TabView Grid.Row="1"
+      <ui:FATabView Grid.Row="1"
                   VerticalAlignment="Stretch"
                   HorizontalAlignment="Stretch"
                   Background="{DynamicResource TabViewBackground}"
@@ -111,10 +111,10 @@
                   IsVisible="{Binding !IsLoading}">
 
         <!-- ===== 基本信息 ===== -->
-        <ui:TabViewItem Header="基本信息" IsClosable="False">
-          <ui:TabViewItem.IconSource>
-            <ui:PathIconSource Data="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-          </ui:TabViewItem.IconSource>
+        <ui:FATabViewItem Header="基本信息" IsClosable="False">
+          <ui:FATabViewItem.IconSource>
+            <ui:FAPathIconSource Data="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+          </ui:FATabViewItem.IconSource>
           <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="20,16,20,24" Spacing="12" MaxWidth="900" HorizontalAlignment="Stretch">
 
@@ -158,7 +158,7 @@
                   <!-- 编辑描述：就地展开，不弹窗 -->
                   <StackPanel Spacing="10" IsVisible="{Binding IsEditingDescription}">
                     <TextBox Text="{Binding EditingDescription}" AcceptsReturn="True" TextWrapping="Wrap"
-                             Watermark="输入版本描述" MinHeight="72"/>
+                             PlaceholderText="输入版本描述" MinHeight="72"/>
                     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
                       <Button Content="取消" Classes="ghost" FontSize="12" Padding="12,5"
                               Command="{Binding CancelEditDescriptionCommand}"/>
@@ -265,36 +265,36 @@
 
             </StackPanel>
           </ScrollViewer>
-        </ui:TabViewItem>
+        </ui:FATabViewItem>
 
         <!-- ===== 版本设置 ===== -->
-        <ui:TabViewItem Header="版本设置" IsClosable="False">
-          <ui:TabViewItem.IconSource>
-            <ui:PathIconSource Data="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
-          </ui:TabViewItem.IconSource>
+        <ui:FATabViewItem Header="版本设置" IsClosable="False">
+          <ui:FATabViewItem.IconSource>
+            <ui:FAPathIconSource Data="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+          </ui:FATabViewItem.IconSource>
           <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="20,16,20,24" Spacing="12" MaxWidth="900" HorizontalAlignment="Stretch">
 
               <!-- ===== 版本隔离与分组 ===== -->
-              <ui:SettingsExpander Header="版本隔离与分组"
+              <ui:FASettingsExpander Header="版本隔离与分组"
                                    Description="决定这个版本用哪个游戏目录、归到哪个分组"
                                    IsExpanded="True">
-                <ui:SettingsExpander.IconSource>
-                  <ui:SymbolIconSource Symbol="FolderLink"/>
-                </ui:SettingsExpander.IconSource>
+                <ui:FASettingsExpander.IconSource>
+                  <ui:FASymbolIconSource Symbol="FolderLink"/>
+                </ui:FASettingsExpander.IconSource>
 
-                <ui:SettingsExpanderItem Content="版本隔离" Description="开启后此版本使用独立的游戏目录">
-                  <ui:SettingsExpanderItem.Footer>
+                <ui:FASettingsExpanderItem Content="版本隔离" Description="开启后此版本使用独立的游戏目录">
+                  <ui:FASettingsExpanderItem.Footer>
                     <ComboBox Width="160" SelectedIndex="{Binding IsolationMode}" FontSize="12">
                       <ComboBoxItem Content="跟随全局"/>
                       <ComboBoxItem Content="开启"/>
                       <ComboBoxItem Content="关闭"/>
                     </ComboBox>
-                  </ui:SettingsExpanderItem.Footer>
-                </ui:SettingsExpanderItem>
+                  </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
 
-                <ui:SettingsExpanderItem Content="版本分组" Description="将此版本分配到指定分组">
-                  <ui:SettingsExpanderItem.Footer>
+                <ui:FASettingsExpanderItem Content="版本分组" Description="将此版本分配到指定分组">
+                  <ui:FASettingsExpanderItem.Footer>
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <ComboBox Width="180"
                                 ItemsSource="{Binding GroupListItems}"
@@ -309,17 +309,17 @@
                       <Button Classes="ghost" Content="管理" FontSize="12" Padding="12,5"
                               Command="{Binding OpenGroupManagerCommand}" ToolTip.Tip="管理分组"/>
                     </StackPanel>
-                  </ui:SettingsExpanderItem.Footer>
-                </ui:SettingsExpanderItem>
-              </ui:SettingsExpander>
+                  </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+              </ui:FASettingsExpander>
 
               <!-- ===== 内存配置 ===== -->
-              <ui:SettingsExpander Header="内存配置"
+              <ui:FASettingsExpander Header="内存配置"
                                    Description="不开启时跟随全局设置中分配的内存"
                                    IsExpanded="True">
-                <ui:SettingsExpander.IconSource>
-                  <ui:SymbolIconSource Symbol="Calculator"/>
-                </ui:SettingsExpander.IconSource>
+                <ui:FASettingsExpander.IconSource>
+                  <ui:FASymbolIconSource Symbol="Calculator"/>
+                </ui:FASettingsExpander.IconSource>
 
                 <StackPanel Spacing="12">
                   <Grid ColumnDefinitions="*,Auto">
@@ -343,7 +343,7 @@
                       </Grid>
                       <Grid ColumnDefinitions="*,110">
                         <Slider Grid.Column="0" Minimum="512" Maximum="16384" Value="{Binding CustomMaxMemory}"/>
-                        <ui:NumberBox Grid.Column="1" x:CompileBindings="False"
+                        <ui:FANumberBox Grid.Column="1" x:CompileBindings="False"
                                       Value="{Binding CustomMaxMemory, Mode=TwoWay}"
                                       Minimum="512" Maximum="16384"
                                       SmallChange="256" LargeChange="1024"
@@ -363,7 +363,7 @@
                       </Grid>
                       <Grid ColumnDefinitions="*,110">
                         <Slider Grid.Column="0" Minimum="256" Maximum="8192" Value="{Binding CustomMinMemory}"/>
-                        <ui:NumberBox Grid.Column="1" x:CompileBindings="False"
+                        <ui:FANumberBox Grid.Column="1" x:CompileBindings="False"
                                       Value="{Binding CustomMinMemory, Mode=TwoWay}"
                                       Minimum="256" Maximum="8192"
                                       SmallChange="128" LargeChange="512"
@@ -372,22 +372,22 @@
                       </Grid>
                     </StackPanel>
 
-                    <ui:InfoBar IsOpen="{Binding IsMemoryHintWarning}" Severity="Warning"
+                    <ui:FAInfoBar IsOpen="{Binding IsMemoryHintWarning}" Severity="Warning"
                                 IsClosable="False" Message="{Binding MemoryHint}"/>
                     <TextBlock Text="{Binding MemoryHint}" FontSize="11" TextWrapping="Wrap"
                                Foreground="{DynamicResource TextTertiaryBrush}"
                                IsVisible="{Binding !IsMemoryHintWarning}"/>
                   </StackPanel>
                 </StackPanel>
-              </ui:SettingsExpander>
+              </ui:FASettingsExpander>
 
               <!-- ===== Java 路径 ===== -->
-              <ui:SettingsExpander Header="Java 路径"
+              <ui:FASettingsExpander Header="Java 路径"
                                    Description="不开启时跟随全局设置选择的 Java 运行时"
                                    IsExpanded="True">
-                <ui:SettingsExpander.IconSource>
-                  <ui:SymbolIconSource Symbol="Code"/>
-                </ui:SettingsExpander.IconSource>
+                <ui:FASettingsExpander.IconSource>
+                  <ui:FASymbolIconSource Symbol="Code"/>
+                </ui:FASettingsExpander.IconSource>
 
                 <StackPanel Spacing="12">
                   <Grid ColumnDefinitions="*,Auto">
@@ -419,31 +419,31 @@
                     </ComboBox>
 
                     <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsCustomJavaPath}">
-                      <TextBox Grid.Column="0" Text="{Binding CustomJavaPath}" Watermark="javaw.exe / java 的完整路径"
+                      <TextBox Grid.Column="0" Text="{Binding CustomJavaPath}" PlaceholderText="javaw.exe / java 的完整路径"
                                FontSize="12" Margin="0,0,8,0"/>
                       <Button Grid.Column="1" Content="浏览" Width="72" Command="{Binding BrowseJavaCommand}"/>
                     </Grid>
 
-                    <ui:InfoBar IsOpen="{Binding IsJavaPathWarning}" Severity="Warning"
+                    <ui:FAInfoBar IsOpen="{Binding IsJavaPathWarning}" Severity="Warning"
                                 IsClosable="False" Message="{Binding JavaPathHint}"/>
                     <TextBlock Text="{Binding JavaPathHint}" FontSize="11" TextWrapping="Wrap"
                                Foreground="{DynamicResource TextTertiaryBrush}"
                                IsVisible="{Binding !IsJavaPathWarning}"/>
                   </StackPanel>
                 </StackPanel>
-              </ui:SettingsExpander>
+              </ui:FASettingsExpander>
 
               <!-- ===== 启动参数（直连服务器 / 直接进存档 / 窗口 / 附加参数） ===== -->
-              <ui:SettingsExpander Header="启动参数"
+              <ui:FASettingsExpander Header="启动参数"
                                    Description="进入游戏后去向、窗口模式与附加游戏参数（仅对该版本生效）"
                                    IsExpanded="True">
-                <ui:SettingsExpander.IconSource>
-                  <ui:SymbolIconSource Symbol="Play"/>
-                </ui:SettingsExpander.IconSource>
+                <ui:FASettingsExpander.IconSource>
+                  <ui:FASymbolIconSource Symbol="Play"/>
+                </ui:FASettingsExpander.IconSource>
 
-                <ui:SettingsExpanderItem Content="进入游戏后"
+                <ui:FASettingsExpanderItem Content="进入游戏后"
                                          Description="直接进入服务器或存档；同时使用服务器收藏的「启动并连接」时以服务器收藏为准">
-                  <ui:SettingsExpanderItem.Footer>
+                  <ui:FASettingsExpanderItem.Footer>
                     <ComboBox Width="180"
                               ItemsSource="{Binding LaunchQuickPlayOptions}"
                               SelectedItem="{Binding SelectedLaunchQuickPlayOption, Mode=TwoWay}"
@@ -454,43 +454,43 @@
                         </DataTemplate>
                       </ComboBox.ItemTemplate>
                     </ComboBox>
-                  </ui:SettingsExpanderItem.Footer>
-                </ui:SettingsExpanderItem>
+                  </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
 
-                <ui:SettingsExpanderItem Content="服务器地址"
+                <ui:FASettingsExpanderItem Content="服务器地址"
                                          Description="域名或 IP，不要带 http://"
                                          IsVisible="{Binding IsLaunchServerMode}">
-                  <ui:SettingsExpanderItem.Footer>
-                    <TextBox Width="220" Watermark="play.example.com"
+                  <ui:FASettingsExpanderItem.Footer>
+                    <TextBox Width="220" PlaceholderText="play.example.com"
                              Text="{Binding LaunchServerAddress, Mode=TwoWay}"
                              VerticalAlignment="Center"/>
-                  </ui:SettingsExpanderItem.Footer>
-                </ui:SettingsExpanderItem>
+                  </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
 
-                <ui:SettingsExpanderItem Content="服务器端口"
+                <ui:FASettingsExpanderItem Content="服务器端口"
                                          Description="1–65535，默认 25565"
                                          IsVisible="{Binding IsLaunchServerMode}">
-                  <ui:SettingsExpanderItem.Footer>
-                    <TextBox Width="90" Watermark="25565"
+                  <ui:FASettingsExpanderItem.Footer>
+                    <TextBox Width="90" PlaceholderText="25565"
                              Text="{Binding LaunchServerPortText, Mode=TwoWay}"
                              VerticalAlignment="Center"/>
-                  </ui:SettingsExpanderItem.Footer>
-                </ui:SettingsExpanderItem>
+                  </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
 
-                <ui:SettingsExpanderItem Content="进入的存档"
+                <ui:FASettingsExpanderItem Content="进入的存档"
                                          Description="需要 Minecraft 1.20 及以上；旧版本启动时会跳过该参数"
                                          IsVisible="{Binding IsLaunchWorldMode}">
-                  <ui:SettingsExpanderItem.Footer>
+                  <ui:FASettingsExpanderItem.Footer>
                     <ComboBox Width="220"
                               ItemsSource="{Binding LaunchWorldOptions}"
                               SelectedItem="{Binding SelectedLaunchWorld, Mode=TwoWay}"
                               PlaceholderText="选择存档"
                               VerticalAlignment="Center"/>
-                  </ui:SettingsExpanderItem.Footer>
-                </ui:SettingsExpanderItem>
+                  </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
 
-                <ui:SettingsExpanderItem Content="窗口模式" Description="默认不追加窗口参数">
-                  <ui:SettingsExpanderItem.Footer>
+                <ui:FASettingsExpanderItem Content="窗口模式" Description="默认不追加窗口参数">
+                  <ui:FASettingsExpanderItem.Footer>
                     <ComboBox Width="150"
                               ItemsSource="{Binding LaunchWindowOptions}"
                               SelectedItem="{Binding SelectedLaunchWindowOption, Mode=TwoWay}"
@@ -501,39 +501,39 @@
                         </DataTemplate>
                       </ComboBox.ItemTemplate>
                     </ComboBox>
-                  </ui:SettingsExpanderItem.Footer>
-                </ui:SettingsExpanderItem>
+                  </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
 
-                <ui:SettingsExpanderItem Content="窗口宽度" Description="320–7680"
+                <ui:FASettingsExpanderItem Content="窗口宽度" Description="320–7680"
                                          IsVisible="{Binding IsLaunchWindowCustom}">
-                  <ui:SettingsExpanderItem.Footer>
-                    <TextBox Width="90" Watermark="1280"
+                  <ui:FASettingsExpanderItem.Footer>
+                    <TextBox Width="90" PlaceholderText="1280"
                              Text="{Binding LaunchWindowWidthText, Mode=TwoWay}"
                              VerticalAlignment="Center"/>
-                  </ui:SettingsExpanderItem.Footer>
-                </ui:SettingsExpanderItem>
+                  </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
 
-                <ui:SettingsExpanderItem Content="窗口高度" Description="320–7680"
+                <ui:FASettingsExpanderItem Content="窗口高度" Description="320–7680"
                                          IsVisible="{Binding IsLaunchWindowCustom}">
-                  <ui:SettingsExpanderItem.Footer>
-                    <TextBox Width="90" Watermark="720"
+                  <ui:FASettingsExpanderItem.Footer>
+                    <TextBox Width="90" PlaceholderText="720"
                              Text="{Binding LaunchWindowHeightText, Mode=TwoWay}"
                              VerticalAlignment="Center"/>
-                  </ui:SettingsExpanderItem.Footer>
-                </ui:SettingsExpanderItem>
+                  </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
 
-                <ui:SettingsExpanderItem Content="附加游戏参数"
+                <ui:FASettingsExpanderItem Content="附加游戏参数"
                                          Description="高级：原样追加，先于上方可视化选项；同名参数以后者为准">
-                  <ui:SettingsExpanderItem.Footer>
-                    <TextBox Width="240" Watermark="例如 --demo"
+                  <ui:FASettingsExpanderItem.Footer>
+                    <TextBox Width="240" PlaceholderText="例如 --demo"
                              Text="{Binding ExtraGameArguments, Mode=TwoWay}"
                              VerticalAlignment="Center"/>
-                  </ui:SettingsExpanderItem.Footer>
-                </ui:SettingsExpanderItem>
+                  </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
 
-                <ui:SettingsExpanderItem Content="参数预览"
+                <ui:FASettingsExpanderItem Content="参数预览"
                                          Description="以下参数会追加到游戏启动命令末尾">
-                  <ui:SettingsExpanderItem.Footer>
+                  <ui:FASettingsExpanderItem.Footer>
                     <StackPanel Spacing="4" MaxWidth="520" VerticalAlignment="Center">
                       <TextBlock Text="{Binding LaunchArgumentsPreview}" FontSize="11"
                                  Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
@@ -541,17 +541,17 @@
                                  Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap"
                                  IsVisible="{Binding LaunchArgumentsHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                     </StackPanel>
-                  </ui:SettingsExpanderItem.Footer>
-                </ui:SettingsExpanderItem>
-              </ui:SettingsExpander>
+                  </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+              </ui:FASettingsExpander>
 
               <!-- ===== JVM 参数 ===== -->
-              <ui:SettingsExpander Header="JVM 参数"
+              <ui:FASettingsExpander Header="JVM 参数"
                                    Description="不开启时跟随全局设置的启动参数"
                                    IsExpanded="True">
-                <ui:SettingsExpander.IconSource>
-                  <ui:SymbolIconSource Symbol="Ruler"/>
-                </ui:SettingsExpander.IconSource>
+                <ui:FASettingsExpander.IconSource>
+                  <ui:FASymbolIconSource Symbol="Ruler"/>
+                </ui:FASettingsExpander.IconSource>
 
                 <StackPanel Spacing="12">
                   <Grid ColumnDefinitions="*,Auto">
@@ -569,18 +569,18 @@
                     <views:JvmArgumentsEditorView DataContext="{Binding JvmArgumentsEditor}" HorizontalAlignment="Stretch"/>
                   </StackPanel>
                 </StackPanel>
-              </ui:SettingsExpander>
+              </ui:FASettingsExpander>
 
             </StackPanel>
           </ScrollViewer>
-        </ui:TabViewItem>
+        </ui:FATabViewItem>
 
         <!-- ===== 存档 ===== -->
         <!-- ===== 资源管理（存档 / Mod / 材质包 / 光影 合并为一个标签页，左侧导航切换） ===== -->
-        <ui:TabViewItem Header="资源管理" IsClosable="False">
-          <ui:TabViewItem.IconSource>
-            <ui:PathIconSource Data="M20 6H12L10 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V8C22 6.9 21.1 6 20 6M20 18H4V8H20V18Z"/>
-          </ui:TabViewItem.IconSource>
+        <ui:FATabViewItem Header="资源管理" IsClosable="False">
+          <ui:FATabViewItem.IconSource>
+            <ui:FAPathIconSource Data="M20 6H12L10 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V8C22 6.9 21.1 6 20 6M20 18H4V8H20V18Z"/>
+          </ui:FATabViewItem.IconSource>
           <Grid ColumnDefinitions="Auto,*">
             <!-- 左侧二级导航：用 FluentAvalonia 原生 ListBox，
                  选中态交给控件主题（不再自绘按钮与激活类），背景与内容区一致、只留一条分隔线 -->
@@ -602,7 +602,7 @@
                         Fill="{Binding $parent[ListBoxItem].Foreground}" VerticalAlignment="Center"/>
                   <TextBlock Grid.Column="1" Text="存档" FontSize="13"
                              VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                  <ui:InfoBadge Grid.Column="2" Value="{Binding Worlds.Count}" VerticalAlignment="Center"/>
+                  <ui:FAInfoBadge Grid.Column="2" Value="{Binding Worlds.Count}" VerticalAlignment="Center"/>
                 </Grid>
               </ListBoxItem>
               <ListBoxItem ToolTip.Tip="Mod">
@@ -611,7 +611,7 @@
                         Fill="{Binding $parent[ListBoxItem].Foreground}" VerticalAlignment="Center"/>
                   <TextBlock Grid.Column="1" Text="Mod" FontSize="13"
                              VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                  <ui:InfoBadge Grid.Column="2" Value="{Binding Mods.Count}" VerticalAlignment="Center"/>
+                  <ui:FAInfoBadge Grid.Column="2" Value="{Binding Mods.Count}" VerticalAlignment="Center"/>
                 </Grid>
               </ListBoxItem>
               <ListBoxItem ToolTip.Tip="材质包">
@@ -620,7 +620,7 @@
                         Fill="{Binding $parent[ListBoxItem].Foreground}" VerticalAlignment="Center"/>
                   <TextBlock Grid.Column="1" Text="材质包" FontSize="13"
                              VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                  <ui:InfoBadge Grid.Column="2" Value="{Binding ResourcePacks.Count}" VerticalAlignment="Center"/>
+                  <ui:FAInfoBadge Grid.Column="2" Value="{Binding ResourcePacks.Count}" VerticalAlignment="Center"/>
                 </Grid>
               </ListBoxItem>
               <ListBoxItem ToolTip.Tip="光影">
@@ -629,7 +629,7 @@
                         Fill="{Binding $parent[ListBoxItem].Foreground}" VerticalAlignment="Center"/>
                   <TextBlock Grid.Column="1" Text="光影" FontSize="13"
                              VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                  <ui:InfoBadge Grid.Column="2" Value="{Binding ShaderPacks.Count}" VerticalAlignment="Center"/>
+                  <ui:FAInfoBadge Grid.Column="2" Value="{Binding ShaderPacks.Count}" VerticalAlignment="Center"/>
                 </Grid>
               </ListBoxItem>
             </ListBox>
@@ -1002,17 +1002,17 @@
               </ScrollViewer>
             </Panel>
           </Grid>
-        </ui:TabViewItem>
+        </ui:FATabViewItem>
 
 
         <!-- ===== 导出整合包 ===== -->
-        <ui:TabViewItem Header="导出" IsClosable="False">
-          <ui:TabViewItem.IconSource>
-            <ui:PathIconSource Data="M5 20H19V18H5M19 9H15V3H9V9H5L12 16L19 9Z"/>
-          </ui:TabViewItem.IconSource>
+        <ui:FATabViewItem Header="导出" IsClosable="False">
+          <ui:FATabViewItem.IconSource>
+            <ui:FAPathIconSource Data="M5 20H19V18H5M19 9H15V3H9V9H5L12 16L19 9Z"/>
+          </ui:FATabViewItem.IconSource>
           <views:ModpackExportPage DataContext="{Binding Export}"/>
-        </ui:TabViewItem>
-      </ui:TabView>
+        </ui:FATabViewItem>
+      </ui:FATabView>
 
       <!-- 加载骨架屏 -->
       <ScrollViewer Grid.Row="1"
@@ -1072,7 +1072,7 @@
     <!-- 分组管理弹窗：FluentAvalonia ContentDialog。
          用始终隐藏的 Panel 包住，避免视图显示时触发主题 :hidden 淡出动画导致弹窗闪现 -->
     <Panel IsVisible="False">
-      <ui:ContentDialog x:Name="GroupManagerDialog"
+      <ui:FAContentDialog x:Name="GroupManagerDialog"
                         Title="分组管理"
                         CloseButtonText="关闭">
         <StackPanel Spacing="8" Width="380">
@@ -1118,17 +1118,17 @@
         </ScrollViewer>
 
         <Grid ColumnDefinitions="*,Auto">
-          <TextBox Watermark="输入新分组名称" Text="{Binding NewGroupName}" FontSize="13"/>
+          <TextBox PlaceholderText="输入新分组名称" Text="{Binding NewGroupName}" FontSize="13"/>
           <Button Grid.Column="1" Content="创建" Margin="8,0,0,0" Padding="14,0"
                   Command="{Binding CreateGroupCommand}"/>
         </Grid>
         </StackPanel>
-      </ui:ContentDialog>
+      </ui:FAContentDialog>
     </Panel>
 
     <!-- 存档备份弹窗：列出某个存档的备份，可立即备份 / 还原 / 导出 / 删除 -->
     <Panel IsVisible="False">
-      <ui:ContentDialog x:Name="WorldBackupsDialog"
+      <ui:FAContentDialog x:Name="WorldBackupsDialog"
                         Title="{Binding WorldBackupsDialogTitle}"
                         CloseButtonText="关闭">
         <StackPanel Spacing="10" Width="460">
@@ -1192,7 +1192,7 @@
             </StackPanel>
           </ScrollViewer>
         </StackPanel>
-      </ui:ContentDialog>
+      </ui:FAContentDialog>
     </Panel>
 
   </Panel>

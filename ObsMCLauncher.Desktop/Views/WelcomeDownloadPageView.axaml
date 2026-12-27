@@ -17,12 +17,12 @@
             <TextBlock Classes="wizard-subtitle" Text="{Binding Subtitle}" />
 
             <StackPanel Classes="wizard-rows">
-                <ui:SettingsExpander Header="下载源"
+                <ui:FASettingsExpander Header="下载源"
                                      Description="从官方的 Mojang 服务器下载，或走国内镜像">
-                    <ui:SettingsExpander.IconSource>
-                        <ui:SymbolIconSource Symbol="Cloud" />
-                    </ui:SettingsExpander.IconSource>
-                    <ui:SettingsExpander.Footer>
+                    <ui:FASettingsExpander.IconSource>
+                        <ui:FASymbolIconSource Symbol="Cloud" />
+                    </ui:FASettingsExpander.IconSource>
+                    <ui:FASettingsExpander.Footer>
                         <ComboBox Width="180"
                                   ItemsSource="{Binding DownloadSourceOptions}"
                                   SelectedItem="{Binding DownloadSource, Mode=TwoWay}"
@@ -33,15 +33,15 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </ui:SettingsExpander.Footer>
-                </ui:SettingsExpander>
+                    </ui:FASettingsExpander.Footer>
+                </ui:FASettingsExpander>
 
-                <ui:SettingsExpander Header="社区镜像源"
+                <ui:FASettingsExpander Header="社区镜像源"
                                      Description="镜像源下载更快，但内容未经 Mojang 签名">
-                    <ui:SettingsExpander.IconSource>
-                        <ui:SymbolIconSource Symbol="CloudSync" />
-                    </ui:SettingsExpander.IconSource>
-                    <ui:SettingsExpander.Footer>
+                    <ui:FASettingsExpander.IconSource>
+                        <ui:FASymbolIconSource Symbol="CloudSync" />
+                    </ui:FASettingsExpander.IconSource>
+                    <ui:FASettingsExpander.Footer>
                         <ComboBox Width="180"
                                   ItemsSource="{Binding MirrorSourceModeOptions}"
                                   SelectedItem="{Binding MirrorSourceMode, Mode=TwoWay}"
@@ -52,32 +52,32 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </ui:SettingsExpander.Footer>
-                </ui:SettingsExpander>
+                    </ui:FASettingsExpander.Footer>
+                </ui:FASettingsExpander>
 
-                <ui:SettingsExpander Header="最大下载线程"
+                <ui:FASettingsExpander Header="最大下载线程"
                                      Description="同时下载的文件数量，太大反而容易被限速">
-                    <ui:SettingsExpander.IconSource>
-                        <ui:SymbolIconSource Symbol="TwoPage" />
-                    </ui:SettingsExpander.IconSource>
-                    <ui:SettingsExpander.Footer>
+                    <ui:FASettingsExpander.IconSource>
+                        <ui:FASymbolIconSource Symbol="TwoPage" />
+                    </ui:FASettingsExpander.IconSource>
+                    <ui:FASettingsExpander.Footer>
                         <ComboBox Width="120"
                                   ItemsSource="{Binding MaxDownloadThreadsOptions}"
                                   SelectedItem="{Binding MaxDownloadThreads, Mode=TwoWay}"
                                   VerticalAlignment="Center" />
-                    </ui:SettingsExpander.Footer>
-                </ui:SettingsExpander>
+                    </ui:FASettingsExpander.Footer>
+                </ui:FASettingsExpander>
 
-                <ui:SettingsExpander Header="完整下载资源文件"
+                <ui:FASettingsExpander Header="完整下载资源文件"
                                      Description="连同声音、语言、纹理一起下载，进游戏不会缺贴图">
-                    <ui:SettingsExpander.IconSource>
-                        <ui:SymbolIconSource Symbol="SelectAll" />
-                    </ui:SettingsExpander.IconSource>
-                    <ui:SettingsExpander.Footer>
+                    <ui:FASettingsExpander.IconSource>
+                        <ui:FASymbolIconSource Symbol="SelectAll" />
+                    </ui:FASettingsExpander.IconSource>
+                    <ui:FASettingsExpander.Footer>
                         <ToggleSwitch IsChecked="{Binding DownloadAssetsWithGame, Mode=TwoWay}"
                                       OnContent="" OffContent="" VerticalAlignment="Center" />
-                    </ui:SettingsExpander.Footer>
-                </ui:SettingsExpander>
+                    </ui:FASettingsExpander.Footer>
+                </ui:FASettingsExpander>
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center" Margin="0 12 0 0">
@@ -85,12 +85,12 @@
                         Command="{Binding BackCommand}"
                         IsVisible="{Binding CanGoBack}"
                         ToolTip.Tip="上一步">
-                    <ui:SymbolIcon Symbol="ChevronLeft" FontSize="16" />
+                    <ui:FASymbolIcon Symbol="ChevronLeft" FontSize="16" />
                 </Button>
                 <Button Classes="wizard-nav primary"
                         Command="{Binding NextCommand}"
                         ToolTip.Tip="{Binding NextToolTip}">
-                    <ui:SymbolIcon Symbol="ChevronRight" FontSize="16" />
+                    <ui:FASymbolIcon Symbol="ChevronRight" FontSize="16" />
                 </Button>
             </StackPanel>
         </StackPanel>

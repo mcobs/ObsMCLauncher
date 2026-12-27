@@ -9,7 +9,7 @@
   <!--
     下载设置。
 
-    与 SettingsAppearancePage 同一套视觉语言：参数行一律 ui:SettingsExpanderItem，
+    与 SettingsAppearancePage 同一套视觉语言：参数行一律 ui:FASettingsExpanderItem，
     Content 是行标题、Description 是副标题、Footer 是右侧控件槽、IconSource 是行首图标。
     不再使用手写的 settings-card / settings-row / settings-divider。
   -->
@@ -20,30 +20,30 @@
       <TextBlock Text="下载设置" FontSize="20" FontWeight="Medium"/>
 
       <!-- ===== 下载源 ===== -->
-      <ui:SettingsExpander Header="下载源" IsExpanded="True">
-        <ui:SettingsExpander.IconSource>
-          <ui:SymbolIconSource Symbol="Cloud"/>
-        </ui:SettingsExpander.IconSource>
+      <ui:FASettingsExpander Header="下载源" IsExpanded="True">
+        <ui:FASettingsExpander.IconSource>
+          <ui:FASymbolIconSource Symbol="Cloud"/>
+        </ui:FASettingsExpander.IconSource>
 
-        <ui:SettingsExpanderItem Content="下载源"
+        <ui:FASettingsExpanderItem Content="下载源"
                                  Description="{Binding DownloadSourceDescription, Mode=OneWay}">
-          <ui:SettingsExpanderItem.IconSource>
-            <ui:SymbolIconSource Symbol="Globe"/>
-          </ui:SettingsExpanderItem.IconSource>
-          <ui:SettingsExpanderItem.Footer>
+          <ui:FASettingsExpanderItem.IconSource>
+            <ui:FASymbolIconSource Symbol="Globe"/>
+          </ui:FASettingsExpanderItem.IconSource>
+          <ui:FASettingsExpanderItem.Footer>
             <ComboBox Width="220"
                       ItemsSource="{Binding DownloadSourceOptions}"
                       SelectedItem="{Binding DownloadSource, Mode=TwoWay}"
                       VerticalAlignment="Center"/>
-          </ui:SettingsExpanderItem.Footer>
-        </ui:SettingsExpanderItem>
+          </ui:FASettingsExpanderItem.Footer>
+        </ui:FASettingsExpanderItem>
 
-        <ui:SettingsExpanderItem Content="社区镜像源"
+        <ui:FASettingsExpanderItem Content="社区镜像源"
                                  Description="{Binding MirrorSourceModeDescription, Mode=OneWay}">
-          <ui:SettingsExpanderItem.IconSource>
-            <ui:SymbolIconSource Symbol="CloudSync"/>
-          </ui:SettingsExpanderItem.IconSource>
-          <ui:SettingsExpanderItem.Footer>
+          <ui:FASettingsExpanderItem.IconSource>
+            <ui:FASymbolIconSource Symbol="CloudSync"/>
+          </ui:FASettingsExpanderItem.IconSource>
+          <ui:FASettingsExpanderItem.Footer>
             <ComboBox Width="220"
                       ItemsSource="{Binding MirrorSourceModeOptions}"
                       SelectedItem="{Binding MirrorSourceMode, Mode=TwoWay}"
@@ -54,40 +54,40 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-          </ui:SettingsExpanderItem.Footer>
-        </ui:SettingsExpanderItem>
-      </ui:SettingsExpander>
+          </ui:FASettingsExpanderItem.Footer>
+        </ui:FASettingsExpanderItem>
+      </ui:FASettingsExpander>
 
       <!-- ===== 下载选项 ===== -->
-      <ui:SettingsExpander Header="下载选项" IsExpanded="True">
-        <ui:SettingsExpander.IconSource>
-          <ui:SymbolIconSource Symbol="Download"/>
-        </ui:SettingsExpander.IconSource>
+      <ui:FASettingsExpander Header="下载选项" IsExpanded="True">
+        <ui:FASettingsExpander.IconSource>
+          <ui:FASymbolIconSource Symbol="Download"/>
+        </ui:FASettingsExpander.IconSource>
 
-        <ui:SettingsExpanderItem Content="最大下载线程"
+        <ui:FASettingsExpanderItem Content="最大下载线程"
                                  Description="同时下载的文件数量">
-          <ui:SettingsExpanderItem.IconSource>
-            <ui:SymbolIconSource Symbol="TwoPage"/>
-          </ui:SettingsExpanderItem.IconSource>
-          <ui:SettingsExpanderItem.Footer>
+          <ui:FASettingsExpanderItem.IconSource>
+            <ui:FASymbolIconSource Symbol="TwoPage"/>
+          </ui:FASettingsExpanderItem.IconSource>
+          <ui:FASettingsExpanderItem.Footer>
             <ComboBox Width="120"
                       ItemsSource="{Binding MaxDownloadThreadsOptions}"
                       SelectedItem="{Binding MaxDownloadThreads, Mode=TwoWay}"
                       VerticalAlignment="Center"/>
-          </ui:SettingsExpanderItem.Footer>
-        </ui:SettingsExpanderItem>
+          </ui:FASettingsExpanderItem.Footer>
+        </ui:FASettingsExpanderItem>
 
-        <ui:SettingsExpanderItem Content="下载游戏时完整下载所有资源文件"
+        <ui:FASettingsExpanderItem Content="下载游戏时完整下载所有资源文件"
                                  Description="下载游戏依赖库、声音、语言、纹理等全部资源文件">
-          <ui:SettingsExpanderItem.IconSource>
-            <ui:SymbolIconSource Symbol="SelectAll"/>
-          </ui:SettingsExpanderItem.IconSource>
-          <ui:SettingsExpanderItem.Footer>
+          <ui:FASettingsExpanderItem.IconSource>
+            <ui:FASymbolIconSource Symbol="SelectAll"/>
+          </ui:FASettingsExpanderItem.IconSource>
+          <ui:FASettingsExpanderItem.Footer>
             <ToggleSwitch IsChecked="{Binding DownloadAssetsWithGame, Mode=TwoWay}"
                           OnContent="" OffContent="" VerticalAlignment="Center"/>
-          </ui:SettingsExpanderItem.Footer>
-        </ui:SettingsExpanderItem>
-      </ui:SettingsExpander>
+          </ui:FASettingsExpanderItem.Footer>
+        </ui:FASettingsExpanderItem>
+      </ui:FASettingsExpander>
 
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
         <Button Content="测试下载源" Command="{Binding TestDownloadSourceCommand}"/>

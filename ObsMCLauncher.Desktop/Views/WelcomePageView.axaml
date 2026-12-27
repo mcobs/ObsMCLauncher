@@ -82,7 +82,7 @@
                     ToolTip.Tip="下一步"
                     Command="{Binding NextCommand}"
                     Margin="0 16 0 0">
-                <ui:SymbolIcon Symbol="ChevronRight" FontSize="16" />
+                <ui:FASymbolIcon Symbol="ChevronRight" FontSize="16" />
             </Button>
 
             <!-- 底部：版本号 + 数据迁移入口（动画结束后显示，翻页后随页面隐藏） -->

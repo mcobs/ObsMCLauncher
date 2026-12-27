@@ -30,12 +30,12 @@
 
     <Window.Styles>
         <!-- FA 导航项模板默认把字重锁成 Normal，需覆盖才跟随自定义字重 -->
-        <Style Selector="ui|NavigationViewItem">
+        <Style Selector="ui|FANavigationViewItem">
             <Setter Property="FontWeight" Value="{DynamicResource GlobalFontWeight}" />
         </Style>
 
         <!-- 折叠按钮：无文字、无 PaneTitle，图标与点击区域一致 -->
-        <Style Selector="ui|NavigationView /template/ Button#TogglePaneButton">
+        <Style Selector="ui|FANavigationView /template/ Button#TogglePaneButton">
             <Setter Property="MinWidth" Value="48" />
             <Setter Property="Width" Value="48" />
             <Setter Property="Height" Value="40" />
@@ -61,11 +61,11 @@
             </Setter>
         </Style>
 
-        <Style Selector="ui|NavigationView /template/ Button#TogglePaneButton:pointerover /template/ Border#LayoutRoot">
+        <Style Selector="ui|FANavigationView /template/ Button#TogglePaneButton:pointerover /template/ Border#LayoutRoot">
             <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
         </Style>
 
-        <Style Selector="ui|NavigationView /template/ Button#TogglePaneButton:pressed /template/ Border#LayoutRoot">
+        <Style Selector="ui|FANavigationView /template/ Button#TogglePaneButton:pressed /template/ Border#LayoutRoot">
             <Setter Property="Background" Value="{DynamicResource SurfaceElevatedBrush}" />
         </Style>
 
@@ -159,7 +159,7 @@
                                 PauseOnUnfocused="{Binding Wallpaper.PauseOnUnfocused}"
                                 IsWindowPaused="{Binding Wallpaper.WindowPause, Mode=OneWayToSource}" />
 
-        <ui:NavigationView x:Name="MainNav"
+        <ui:FANavigationView x:Name="MainNav"
                            Grid.Row="0"
                            PaneDisplayMode="Auto"
                            CompactModeThresholdWidth="950"
@@ -173,26 +173,26 @@
                            MenuItemsSource="{Binding NavItems}"
                            FooterMenuItemsSource="{Binding BottomNavItems}">
 
-            <ui:NavigationView.MenuItemTemplate>
+            <ui:FANavigationView.MenuItemTemplate>
                 <DataTemplate x:DataType="vm:NavItemViewModel">
-                    <ui:NavigationViewItem Content="{Binding Title}"
+                    <ui:FANavigationViewItem Content="{Binding Title}"
                                            ToolTip.Tip="{Binding Title}">
-                        <ui:NavigationViewItem.IconSource>
-                            <ui:PathIconSource Data="{Binding IconPath, Converter={x:Static converters:SvgToGeometryConverter.Instance}}"/>
-                        </ui:NavigationViewItem.IconSource>
-                    </ui:NavigationViewItem>
+                        <ui:FANavigationViewItem.IconSource>
+                            <ui:FAPathIconSource Data="{Binding IconPath, Converter={x:Static converters:SvgToGeometryConverter.Instance}}"/>
+                        </ui:FANavigationViewItem.IconSource>
+                    </ui:FANavigationViewItem>
                 </DataTemplate>
-            </ui:NavigationView.MenuItemTemplate>
+            </ui:FANavigationView.MenuItemTemplate>
 
             <Border Background="{DynamicResource NavBackgroundBrush}"
                     BorderBrush="{DynamicResource NavBorderBrush}"
                     BorderThickness="1,0,0,0">
-                <ui:Frame x:Name="MainFrame"
+                <ui:FAFrame x:Name="MainFrame"
                           IsNavigationStackEnabled="False"
                           Margin="{DynamicResource ContentMargin}"
                           Background="Transparent"/>
             </Border>
-        </ui:NavigationView>
+        </ui:FANavigationView>
 
         <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="1" Grid.ColumnSpan="1"
                 Background="{DynamicResource ScrimBrush}"

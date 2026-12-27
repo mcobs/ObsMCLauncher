@@ -60,20 +60,20 @@ public partial class SettingsView : UserControl
     }
 
     /// <summary>把菜单索引还原成可导航的项：分组项取它的第一个子项</summary>
-    private NavigationViewItem? ResolveTabItem(int tab)
+    private FANavigationViewItem? ResolveTabItem(int tab)
     {
         if (SettingsNav.MenuItems.Count == 0) return null;
 
-        if (SettingsNav.MenuItems[tab] is not NavigationViewItem item) return null;
+        if (SettingsNav.MenuItems[tab] is not FANavigationViewItem item) return null;
 
         if (item.Tag is string tag && PageMap.ContainsKey(tag)) return item;
 
-        return item.MenuItems.OfType<NavigationViewItem>().FirstOrDefault();
+        return item.MenuItems.OfType<FANavigationViewItem>().FirstOrDefault();
     }
 
-    private void OnSelectionChanged(object? sender, NavigationViewSelectionChangedEventArgs e)
+    private void OnSelectionChanged(object? sender, FANavigationViewSelectionChangedEventArgs e)
     {
-        if (e.SelectedItemContainer is not NavigationViewItem item ||
+        if (e.SelectedItemContainer is not FANavigationViewItem item ||
             item.Tag is not string tag ||
             !PageMap.TryGetValue(tag, out var pageType))
         {
@@ -104,11 +104,11 @@ public partial class SettingsView : UserControl
         Dispatcher.UIThread.Post(FixSelectionIndicatorGhosts);
     }
 
-    private NavigationViewItem? FindParent(NavigationViewItem child)
-        => SettingsNav.MenuItems.OfType<NavigationViewItem>()
+    private FANavigationViewItem? FindParent(FANavigationViewItem child)
+        => SettingsNav.MenuItems.OfType<FANavigationViewItem>()
             .FirstOrDefault(parent => parent.MenuItems.Contains(child));
 
-    private void ExpandParent(NavigationViewItem child)
+    private void ExpandParent(FANavigationViewItem child)
     {
         if (FindParent(child) is { } parent)
         {
@@ -122,9 +122,9 @@ public partial class SettingsView : UserControl
     {
         var selected = SettingsNav.SelectedItem;
 
-        foreach (var presenter in SettingsNav.GetVisualDescendants().OfType<NavigationViewItemPresenter>())
+        foreach (var presenter in SettingsNav.GetVisualDescendants().OfType<FANavigationViewItemPresenter>())
         {
-            var hostItem = presenter.FindAncestorOfType<NavigationViewItem>();
+            var hostItem = presenter.FindAncestorOfType<FANavigationViewItem>();
             if (hostItem == null) continue;
 
             var indicator = presenter.GetVisualDescendants().OfType<Border>()
@@ -139,7 +139,7 @@ public partial class SettingsView : UserControl
     // 缓存设置子页面实例：离开设置界面再返回时保留页面状态（滚动位置、展开状态等）。
     // 复用时若旧 Frame 仍持有该页面，需先解除挂载，否则页面会继续挂在已销毁的
     // 旧 Frame 上，导致切回设置界面后内容区空白。
-    private sealed class CachedSettingsPageFactory : INavigationPageFactory
+    private sealed class CachedSettingsPageFactory : IFANavigationPageFactory
     {
         private static readonly Dictionary<Type, Control> PageCache = new();
 

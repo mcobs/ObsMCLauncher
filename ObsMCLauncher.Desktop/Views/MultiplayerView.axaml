@@ -113,7 +113,7 @@
         <Grid Grid.Row="1" ColumnDefinitions="*,16,*">
           <Grid Grid.Column="0">
             <StackPanel IsVisible="{Binding IsHostMode}">
-              <TextBox Watermark="本地服务器端口 (默认 25565)"
+              <TextBox PlaceholderText="本地服务器端口 (默认 25565)"
                        Text="{Binding ServerPort}"
                        Margin="0,0,0,12"/>
               <Button Content="开始开房"
@@ -142,7 +142,7 @@
             </StackPanel>
 
             <StackPanel IsVisible="{Binding !IsHostMode}">
-              <TextBox Watermark="请输入分享码"
+              <TextBox PlaceholderText="请输入分享码"
                        Text="{Binding JoinCode}"
                        Margin="0,0,0,12"/>
               <Button Content="加入房间"

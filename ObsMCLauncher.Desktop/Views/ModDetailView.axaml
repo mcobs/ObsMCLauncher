@@ -107,7 +107,7 @@
     <Button Grid.Row="0" Classes="ghost" Command="{Binding BackCommand}"
             HorizontalAlignment="Left" Margin="0,0,0,12" Padding="8,4">
       <StackPanel Orientation="Horizontal" Spacing="6">
-        <ui:SymbolIcon Symbol="Back" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+        <ui:FASymbolIcon Symbol="Back" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
         <TextBlock Text="返回" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"/>
       </StackPanel>
     </Button>
@@ -129,16 +129,16 @@
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="14">
             <StackPanel Orientation="Horizontal" Spacing="4">
-              <ui:SymbolIcon Symbol="People" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+              <ui:FASymbolIcon Symbol="People" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
               <TextBlock Text="{Binding AuthorDisplay}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="4">
-              <ui:SymbolIcon Symbol="Download" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+              <ui:FASymbolIcon Symbol="Download" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
               <TextBlock Text="{Binding DownloadsDisplay}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="4"
                         IsVisible="{Binding LastUpdateDisplay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-              <ui:SymbolIcon Symbol="Calendar" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+              <ui:FASymbolIcon Symbol="Calendar" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
               <TextBlock Text="{Binding LastUpdateDisplay}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
             </StackPanel>
           </StackPanel>
@@ -149,7 +149,7 @@
               IsVisible="{Binding WebsiteUrl, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
               VerticalAlignment="Center" Padding="10,6">
         <StackPanel Orientation="Horizontal" Spacing="6">
-          <ui:SymbolIcon Symbol="Globe" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+          <ui:FASymbolIcon Symbol="Globe" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
           <TextBlock Text="{Binding WebsiteButtonText}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
         </StackPanel>
       </Button>
@@ -165,13 +165,13 @@
               Padding="0" Margin="0,2,0,0">
         <StackPanel Orientation="Horizontal" Spacing="4">
           <TextBlock Text="{Binding SummaryToggleText}" FontSize="11" Foreground="{DynamicResource AccentTextBrush}"/>
-          <ui:SymbolIcon Symbol="ChevronDown" FontSize="11" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center"/>
+          <ui:FASymbolIcon Symbol="ChevronDown" FontSize="11" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center"/>
         </StackPanel>
       </Button>
     </StackPanel>
 
     <!-- 下载 / 安装结果提示 -->
-    <ui:InfoBar Grid.Row="3" IsOpen="{Binding IsInfoBarOpen}" Severity="{Binding InfoBarSeverity}"
+    <ui:FAInfoBar Grid.Row="3" IsOpen="{Binding IsInfoBarOpen}" Severity="{Binding InfoBarSeverity}"
                 Title="{Binding InfoBarTitle}" Message="{Binding InfoBarMessage}"
                 IsClosable="True" Margin="0,0,0,12"/>
 
@@ -247,7 +247,7 @@
                                     <Border Grid.Column="0" Width="36" Height="36" CornerRadius="8"
                                             Background="{DynamicResource SurfaceHoverBrush}" VerticalAlignment="Center">
                                       <Grid>
-                                        <ui:SymbolIcon Symbol="Library" FontSize="14"
+                                        <ui:FASymbolIcon Symbol="Library" FontSize="14"
                                                        Foreground="{DynamicResource TextTertiaryBrush}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         <Image Source="{Binding Icon}" Width="36" Height="36"/>
@@ -279,18 +279,18 @@
                                                   IsVisible="{Binding IsResolved}">
                                         <StackPanel Orientation="Horizontal" Spacing="4"
                                                     IsVisible="{Binding AuthorDisplay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                          <ui:SymbolIcon Symbol="People" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"/>
+                                          <ui:FASymbolIcon Symbol="People" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"/>
                                           <TextBlock Classes="dependency-meta" Text="{Binding AuthorDisplay}"
                                                      MaxWidth="140" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Spacing="4"
                                                     IsVisible="{Binding DownloadsDisplay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                          <ui:SymbolIcon Symbol="Download" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"/>
+                                          <ui:FASymbolIcon Symbol="Download" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"/>
                                           <TextBlock Classes="dependency-meta" Text="{Binding DownloadsDisplay}"/>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Spacing="4"
                                                     IsVisible="{Binding LastUpdateDisplay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                          <ui:SymbolIcon Symbol="Calendar" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"/>
+                                          <ui:FASymbolIcon Symbol="Calendar" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"/>
                                           <TextBlock Classes="dependency-meta" Text="{Binding LastUpdateDisplay}"/>
                                         </StackPanel>
                                       </StackPanel>
@@ -299,7 +299,7 @@
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2"
                                                 VerticalAlignment="Center" IsVisible="{Binding CanNavigate}">
                                       <TextBlock Text="详情" FontSize="11" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center"/>
-                                      <ui:SymbolIcon Symbol="ChevronRight" FontSize="11" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center"/>
+                                      <ui:FASymbolIcon Symbol="ChevronRight" FontSize="11" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                   </Grid>
                                 </Border>
@@ -343,7 +343,7 @@
 
                                           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="12,0,0,0">
                                             <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsDownloading}" VerticalAlignment="Center">
-                                              <ui:ProgressRing Width="16" Height="16" IsIndeterminate="True" IsActive="True"/>
+                                              <ui:FAProgressRing Width="16" Height="16" IsIndeterminate="True" IsActive="True"/>
                                               <TextBlock Text="下载中" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                             </StackPanel>
                                             <Border Classes="tag tag-brand" Background="{DynamicResource SuccessBrush}" IsVisible="{Binding IsDownloaded}">
@@ -373,13 +373,13 @@
 
           <!-- 加载中 -->
           <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsLoading}" Spacing="12">
-            <ui:ProgressRing Width="40" Height="40" IsIndeterminate="True" IsActive="True" HorizontalAlignment="Center"/>
+            <ui:FAProgressRing Width="40" Height="40" IsIndeterminate="True" IsActive="True" HorizontalAlignment="Center"/>
             <TextBlock Text="正在加载版本信息" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
           </StackPanel>
 
           <!-- 空状态 -->
           <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsEmptyVisible}" Classes="empty-state">
-            <ui:SymbolIcon Symbol="Find" FontSize="40" Foreground="{DynamicResource TextTertiaryBrush}" HorizontalAlignment="Center"/>
+            <ui:FASymbolIcon Symbol="Find" FontSize="40" Foreground="{DynamicResource TextTertiaryBrush}" HorizontalAlignment="Center"/>
             <TextBlock Text="没有找到可用版本" FontSize="14" FontWeight="Medium" HorizontalAlignment="Center"/>
             <TextBlock Text="该资源可能不支持当前筛选条件" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
           </StackPanel>

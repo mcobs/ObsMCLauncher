@@ -185,7 +185,7 @@ public sealed class WallpaperThumbnailer
                 using var image = SKImage.FromBitmap(source);
                 using (var canvas = surface.Canvas)
                 {
-#pragma warning disable CS0618 // SkiaSharp 3.116.1 未提供基于 SKSamplingOptions 的重采样入口，FilterQuality 是唯一可用开关
+#pragma warning disable CS0618 // SkiaSharp 3.119.4 未提供基于 SKSamplingOptions 的重采样入口，FilterQuality 是唯一可用开关
                     using var paint = new SKPaint { FilterQuality = SKFilterQuality.Medium, IsAntialias = true };
 #pragma warning restore CS0618
                     canvas.DrawImage(image, new SKRect(0, 0, target.Width, target.Height), paint);

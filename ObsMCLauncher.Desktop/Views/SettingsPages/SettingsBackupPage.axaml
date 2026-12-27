@@ -12,44 +12,44 @@
 
       <TextBlock Text="存档备份" FontSize="20" FontWeight="Medium"/>
 
-      <ui:SettingsExpander Header="自动备份"
+      <ui:FASettingsExpander Header="自动备份"
                            Description="退出游戏时只备份本次有改动的存档"
                            IsExpanded="True">
-        <ui:SettingsExpander.IconSource>
-          <ui:SymbolIconSource Symbol="Save"/>
-        </ui:SettingsExpander.IconSource>
+        <ui:FASettingsExpander.IconSource>
+          <ui:FASymbolIconSource Symbol="Save"/>
+        </ui:FASettingsExpander.IconSource>
 
-        <ui:SettingsExpanderItem Content="退出游戏后自动备份存档"
+        <ui:FASettingsExpanderItem Content="退出游戏后自动备份存档"
                                  Description="默认关闭；需要启动器在游戏退出时仍在运行（开启「游戏启动后关闭启动器」时不会自动备份）">
-          <ui:SettingsExpanderItem.IconSource>
-            <ui:SymbolIconSource Symbol="Save"/>
-          </ui:SettingsExpanderItem.IconSource>
-          <ui:SettingsExpanderItem.Footer>
+          <ui:FASettingsExpanderItem.IconSource>
+            <ui:FASymbolIconSource Symbol="Save"/>
+          </ui:FASettingsExpanderItem.IconSource>
+          <ui:FASettingsExpanderItem.Footer>
             <ToggleSwitch IsChecked="{Binding AutoBackupWorldsOnExit, Mode=TwoWay}"
                           OnContent="" OffContent="" VerticalAlignment="Center"/>
-          </ui:SettingsExpanderItem.Footer>
-        </ui:SettingsExpanderItem>
-      </ui:SettingsExpander>
+          </ui:FASettingsExpanderItem.Footer>
+        </ui:FASettingsExpanderItem>
+      </ui:FASettingsExpander>
 
-      <ui:SettingsExpander Header="手动备份与还原" IsExpanded="True">
-        <ui:SettingsExpander.IconSource>
-          <ui:SymbolIconSource Symbol="Folder"/>
-        </ui:SettingsExpander.IconSource>
+      <ui:FASettingsExpander Header="手动备份与还原" IsExpanded="True">
+        <ui:FASettingsExpander.IconSource>
+          <ui:FASymbolIconSource Symbol="Folder"/>
+        </ui:FASettingsExpander.IconSource>
 
-        <ui:SettingsExpanderItem Content="备份位置"
+        <ui:FASettingsExpanderItem Content="备份位置"
                                  Description="OMCL/backup/saves/&lt;实例名&gt;/&lt;存档名&gt;/&lt;时间戳&gt;.zip，每个存档保留最近 5 份">
-          <ui:SettingsExpanderItem.IconSource>
-            <ui:SymbolIconSource Symbol="Folder"/>
-          </ui:SettingsExpanderItem.IconSource>
-        </ui:SettingsExpanderItem>
+          <ui:FASettingsExpanderItem.IconSource>
+            <ui:FASymbolIconSource Symbol="Folder"/>
+          </ui:FASettingsExpanderItem.IconSource>
+        </ui:FASettingsExpanderItem>
 
-        <ui:SettingsExpanderItem Content="在哪里操作"
+        <ui:FASettingsExpanderItem Content="在哪里操作"
                                  Description="版本管理 → 管理实例 → 资源管理 → 存档：行内「备份」立即备份，「备份记录」可还原、导出或删除；列表顶部「导入存档」可导入 zip">
-          <ui:SettingsExpanderItem.IconSource>
-            <ui:SymbolIconSource Symbol="Edit"/>
-          </ui:SettingsExpanderItem.IconSource>
-        </ui:SettingsExpanderItem>
-      </ui:SettingsExpander>
+          <ui:FASettingsExpanderItem.IconSource>
+            <ui:FASymbolIconSource Symbol="Edit"/>
+          </ui:FASettingsExpanderItem.IconSource>
+        </ui:FASettingsExpanderItem>
+      </ui:FASettingsExpander>
 
     </StackPanel>
   </ScrollViewer>

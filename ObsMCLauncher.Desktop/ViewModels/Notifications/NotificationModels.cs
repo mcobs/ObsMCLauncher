@@ -34,12 +34,12 @@ public partial class NotificationItemViewModel : ObservableObject
     public NotificationType Type { get; set; }
 
     /// <summary>映射到 Fluent InfoBar 的严重级别（InfoBar 自带语义色与图标，随主题变体切换）</summary>
-    public InfoBarSeverity Severity => Type switch
+    public FAInfoBarSeverity Severity => Type switch
     {
-        NotificationType.Success => InfoBarSeverity.Success,
-        NotificationType.Warning => InfoBarSeverity.Warning,
-        NotificationType.Error => InfoBarSeverity.Error,
-        _ => InfoBarSeverity.Informational
+        NotificationType.Success => FAInfoBarSeverity.Success,
+        NotificationType.Warning => FAInfoBarSeverity.Warning,
+        NotificationType.Error => FAInfoBarSeverity.Error,
+        _ => FAInfoBarSeverity.Informational
     };
 
     [ObservableProperty]

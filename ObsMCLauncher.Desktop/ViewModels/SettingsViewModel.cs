@@ -14,6 +14,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -1342,23 +1343,27 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
         {
             if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop || desktop.MainWindow == null)
                 return;
-#pragma warning disable CS0618
-            var dlg = new OpenFileDialog
+            var result = await desktop.MainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
                 Title = "选择背景壁纸",
                 AllowMultiple = true,
                 // apng 与 png 共用扩展名：动画 PNG 会在探测阶段被识别并拒收，并给出可操作提示（D7）
-                Filters = new() { new FileDialogFilter { Name = "图片", Extensions = { "png", "apng", "jpg", "jpeg", "webp", "bmp", "gif" } } }
-            };
-            var result = await dlg.ShowAsync(desktop.MainWindow);
-#pragma warning restore CS0618
-            if (result is null || result.Length == 0) return;
+                FileTypeFilter = new List<FilePickerFileType>
+                {
+                    new FilePickerFileType("图片")
+                    {
+                        Patterns = new[] { "*.png", "*.apng", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.gif" }
+                    }
+                }
+            });
+            if (result.Count == 0) return;
 
             _addRejections.Clear();
             var added = 0;
 
-            foreach (var path in result)
+            foreach (var file in result)
             {
+                var path = file.TryGetLocalPath();
                 if (string.IsNullOrWhiteSpace(path)) continue;
 
                 // 同一文件重复添加没有意义（轮播会出现两张一样的图），静默跳过
@@ -2252,10 +2257,13 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
             if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop || desktop.MainWindow == null)
                 return;
 
-#pragma warning disable CS0618
-            var dlg = new OpenFolderDialog { Title = "选择游戏目录" };
-            var path = await dlg.ShowAsync(desktop.MainWindow);
-#pragma warning restore CS0618
+            var folders = await desktop.MainWindow.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            {
+                Title = "选择游戏目录",
+                AllowMultiple = false
+            });
+
+            var path = folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
 
             if (!string.IsNullOrWhiteSpace(path))
             {
@@ -2275,18 +2283,17 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
             if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop || desktop.MainWindow == null)
                 return;
 
-#pragma warning disable CS0618
-            var dlg = new OpenFileDialog
+            var files = await desktop.MainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
                 Title = "选择 Java 可执行文件",
                 AllowMultiple = false,
-                Filters = new() { new FileDialogFilter { Name = "Java", Extensions = { "exe" } } }
-            };
+                FileTypeFilter = new List<FilePickerFileType>
+                {
+                    new FilePickerFileType("Java") { Patterns = new[] { "*.exe" } }
+                }
+            });
 
-            var result = await dlg.ShowAsync(desktop.MainWindow);
-#pragma warning restore CS0618
-
-            var path = result?.FirstOrDefault();
+            var path = files.Count > 0 ? files[0].TryGetLocalPath() : null;
             if (!string.IsNullOrWhiteSpace(path))
             {
                 JavaSelectionMode = 2;

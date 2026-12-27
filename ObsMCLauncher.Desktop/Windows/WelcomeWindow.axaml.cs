@@ -48,10 +48,10 @@ public partial class WelcomeWindow : Window
 
         _vm.PageNavigationRequested += (_, pageVm) =>
         {
-            WelcomeFrame.NavigateFromObject(pageVm, new FrameNavigationOptions
+            WelcomeFrame.NavigateFromObject(pageVm, new FAFrameNavigationOptions
             {
                 IsNavigationStackEnabled = false,
-                TransitionInfoOverride = new EntranceNavigationTransitionInfo()
+                TransitionInfoOverride = new FAEntranceNavigationTransitionInfo()
             });
         };
 
@@ -69,10 +69,10 @@ public partial class WelcomeWindow : Window
         if (!_frameNavigated)
         {
             _frameNavigated = true;
-            WelcomeFrame.NavigateFromObject(_vm.Page, new FrameNavigationOptions
+            WelcomeFrame.NavigateFromObject(_vm.Page, new FAFrameNavigationOptions
             {
                 IsNavigationStackEnabled = false,
-                TransitionInfoOverride = new EntranceNavigationTransitionInfo()
+                TransitionInfoOverride = new FAEntranceNavigationTransitionInfo()
             });
         }
     }
@@ -98,7 +98,7 @@ public partial class WelcomeWindow : Window
         _closePromptShowing = true;
         try
         {
-            var dialog = new ContentDialog
+            var dialog = new FAContentDialog
             {
                 Title = "退出 ObsMCLauncher",
                 Content = new TextBlock
@@ -109,11 +109,11 @@ public partial class WelcomeWindow : Window
                 },
                 PrimaryButtonText = "退出",
                 CloseButtonText = "取消",
-                DefaultButton = ContentDialogButton.Close
+                DefaultButton = FAContentDialogButton.Close
             };
 
             var result = await dialog.ShowAsync(this);
-            if (result == ContentDialogResult.Primary)
+            if (result == FAContentDialogResult.Primary)
             {
                 _forceClose = true;
                 Close();

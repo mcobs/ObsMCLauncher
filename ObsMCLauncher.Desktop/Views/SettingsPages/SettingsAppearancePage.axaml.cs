@@ -27,6 +27,9 @@ public partial class SettingsAppearancePage : UserControl
     /// <summary>本次按压可能是一次拖拽的起点（尚未越过阈值）；<c>null</c> 表示不在候选状态</summary>
     private WallpaperItemViewModel? _dragSource;
 
+    /// <summary>按下时的原始事件参数：Avalonia 12 的 DoDragDropAsync 需要它来启动拖拽</summary>
+    private PointerPressedEventArgs? _dragTriggerArgs;
+
     /// <summary>按下时的坐标，用来量位移是否越过 <see cref="DragThreshold"/></summary>
     private Point _pressPosition;
 
@@ -40,7 +43,7 @@ public partial class SettingsAppearancePage : UserControl
     /// 但那个状态是"这一帧的显示与否"，与"这件事还要不要提醒"是两回事——
     /// 因此这里回写 ViewModel，让它把消息一起清掉（下次再有文件被拒收会重新出现）。
     /// </summary>
-    private void OnWallpaperRejectionBarClosed(InfoBar sender, EventArgs e)
+    private void OnWallpaperRejectionBarClosed(FAInfoBar sender, EventArgs e)
     {
         if (DataContext is SettingsViewModel vm)
         {
@@ -60,6 +63,7 @@ public partial class SettingsAppearancePage : UserControl
         if (e.Source is Control source && source.FindAncestorOfType<Button>() is not null)
         {
             _dragSource = null;
+            _dragTriggerArgs = null;
             return;
         }
 
@@ -67,6 +71,7 @@ public partial class SettingsAppearancePage : UserControl
         if (!e.GetCurrentPoint(card).Properties.IsLeftButtonPressed) return;
 
         _dragSource = item;
+        _dragTriggerArgs = e;
         _pressPosition = e.GetPosition(card);
     }
 
@@ -78,6 +83,7 @@ public partial class SettingsAppearancePage : UserControl
         if (!e.GetCurrentPoint(card).Properties.IsLeftButtonPressed)
         {
             _dragSource = null;
+            _dragTriggerArgs = null;
             return;
         }
 
@@ -90,13 +96,16 @@ public partial class SettingsAppearancePage : UserControl
 
         // 越过阈值：交给系统的拖拽循环接管指针，此后本次按压不可能再被解释成点击
         _dragSource = null;
+        var triggerArgs = _dragTriggerArgs;
+        _dragTriggerArgs = null;
+        if (triggerArgs is null) return;
 
         var transfer = new DataTransfer();
         transfer.Add(DataTransferItem.Create(CardDragFormat, item.Path));
 
         try
         {
-            await DragDrop.DoDragDropAsync(e, transfer, DragDropEffects.Move);
+            await DragDrop.DoDragDropAsync(triggerArgs, transfer, DragDropEffects.Move);
         }
         catch (Exception ex)
         {
@@ -110,7 +119,10 @@ public partial class SettingsAppearancePage : UserControl
     }
 
     private void OnWallpaperCardPointerReleased(object? sender, PointerReleasedEventArgs e)
-        => _dragSource = null;
+    {
+        _dragSource = null;
+        _dragTriggerArgs = null;
+    }
 
     private void OnWallpaperCardDragOver(object? sender, DragEventArgs e)
     {

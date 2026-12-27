@@ -14,18 +14,18 @@
       <TextBlock Text="网络设置" FontSize="20" FontWeight="Medium"/>
 
       <!-- ===== 网络（代理） ===== -->
-      <ui:SettingsExpander Header="网络"
+      <ui:FASettingsExpander Header="网络"
                            Description="下载、资源查询、Mod 更新与启动器更新使用的代理；不影响游戏内联机"
                            IsExpanded="True">
-        <ui:SettingsExpander.IconSource>
-          <ui:SymbolIconSource Symbol="Globe"/>
-        </ui:SettingsExpander.IconSource>
+        <ui:FASettingsExpander.IconSource>
+          <ui:FASymbolIconSource Symbol="Globe"/>
+        </ui:FASettingsExpander.IconSource>
 
-        <ui:SettingsExpanderItem Content="代理模式" Description="{Binding ProxyHint, Mode=OneWay}">
-          <ui:SettingsExpanderItem.IconSource>
-            <ui:SymbolIconSource Symbol="Globe"/>
-          </ui:SettingsExpanderItem.IconSource>
-          <ui:SettingsExpanderItem.Footer>
+        <ui:FASettingsExpanderItem Content="代理模式" Description="{Binding ProxyHint, Mode=OneWay}">
+          <ui:FASettingsExpanderItem.IconSource>
+            <ui:FASymbolIconSource Symbol="Globe"/>
+          </ui:FASettingsExpanderItem.IconSource>
+          <ui:FASettingsExpanderItem.Footer>
             <ComboBox Width="150"
                       ItemsSource="{Binding ProxyModeOptions}"
                       SelectedItem="{Binding ProxyMode, Mode=TwoWay}"
@@ -36,12 +36,12 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-          </ui:SettingsExpanderItem.Footer>
-        </ui:SettingsExpanderItem>
+          </ui:FASettingsExpanderItem.Footer>
+        </ui:FASettingsExpanderItem>
 
-        <ui:SettingsExpanderItem Content="代理类型" Description="HTTP 代理或 SOCKS5 代理"
+        <ui:FASettingsExpanderItem Content="代理类型" Description="HTTP 代理或 SOCKS5 代理"
                                  IsVisible="{Binding IsCustomProxy}">
-          <ui:SettingsExpanderItem.Footer>
+          <ui:FASettingsExpanderItem.Footer>
             <ComboBox Width="120"
                       ItemsSource="{Binding ProxyTypeOptions}"
                       SelectedItem="{Binding ProxyType, Mode=TwoWay}"
@@ -52,35 +52,35 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-          </ui:SettingsExpanderItem.Footer>
-        </ui:SettingsExpanderItem>
+          </ui:FASettingsExpanderItem.Footer>
+        </ui:FASettingsExpanderItem>
 
-        <ui:SettingsExpanderItem Content="代理主机" Description="例如 127.0.0.1（不要带 http:// 或 socks5://）"
+        <ui:FASettingsExpanderItem Content="代理主机" Description="例如 127.0.0.1（不要带 http:// 或 socks5://）"
                                  IsVisible="{Binding IsCustomProxy}">
-          <ui:SettingsExpanderItem.Footer>
-            <TextBox Width="200" Watermark="127.0.0.1" Text="{Binding ProxyHost, Mode=TwoWay}"
+          <ui:FASettingsExpanderItem.Footer>
+            <TextBox Width="200" PlaceholderText="127.0.0.1" Text="{Binding ProxyHost, Mode=TwoWay}"
                      VerticalAlignment="Center"/>
-          </ui:SettingsExpanderItem.Footer>
-        </ui:SettingsExpanderItem>
+          </ui:FASettingsExpanderItem.Footer>
+        </ui:FASettingsExpanderItem>
 
-        <ui:SettingsExpanderItem Content="代理端口" Description="1–65535"
+        <ui:FASettingsExpanderItem Content="代理端口" Description="1–65535"
                                  IsVisible="{Binding IsCustomProxy}">
-          <ui:SettingsExpanderItem.Footer>
-            <TextBox Width="100" Watermark="7890" Text="{Binding ProxyPortText, Mode=TwoWay}"
+          <ui:FASettingsExpanderItem.Footer>
+            <TextBox Width="100" PlaceholderText="7890" Text="{Binding ProxyPortText, Mode=TwoWay}"
                      VerticalAlignment="Center"/>
-          </ui:SettingsExpanderItem.Footer>
-        </ui:SettingsExpanderItem>
+          </ui:FASettingsExpanderItem.Footer>
+        </ui:FASettingsExpanderItem>
 
-        <ui:SettingsExpanderItem Content="测试连接" Description="{Binding ProxyTestStatus, Mode=OneWay}">
-          <ui:SettingsExpanderItem.IconSource>
-            <ui:SymbolIconSource Symbol="Sync"/>
-          </ui:SettingsExpanderItem.IconSource>
-          <ui:SettingsExpanderItem.Footer>
+        <ui:FASettingsExpanderItem Content="测试连接" Description="{Binding ProxyTestStatus, Mode=OneWay}">
+          <ui:FASettingsExpanderItem.IconSource>
+            <ui:FASymbolIconSource Symbol="Sync"/>
+          </ui:FASettingsExpanderItem.IconSource>
+          <ui:FASettingsExpanderItem.Footer>
             <Button Content="测试连接" Command="{Binding TestProxyCommand}"
                     IsEnabled="{Binding !IsTestingProxy}" VerticalAlignment="Center"/>
-          </ui:SettingsExpanderItem.Footer>
-        </ui:SettingsExpanderItem>
-      </ui:SettingsExpander>
+          </ui:FASettingsExpanderItem.Footer>
+        </ui:FASettingsExpanderItem>
+      </ui:FASettingsExpander>
 
     </StackPanel>
   </ScrollViewer>

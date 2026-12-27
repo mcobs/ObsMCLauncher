@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Input.Platform;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -37,7 +38,7 @@ public partial class DialogService : ObservableObject
             var textBox = new TextBox
             {
                 Text = defaultText ?? string.Empty,
-                Watermark = placeholder ?? string.Empty,
+                PlaceholderText = placeholder ?? string.Empty,
                 MinWidth = 320
             };
 
@@ -71,7 +72,7 @@ public partial class DialogService : ObservableObject
         if (window == null)
             return DialogResult.None;
 
-        var dialog = new ContentDialog
+        var dialog = new FAContentDialog
         {
             Title = title,
             Content = content ?? CreateMessageContent(message)
@@ -93,44 +94,44 @@ public partial class DialogService : ObservableObject
         };
     }
 
-    private static void ConfigureButtons(ContentDialog dialog, DialogButtons buttons)
+    private static void ConfigureButtons(FAContentDialog dialog, DialogButtons buttons)
     {
         switch (buttons)
         {
             case DialogButtons.OK:
                 dialog.PrimaryButtonText = "确定";
-                dialog.DefaultButton = ContentDialogButton.Primary;
+                dialog.DefaultButton = FAContentDialogButton.Primary;
                 break;
 
             case DialogButtons.OKCancel:
                 dialog.PrimaryButtonText = "确定";
                 dialog.CloseButtonText = "取消";
-                dialog.DefaultButton = ContentDialogButton.Primary;
+                dialog.DefaultButton = FAContentDialogButton.Primary;
                 break;
 
             case DialogButtons.YesNo:
                 dialog.PrimaryButtonText = "是";
                 dialog.SecondaryButtonText = "否";
-                dialog.DefaultButton = ContentDialogButton.Primary;
+                dialog.DefaultButton = FAContentDialogButton.Primary;
                 break;
 
             case DialogButtons.YesNoCancel:
                 dialog.PrimaryButtonText = "是";
                 dialog.SecondaryButtonText = "否";
                 dialog.CloseButtonText = "取消";
-                dialog.DefaultButton = ContentDialogButton.Primary;
+                dialog.DefaultButton = FAContentDialogButton.Primary;
                 break;
         }
     }
 
-    private static DialogResult MapResult(ContentDialogResult result, DialogButtons buttons)
+    private static DialogResult MapResult(FAContentDialogResult result, DialogButtons buttons)
     {
         return result switch
         {
-            ContentDialogResult.Primary => buttons is DialogButtons.OK or DialogButtons.OKCancel
+            FAContentDialogResult.Primary => buttons is DialogButtons.OK or DialogButtons.OKCancel
                 ? DialogResult.OK
                 : DialogResult.Yes,
-            ContentDialogResult.Secondary => DialogResult.No,
+            FAContentDialogResult.Secondary => DialogResult.No,
             _ => DialogResult.Cancel
         };
     }
@@ -144,7 +145,7 @@ public partial class DialogService : ObservableObject
 
     // ===== 授权链接对话框：走 FluentAvalonia ContentDialog =====
 
-    private ContentDialog? _authDialog;
+    private FAContentDialog? _authDialog;
     private bool _authCompleted;
 
     /// <summary>
@@ -205,12 +206,12 @@ public partial class DialogService : ObservableObject
         content.Children.Add(linkBox);
         content.Children.Add(copy);
 
-        var dialog = new ContentDialog
+        var dialog = new FAContentDialog
         {
             Title = title,
             Content = content,
             CloseButtonText = "关闭",
-            DefaultButton = ContentDialogButton.None
+            DefaultButton = FAContentDialogButton.None
         };
 
         _authDialog = dialog;

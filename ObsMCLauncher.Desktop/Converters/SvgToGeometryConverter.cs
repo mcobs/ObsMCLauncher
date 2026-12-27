@@ -15,7 +15,7 @@ namespace ObsMCLauncher.Desktop.Converters;
 
 /// <summary>
 /// 读取 SVG 文件中的 path data 并合并为单个 Geometry。
-/// 搭配 PathIconSource 使用，让图标能响应 Foreground（选中态/主题切换自动变色）。
+/// 搭配 FAPathIconSource 使用，让图标能响应 Foreground（选中态/主题切换自动变色）。
 /// 通过读取 viewBox 扩充几何 Bounds，保证非填充类图标（如三点）拥有与 SVG 一致的宽高比。
 /// </summary>
 public class SvgToGeometryConverter : IValueConverter

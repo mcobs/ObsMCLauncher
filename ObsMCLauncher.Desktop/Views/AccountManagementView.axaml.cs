@@ -96,7 +96,7 @@ public partial class AccountManagementView : UserControl
 
             // 用户通过 ESC / 关闭按钮关闭对话框时，同步回 ViewModel 状态；
             // 登录完成由 ViewModel 主动置 false 并触发 Hide()，此处不会重复处理。
-            if (result == ContentDialogResult.None && _vm.IsYggdrasilLoginDialogOpen)
+            if (result == FAContentDialogResult.None && _vm.IsYggdrasilLoginDialogOpen)
             {
                 _vm.IsYggdrasilLoginDialogOpen = false;
             }

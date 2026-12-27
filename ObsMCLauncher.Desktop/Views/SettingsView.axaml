@@ -5,7 +5,7 @@
              x:Class="ObsMCLauncher.Desktop.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
 
-  <ui:NavigationView x:Name="SettingsNav"
+  <ui:FANavigationView x:Name="SettingsNav"
                      PaneTitle="设置"
                      PaneDisplayMode="Left"
                      OpenPaneLength="200"
@@ -15,68 +15,68 @@
                      CompactModeThresholdWidth="0"
                      ExpandedModeThresholdWidth="0">
 
-    <ui:NavigationView.MenuItems>
-      <ui:NavigationViewItem Content="主页" Tag="Home">
-        <ui:NavigationViewItem.IconSource>
-          <ui:SymbolIconSource Symbol="Home"/>
-        </ui:NavigationViewItem.IconSource>
-      </ui:NavigationViewItem>
+    <ui:FANavigationView.MenuItems>
+      <ui:FANavigationViewItem Content="主页" Tag="Home">
+        <ui:FANavigationViewItem.IconSource>
+          <ui:FASymbolIconSource Symbol="Home"/>
+        </ui:FANavigationViewItem.IconSource>
+      </ui:FANavigationViewItem>
 
       <!-- 二级导航：父项自己也是页面（Tag 命中 PageMap），子项是它下面的细分页 -->
-      <ui:NavigationViewItem Content="通用" Tag="General" IsExpanded="True">
-        <ui:NavigationViewItem.IconSource>
-          <ui:SymbolIconSource Symbol="Settings"/>
-        </ui:NavigationViewItem.IconSource>
-        <ui:NavigationViewItem.MenuItems>
-          <ui:NavigationViewItem Content="窗口" Tag="Advanced">
-            <ui:NavigationViewItem.IconSource>
-              <ui:SymbolIconSource Symbol="NewWindow"/>
-            </ui:NavigationViewItem.IconSource>
-          </ui:NavigationViewItem>
-          <ui:NavigationViewItem Content="网络" Tag="Network">
-            <ui:NavigationViewItem.IconSource>
-              <ui:SymbolIconSource Symbol="Globe"/>
-            </ui:NavigationViewItem.IconSource>
-          </ui:NavigationViewItem>
-        </ui:NavigationViewItem.MenuItems>
-      </ui:NavigationViewItem>
+      <ui:FANavigationViewItem Content="通用" Tag="General" IsExpanded="True">
+        <ui:FANavigationViewItem.IconSource>
+          <ui:FASymbolIconSource Symbol="Settings"/>
+        </ui:FANavigationViewItem.IconSource>
+        <ui:FANavigationViewItem.MenuItems>
+          <ui:FANavigationViewItem Content="窗口" Tag="Advanced">
+            <ui:FANavigationViewItem.IconSource>
+              <ui:FASymbolIconSource Symbol="NewWindow"/>
+            </ui:FANavigationViewItem.IconSource>
+          </ui:FANavigationViewItem>
+          <ui:FANavigationViewItem Content="网络" Tag="Network">
+            <ui:FANavigationViewItem.IconSource>
+              <ui:FASymbolIconSource Symbol="Globe"/>
+            </ui:FANavigationViewItem.IconSource>
+          </ui:FANavigationViewItem>
+        </ui:FANavigationViewItem.MenuItems>
+      </ui:FANavigationViewItem>
 
-      <ui:NavigationViewItem Content="外观" Tag="Appearance">
-        <ui:NavigationViewItem.IconSource>
-          <ui:SymbolIconSource Symbol="ColorBackground"/>
-        </ui:NavigationViewItem.IconSource>
-      </ui:NavigationViewItem>
+      <ui:FANavigationViewItem Content="外观" Tag="Appearance">
+        <ui:FANavigationViewItem.IconSource>
+          <ui:FASymbolIconSource Symbol="ColorBackground"/>
+        </ui:FANavigationViewItem.IconSource>
+      </ui:FANavigationViewItem>
 
-      <ui:NavigationViewItem Content="游戏" Tag="Game">
-        <ui:NavigationViewItem.IconSource>
-          <ui:SymbolIconSource Symbol="Games"/>
-        </ui:NavigationViewItem.IconSource>
-        <ui:NavigationViewItem.MenuItems>
-          <ui:NavigationViewItem Content="存档备份" Tag="Backup">
-            <ui:NavigationViewItem.IconSource>
-              <ui:SymbolIconSource Symbol="Save"/>
-            </ui:NavigationViewItem.IconSource>
-          </ui:NavigationViewItem>
-        </ui:NavigationViewItem.MenuItems>
-      </ui:NavigationViewItem>
+      <ui:FANavigationViewItem Content="游戏" Tag="Game">
+        <ui:FANavigationViewItem.IconSource>
+          <ui:FASymbolIconSource Symbol="Games"/>
+        </ui:FANavigationViewItem.IconSource>
+        <ui:FANavigationViewItem.MenuItems>
+          <ui:FANavigationViewItem Content="存档备份" Tag="Backup">
+            <ui:FANavigationViewItem.IconSource>
+              <ui:FASymbolIconSource Symbol="Save"/>
+            </ui:FANavigationViewItem.IconSource>
+          </ui:FANavigationViewItem>
+        </ui:FANavigationViewItem.MenuItems>
+      </ui:FANavigationViewItem>
 
-      <ui:NavigationViewItem Content="下载" Tag="Download">
-        <ui:NavigationViewItem.IconSource>
-          <ui:SymbolIconSource Symbol="Download"/>
-        </ui:NavigationViewItem.IconSource>
-        <ui:NavigationViewItem.MenuItems>
-          <ui:NavigationViewItem Content="限速与重试" Tag="DownloadThrottle">
-            <ui:NavigationViewItem.IconSource>
-              <ui:SymbolIconSource Symbol="Sync"/>
-            </ui:NavigationViewItem.IconSource>
-          </ui:NavigationViewItem>
-        </ui:NavigationViewItem.MenuItems>
-      </ui:NavigationViewItem>
+      <ui:FANavigationViewItem Content="下载" Tag="Download">
+        <ui:FANavigationViewItem.IconSource>
+          <ui:FASymbolIconSource Symbol="Download"/>
+        </ui:FANavigationViewItem.IconSource>
+        <ui:FANavigationViewItem.MenuItems>
+          <ui:FANavigationViewItem Content="限速与重试" Tag="DownloadThrottle">
+            <ui:FANavigationViewItem.IconSource>
+              <ui:FASymbolIconSource Symbol="Sync"/>
+            </ui:FANavigationViewItem.IconSource>
+          </ui:FANavigationViewItem>
+        </ui:FANavigationViewItem.MenuItems>
+      </ui:FANavigationViewItem>
 
-      </ui:NavigationView.MenuItems>
+      </ui:FANavigationView.MenuItems>
 
-    <ui:Frame x:Name="SettingsFrame" IsNavigationStackEnabled="True"/>
+    <ui:FAFrame x:Name="SettingsFrame" IsNavigationStackEnabled="True"/>
 
-  </ui:NavigationView>
+  </ui:FANavigationView>
 
 </UserControl>

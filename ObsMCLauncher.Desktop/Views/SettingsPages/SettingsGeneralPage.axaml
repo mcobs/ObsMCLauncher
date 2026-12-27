@@ -8,7 +8,7 @@
 
   <!--
     通用设置。与 SettingsAppearancePage 同一套视觉语言：
-    参数行一律 ui:SettingsExpanderItem（Content 行标题 / Description 副标题 /
+    参数行一律 ui:FASettingsExpanderItem（Content 行标题 / Description 副标题 /
     IconSource 行首图标 / Footer 右侧控件槽），不再使用手写的 settings-card / settings-row。
   -->
 
@@ -18,28 +18,28 @@
       <TextBlock Text="通用设置" FontSize="20" FontWeight="Medium"/>
 
       <!-- ===== 启动器 ===== -->
-      <ui:SettingsExpander Header="启动器" IsExpanded="True">
-        <ui:SettingsExpander.IconSource>
-          <ui:SymbolIconSource Symbol="Home"/>
-        </ui:SettingsExpander.IconSource>
+      <ui:FASettingsExpander Header="启动器" IsExpanded="True">
+        <ui:FASettingsExpander.IconSource>
+          <ui:FASymbolIconSource Symbol="Home"/>
+        </ui:FASettingsExpander.IconSource>
 
-        <ui:SettingsExpanderItem Content="自动检查更新"
+        <ui:FASettingsExpanderItem Content="自动检查更新"
                                  Description="启动时检查启动器更新">
-          <ui:SettingsExpanderItem.IconSource>
-            <ui:SymbolIconSource Symbol="Sync"/>
-          </ui:SettingsExpanderItem.IconSource>
-          <ui:SettingsExpanderItem.Footer>
+          <ui:FASettingsExpanderItem.IconSource>
+            <ui:FASymbolIconSource Symbol="Sync"/>
+          </ui:FASettingsExpanderItem.IconSource>
+          <ui:FASettingsExpanderItem.Footer>
             <ToggleSwitch IsChecked="{Binding AutoCheckUpdate, Mode=TwoWay}"
                           OnContent="" OffContent="" VerticalAlignment="Center"/>
-          </ui:SettingsExpanderItem.Footer>
-        </ui:SettingsExpanderItem>
+          </ui:FASettingsExpanderItem.Footer>
+        </ui:FASettingsExpanderItem>
 
-        <ui:SettingsExpanderItem Content="更新通道"
+        <ui:FASettingsExpanderItem Content="更新通道"
                                  Description="选择要接收的更新类型，切换后立即生效">
-          <ui:SettingsExpanderItem.IconSource>
-            <ui:SymbolIconSource Symbol="CloudDownload"/>
-          </ui:SettingsExpanderItem.IconSource>
-          <ui:SettingsExpanderItem.Footer>
+          <ui:FASettingsExpanderItem.IconSource>
+            <ui:FASymbolIconSource Symbol="CloudDownload"/>
+          </ui:FASettingsExpanderItem.IconSource>
+          <ui:FASettingsExpanderItem.Footer>
             <ComboBox Width="140"
                       ItemsSource="{Binding UpdateChannelOptions}"
                       SelectedItem="{Binding SelectedUpdateChannel, Mode=TwoWay}"
@@ -50,52 +50,52 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-          </ui:SettingsExpanderItem.Footer>
-        </ui:SettingsExpanderItem>
-      </ui:SettingsExpander>
+          </ui:FASettingsExpanderItem.Footer>
+        </ui:FASettingsExpanderItem>
+      </ui:FASettingsExpander>
 
       <!-- ===== 安全 ===== -->
-      <ui:SettingsExpander Header="安全" IsExpanded="True">
-        <ui:SettingsExpander.IconSource>
-          <ui:SymbolIconSource Symbol="Admin"/>
-        </ui:SettingsExpander.IconSource>
+      <ui:FASettingsExpander Header="安全" IsExpanded="True">
+        <ui:FASettingsExpander.IconSource>
+          <ui:FASymbolIconSource Symbol="Admin"/>
+        </ui:FASettingsExpander.IconSource>
 
-        <ui:SettingsExpanderItem Content="跳过SSL证书验证"
+        <ui:FASettingsExpanderItem Content="跳过SSL证书验证"
                                  Description="启用后将不验证HTTPS证书，仅建议在网络环境异常时开启">
-          <ui:SettingsExpanderItem.IconSource>
-            <ui:SymbolIconSource Symbol="AlertOff"/>
-          </ui:SettingsExpanderItem.IconSource>
-          <ui:SettingsExpanderItem.Footer>
+          <ui:FASettingsExpanderItem.IconSource>
+            <ui:FASymbolIconSource Symbol="AlertOff"/>
+          </ui:FASettingsExpanderItem.IconSource>
+          <ui:FASettingsExpanderItem.Footer>
             <ToggleSwitch IsChecked="{Binding SkipSslValidation, Mode=TwoWay}"
                           OnContent="" OffContent="" VerticalAlignment="Center"/>
-          </ui:SettingsExpanderItem.Footer>
-        </ui:SettingsExpanderItem>
+          </ui:FASettingsExpanderItem.Footer>
+        </ui:FASettingsExpanderItem>
 
-        <ui:SettingsExpanderItem Content="文件哈希校验"
+        <ui:FASettingsExpanderItem Content="文件哈希校验"
                                  Description="下载文件后验证SHA-1/SHA-256哈希，确保文件完整性">
-          <ui:SettingsExpanderItem.IconSource>
-            <ui:SymbolIconSource Symbol="Checkmark"/>
-          </ui:SettingsExpanderItem.IconSource>
-          <ui:SettingsExpanderItem.Footer>
+          <ui:FASettingsExpanderItem.IconSource>
+            <ui:FASymbolIconSource Symbol="Checkmark"/>
+          </ui:FASettingsExpanderItem.IconSource>
+          <ui:FASettingsExpanderItem.Footer>
             <ToggleSwitch IsChecked="{Binding EnableFileHashVerification, Mode=TwoWay}"
                           OnContent="" OffContent="" VerticalAlignment="Center"/>
-          </ui:SettingsExpanderItem.Footer>
-        </ui:SettingsExpanderItem>
-      </ui:SettingsExpander>
+          </ui:FASettingsExpanderItem.Footer>
+        </ui:FASettingsExpanderItem>
+      </ui:FASettingsExpander>
 
       <!-- ===== 通知（原在外观设置页，2026-09 移入通用） ===== -->
-      <ui:SettingsExpander Header="通知" Description="消息提示的显示位置与时长" IsExpanded="True">
-        <ui:SettingsExpander.IconSource>
-          <ui:SymbolIconSource Symbol="Message"/>
-        </ui:SettingsExpander.IconSource>
+      <ui:FASettingsExpander Header="通知" Description="消息提示的显示位置与时长" IsExpanded="True">
+        <ui:FASettingsExpander.IconSource>
+          <ui:FASymbolIconSource Symbol="Message"/>
+        </ui:FASettingsExpander.IconSource>
 
-        <ui:SettingsExpanderItem Content="通知样式" Description="选择通知消息的显示位置和样式">
-          <ui:SettingsExpanderItem.IconSource>
-            <ui:SymbolIconSource Symbol="Comment"/>
-          </ui:SettingsExpanderItem.IconSource>
-        </ui:SettingsExpanderItem>
+        <ui:FASettingsExpanderItem Content="通知样式" Description="选择通知消息的显示位置和样式">
+          <ui:FASettingsExpanderItem.IconSource>
+            <ui:FASymbolIconSource Symbol="Comment"/>
+          </ui:FASettingsExpanderItem.IconSource>
+        </ui:FASettingsExpanderItem>
 
-        <ui:SettingsExpanderItem>
+        <ui:FASettingsExpanderItem>
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Stretch">
             <!-- 居中通知预览（真实 InfoBar） -->
             <Border Width="220" CornerRadius="8" BorderThickness="2"
@@ -106,7 +106,7 @@
                   <Border Height="110" Padding="10" CornerRadius="8,8,0,0"
                           Background="{DynamicResource SurfaceElevatedBrush}"
                           BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
-                    <ui:InfoBar IsOpen="True" IsClosable="False"
+                    <ui:FAInfoBar IsOpen="True" IsClosable="False"
                                 Severity="Informational"
                                 Title="通知标题" Message="通知内容"
                                 VerticalAlignment="Top" HorizontalAlignment="Stretch"/>
@@ -131,7 +131,7 @@
                   <Border Height="110" Padding="10" CornerRadius="8,8,0,0"
                           Background="{DynamicResource SurfaceElevatedBrush}"
                           BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
-                    <ui:InfoBar IsOpen="True" IsClosable="False"
+                    <ui:FAInfoBar IsOpen="True" IsClosable="False"
                                 Severity="Success"
                                 Title="通知标题" Message="通知内容"
                                 Width="150"
@@ -148,25 +148,25 @@
               </Button>
             </Border>
           </StackPanel>
-        </ui:SettingsExpanderItem>
+        </ui:FASettingsExpanderItem>
 
-        <ui:SettingsExpanderItem Content="自动关闭时间" Description="右下角通知自动关闭时间（3-30 秒）"
+        <ui:FASettingsExpanderItem Content="自动关闭时间" Description="右下角通知自动关闭时间（3-30 秒）"
                                  IsVisible="{Binding NotificationPosition, Converter={x:Static converters:NotificationPositionToVisibilityConverter.Instance}}">
-          <ui:SettingsExpanderItem.IconSource>
-            <ui:SymbolIconSource Symbol="Clock"/>
-          </ui:SettingsExpanderItem.IconSource>
-          <ui:SettingsExpanderItem.Footer>
+          <ui:FASettingsExpanderItem.IconSource>
+            <ui:FASymbolIconSource Symbol="Clock"/>
+          </ui:FASettingsExpanderItem.IconSource>
+          <ui:FASettingsExpanderItem.Footer>
             <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-              <ui:NumberBox Value="{Binding NotificationAutoCloseSeconds}"
+              <ui:FANumberBox Value="{Binding NotificationAutoCloseSeconds}"
                             Minimum="3" Maximum="30" SmallChange="1"
                             SpinButtonPlacementMode="Inline"
                             Width="140"/>
               <TextBlock Text="秒" FontSize="12" VerticalAlignment="Center"
                          Foreground="{DynamicResource TextSecondaryBrush}"/>
             </StackPanel>
-          </ui:SettingsExpanderItem.Footer>
-        </ui:SettingsExpanderItem>
-      </ui:SettingsExpander>
+          </ui:FASettingsExpanderItem.Footer>
+        </ui:FASettingsExpanderItem>
+      </ui:FASettingsExpander>
 
     </StackPanel>
   </ScrollViewer>

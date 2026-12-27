@@ -33,7 +33,7 @@
         </Border.Transitions>
 
         <Grid>
-            <ui:InfoBar Severity="{Binding Severity}"
+            <ui:FAInfoBar Severity="{Binding Severity}"
                         Title="{Binding Title}"
                         Message="{Binding Message}"
                         IsOpen="True"

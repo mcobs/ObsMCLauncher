@@ -10,7 +10,7 @@ namespace ObsMCLauncher.Desktop.Views;
 /// Frame 会按 ViewModel 实例缓存页面，切回时复用同一 View 实例。
 /// MainWindow 与 WelcomeWindow 共用。
 /// </summary>
-public sealed class ViewModelPageFactory : INavigationPageFactory
+public sealed class ViewModelPageFactory : IFANavigationPageFactory
 {
     public Control GetPage(Type sourcePageType) => Resolve(sourcePageType, null);
 

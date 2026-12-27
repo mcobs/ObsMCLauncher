@@ -17,7 +17,7 @@ namespace ObsMCLauncher.Core.Media;
 /// 必须按内容探测，结果只缓存在内存里（按 <c>路径 + 大小 + 最后写入时间</c> 三元组指纹校验）。
 /// </para>
 /// <para>
-/// **为什么不能靠 <c>SKCodec.FrameCount</c> 判 APNG**：SkiaSharp 3.116.1 走的是 libpng 版
+/// **为什么不能靠 <c>SKCodec.FrameCount</c> 判 APNG**：SkiaSharp 3.119.4 走的是 libpng 版
 /// <c>SkPngCodec</c>（官方文档明确 "No APNG support"），对合法 APNG 返回 <c>FrameCount = 0</c>——
 /// 用它判定会把 APNG 误判成静态图，用户拖进来一张不动的图还不知道为什么。所以 PNG 家族必须自己扫块。
 /// </para>

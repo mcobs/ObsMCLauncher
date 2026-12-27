@@ -73,7 +73,7 @@
 
             <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,4,0,0">
               <TextBlock Text="安装名称" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
-              <TextBox Text="{Binding CustomVersionName}" Watermark="自定义版本名称" FontSize="14"/>
+              <TextBox Text="{Binding CustomVersionName}" PlaceholderText="自定义版本名称" FontSize="14"/>
               <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0">
                 <Run Text="提示：版本将安装到 "/>
                 <Run Text=".minecraft/versions/" FontWeight="Medium"/>
@@ -182,7 +182,7 @@
             </Grid>
 
             <!-- OptiFine 兼容性警告 -->
-            <ui:InfoBar IsOpen="{Binding ShowOptiFineWarning}"
+            <ui:FAInfoBar IsOpen="{Binding ShowOptiFineWarning}"
                         Severity="Warning"
                         Title="兼容性警告"
                         Message="{Binding OptiFineWarningMessage}"

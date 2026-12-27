@@ -70,9 +70,13 @@ ObsMCLauncher 采用基于 .NET Assembly 的插件系统，支持开发者使用
 
 ### 必需工具
 
-- **.NET 8.0 SDK** 或更高版本
+- **.NET 10 SDK** 或更高版本
 - **Visual Studio 2022** 或 **Rider** 或 **VS Code**
 - **Git**（用于版本控制）
+
+> **版本说明（v1.2.0 起）**：自 v1.2.0 起，ObsMCLauncher 升级到 **.NET 10** 与 **Avalonia 12**（界面控件库 FluentAvalonia 3.1.0）。
+> 插件请以 `net10.0` 为目标框架并使用 Avalonia 12 重新编译；针对 Avalonia 11 / .NET 8 编译的旧插件可能无法加载或运行时报错。
+> 使用 FluentAvalonia 控件的插件需要注意：3.x 起控件类型统一带 `FA` 前缀（例如 `ContentDialog` → `FAContentDialog`）。
 
 ### 推荐安装
 
@@ -498,6 +502,9 @@ if (new Version(_context.ApiVersion) >= new Version("1.1.0"))
 > 新能力只会往 `IPluginContext` **增加**成员（插件只是消费方，不需要自己实现该接口），
 > 所以小版本升级不会让现有插件失效；出现破坏性变更时主版本会递进。
 
+> **v1.2.0 起运行环境升级**：自 v1.2.0 起，启动器升级到 **.NET 10** 与 **Avalonia 12**（FluentAvalonia 3.1.0）。
+> 插件需要使用 `net10.0` 目标框架并针对 Avalonia 12 重新编译；依赖该运行环境的插件请将 `minPluginApiVersion` 设为 `1.2.0`。
+
 反方向——"本插件要求启动器至少多新 / 最多次新"——在 `plugin.json` 里声明（字段名 camelCase）：
 
 ```json
@@ -692,7 +699,7 @@ private void DisableSubscription(IPluginContext context)
 ```xml
 <ItemGroup>
   <ProjectReference Include="path\to\ObsMCLauncher.Core.csproj" />
-  <PackageReference Include="Avalonia" Version="11.3.11" />
+  <PackageReference Include="Avalonia" Version="12.2.2" />
 </ItemGroup>
 ```
 
@@ -2186,7 +2193,7 @@ foreach (var session in context.GetPlaySessions(limit: 5))
 ### 1. 创建项目
 
 ```bash
-dotnet new classlib -n YourPlugin -f net8.0
+dotnet new classlib -n YourPlugin -f net10.0
 
 cd YourPlugin
 
@@ -2198,7 +2205,7 @@ dotnet add reference path/to/ObsMCLauncher.Core.dll
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -2286,7 +2293,7 @@ dotnet build -c Release
 ### 本地测试
 
 1. **找到启动器运行目录**
-   - 开发环境：`ObsMCLauncher.Desktop` 的编译输出目录（如 `{仓库}/ObsMCLauncher.Desktop/bin/Debug/net8.0/`）
+   - 开发环境：`ObsMCLauncher.Desktop` 的编译输出目录（如 `{仓库}/ObsMCLauncher.Desktop/bin/Debug/net10.0/`）
    - 正式环境：启动器安装目录下的 `current` 同级目录（见 [1. 目录、版本与兼容性](#1-目录版本与兼容性)）
 
 2. **创建插件文件夹**
@@ -2717,7 +2724,7 @@ public class MyCrashPlugin : ILauncherPlugin
 
 ## ⚠️ UI 框架说明
 
-ObsMCLauncher 使用 **Avalonia UI** 框架开发，支持跨平台运行（Windows/macOS/Linux）。
+ObsMCLauncher 使用 **Avalonia UI** 框架开发，支持跨平台运行（Windows/macOS/Linux）。自 v1.2.0 起使用 Avalonia 12（.NET 10），插件引用 Avalonia 包时请使用 12.x。
 
 插件开发时请注意：
 - 使用 `Path.Combine()` 处理文件路径，确保跨平台兼容性
@@ -2784,7 +2791,7 @@ A: 使用 Visual Studio 附加到 `ObsMCLauncher.Desktop` 进程进行调试；�
 ## 参考资源
 
 - [ObsMCLauncher 官方仓库](https://github.com/mcobs/ObsMCLauncher)
-- [.NET 8.0 文档](https://learn.microsoft.com/zh-cn/dotnet/)
+- [.NET 10 文档](https://learn.microsoft.com/zh-cn/dotnet/)
 - [Avalonia UI 文档](https://docs.avaloniaui.net/)
 - [Material Design Icons](https://pictogrammers.com/library/mdi/)
 

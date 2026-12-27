@@ -1,4 +1,4 @@
-﻿<Window xmlns="https://github.com/avaloniaui"
+<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -58,13 +58,13 @@
           <CheckBox x:Name="AutoScrollCheckBox" Content="自动滚动" IsChecked="True" FontSize="12" />
           <Button Height="32" Padding="10,0" Click="ClearButton_Click" ToolTip.Tip="清空显示">
             <StackPanel Orientation="Horizontal" Spacing="6">
-              <ui:SymbolIcon Symbol="Delete" FontSize="14" VerticalAlignment="Center"/>
+              <ui:FASymbolIcon Symbol="Delete" FontSize="14" VerticalAlignment="Center"/>
               <TextBlock Text="清空" FontSize="12" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
           <Button Height="32" Padding="10,0" Click="SaveButton_Click" ToolTip.Tip="保存日志到文件">
             <StackPanel Orientation="Horizontal" Spacing="6">
-              <ui:SymbolIcon Symbol="Save" FontSize="14" VerticalAlignment="Center"/>
+              <ui:FASymbolIcon Symbol="Save" FontSize="14" VerticalAlignment="Center"/>
               <TextBlock Text="保存" FontSize="12" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>

@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ObsMCLauncher.Desktop.ViewModels"
              xmlns:views="using:ObsMCLauncher.Desktop.Views"
@@ -55,7 +55,7 @@
         </Border>
 
         <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,12,0,0">
-          <ui:SymbolIcon Symbol="Important" FontSize="14"
+          <ui:FASymbolIcon Symbol="Important" FontSize="14"
                          Foreground="{DynamicResource TextTertiaryBrush}"
                          VerticalAlignment="Center"/>
           <TextBlock Text="分析在本地完成，不会上传任何数据" FontSize="12"
@@ -76,7 +76,7 @@
       <!-- ② 分析中：一行进度，不再居中堆一个大转圈 -->
       <StackPanel IsVisible="{Binding IsAnalyzingState}" Orientation="Horizontal" Spacing="10"
                   Margin="0,24,0,20">
-        <ui:ProgressRing IsActive="True" Width="18" Height="18" VerticalAlignment="Center"/>
+        <ui:FAProgressRing IsActive="True" Width="18" Height="18" VerticalAlignment="Center"/>
         <TextBlock Text="正在分析崩溃日志" FontSize="13"
                    Foreground="{DynamicResource TextSecondaryBrush}"
                    VerticalAlignment="Center"/>

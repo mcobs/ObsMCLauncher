@@ -48,7 +48,7 @@
 
                 <!-- 主内容区：窗口打开后加 anim 类淡入，内部 Frame 做分页导航（开场字母动画、版本号与数据迁移入口都在欢迎首页内） -->
                 <Border x:Name="ContentRoot" Classes="welcome-content">
-                    <ui:Frame x:Name="WelcomeFrame"
+                    <ui:FAFrame x:Name="WelcomeFrame"
                               IsNavigationStackEnabled="False"
                               Margin="24"
                               Background="Transparent" />
