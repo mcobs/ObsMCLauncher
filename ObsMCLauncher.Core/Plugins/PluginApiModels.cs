@@ -598,3 +598,37 @@ public class PluginProxySettings
     /// <summary>自定义代理端口</summary>
     public int Port { get; set; }
 }
+
+/// <summary>实例克隆 / 重命名 API 的返回值。</summary>
+public class PluginVersionOperationResult
+{
+    public bool Success { get; set; }
+
+    public string? ErrorMessage { get; set; }
+
+    /// <summary>操作前的版本名（文件夹名）</summary>
+    public string SourceVersionId { get; set; } = string.Empty;
+
+    /// <summary>操作后的版本名；失败时为请求的新名称</summary>
+    public string NewVersionId { get; set; } = string.Empty;
+
+    /// <summary>重命名时是否同步改了当前选中的版本</summary>
+    public bool SelectedVersionChanged { get; set; }
+}
+
+/// <summary>
+/// <c>VersionCloned</c> / <c>VersionRenamed</c> 事件负载（成功或失败都会触发）。
+/// </summary>
+public class PluginVersionChangedEventArgs
+{
+    /// <summary>操作类型："Clone" 或 "Rename"</summary>
+    public string Operation { get; set; } = string.Empty;
+
+    public string SourceVersionId { get; set; } = string.Empty;
+
+    public string NewVersionId { get; set; } = string.Empty;
+
+    public bool Success { get; set; }
+
+    public string? ErrorMessage { get; set; }
+}

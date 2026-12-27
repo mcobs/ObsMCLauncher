@@ -28,6 +28,7 @@ public partial class VersionDownloadViewModel : ViewModelBase
     private readonly NotificationService _notificationService;
     private readonly DialogService _dialogService;
     private LauncherConfig _config;
+    private bool _isVersionOperationRunning;
 
     [ObservableProperty]
     private ObservableCollection<MinecraftVersion> _allVersions = new();
@@ -829,6 +830,183 @@ public partial class VersionDownloadViewModel : ViewModelBase
         {
             await _dialogService.ShowError("删除失败", ex.Message);
         }
+    }
+
+    [RelayCommand]
+    private async Task CloneInstalledAsync(Core.Services.Minecraft.InstalledVersion? version)
+    {
+        if (version == null || _isVersionOperationRunning) return;
+
+        var sourceId = version.Id;
+        var suggestedName = BuildSuggestedCloneName(sourceId);
+        var (dialogResult, inputName) = await _dialogService.ShowInputAsync(
+            "克隆版本",
+            $"把「{sourceId}」复制为一个新实例，请输入新版本的名称：",
+            suggestedName,
+            "版本名称");
+        if (dialogResult != DialogResult.OK || string.IsNullOrWhiteSpace(inputName)) return;
+
+        var newName = inputName.Trim();
+        var config = LauncherConfig.Load();
+        var service = new Core.Services.Minecraft.VersionOperationService(config.GameDirectory);
+
+        var formatError = Core.Services.Minecraft.VersionOperationService.ValidateNameFormat(newName);
+        if (formatError != null)
+        {
+            await _dialogService.ShowWarning("无法克隆", formatError);
+            return;
+        }
+
+        if (string.Equals(newName, sourceId, StringComparison.OrdinalIgnoreCase))
+        {
+            await _dialogService.ShowWarning("无法克隆", "新名称不能与原名称相同");
+            return;
+        }
+
+        var existsError = service.ValidateNewName(newName);
+        if (existsError != null)
+        {
+            await _dialogService.ShowWarning("无法克隆", existsError);
+            return;
+        }
+
+        var includeRunData = false;
+        if (service.IsVersionIsolated(sourceId))
+        {
+            var copyAnswer = await _dialogService.ShowQuestion(
+                "复制存档与 Mod",
+                $"是否同时复制「{sourceId}」的存档、Mod、材质包、光影与配置？\n\n" +
+                "选择「是」：连同 mods / saves / config 等一起复制\n" +
+                "选择「否」：只复制版本本体（推荐）");
+            includeRunData = copyAnswer == DialogResult.Yes;
+        }
+
+        _isVersionOperationRunning = true;
+        using var cts = new CancellationTokenSource();
+        var notificationId = _notificationService.Show(
+            "正在克隆版本",
+            $"正在复制 {sourceId} → {newName}...",
+            NotificationType.Progress,
+            cts: cts);
+
+        try
+        {
+            var progress = new Progress<double>(p =>
+            {
+                var percent = (int)Math.Clamp(p * 100, 0, 100);
+                _notificationService.Update(notificationId, $"正在复制 {sourceId} → {newName}（{percent}%）", Math.Min(percent, 99));
+            });
+
+            var result = await service.CloneAsync(sourceId, newName, includeRunData, progress, cts.Token);
+            _notificationService.Remove(notificationId);
+
+            if (result.Success)
+            {
+                RefreshInstalled();
+                _notificationService.Show("克隆完成", $"已创建新实例：{result.NewVersionId}", NotificationType.Success, 3);
+            }
+            else if (cts.IsCancellationRequested)
+            {
+                _notificationService.Show("已取消", "已取消克隆版本", NotificationType.Info, 2);
+            }
+            else
+            {
+                await _dialogService.ShowError("克隆失败", result.ErrorMessage ?? "未知错误");
+            }
+        }
+        catch (Exception ex)
+        {
+            _notificationService.Remove(notificationId);
+            await _dialogService.ShowError("克隆失败", ex.Message);
+        }
+        finally
+        {
+            _isVersionOperationRunning = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task RenameInstalledAsync(Core.Services.Minecraft.InstalledVersion? version)
+    {
+        if (version == null || _isVersionOperationRunning) return;
+
+        var sourceId = version.Id;
+        var (dialogResult, inputName) = await _dialogService.ShowInputAsync(
+            "重命名版本",
+            $"输入「{sourceId}」的新名称：",
+            sourceId,
+            "版本名称");
+        if (dialogResult != DialogResult.OK || string.IsNullOrWhiteSpace(inputName)) return;
+
+        var newName = inputName.Trim();
+        if (string.Equals(newName, sourceId, StringComparison.Ordinal)) return;
+
+        var config = LauncherConfig.Load();
+        var service = new Core.Services.Minecraft.VersionOperationService(config.GameDirectory);
+
+        var formatError = Core.Services.Minecraft.VersionOperationService.ValidateNameFormat(newName);
+        if (formatError != null)
+        {
+            await _dialogService.ShowWarning("无法重命名", formatError);
+            return;
+        }
+
+        if (string.Equals(newName, sourceId, StringComparison.OrdinalIgnoreCase))
+        {
+            await _dialogService.ShowWarning("无法重命名", "新名称与原名称相同");
+            return;
+        }
+
+        var existsError = service.ValidateNewName(newName);
+        if (existsError != null)
+        {
+            await _dialogService.ShowWarning("无法重命名", existsError);
+            return;
+        }
+
+        _isVersionOperationRunning = true;
+        try
+        {
+            var result = await service.RenameAsync(sourceId, newName);
+            if (result.Success)
+            {
+                RefreshInstalled();
+                _notificationService.Show("重命名完成", $"“{sourceId}” 已重命名为 “{result.NewVersionId}”", NotificationType.Success, 3);
+
+                if (result.SelectedVersionChanged && NavigationStore.MainWindow?.Home is { } homeVm)
+                    _ = homeVm.LoadLocalAsync();
+            }
+            else
+            {
+                await _dialogService.ShowError("重命名失败", result.ErrorMessage ?? "未知错误");
+            }
+        }
+        catch (Exception ex)
+        {
+            await _dialogService.ShowError("重命名失败", ex.Message);
+        }
+        finally
+        {
+            _isVersionOperationRunning = false;
+        }
+    }
+
+    /// <summary>给克隆建议一个当前目录下不存在的默认名（原名-副本、原名-副本2…）。</summary>
+    private string BuildSuggestedCloneName(string sourceId)
+    {
+        var versionsDir = Path.Combine(LauncherConfig.Load().GameDirectory, "versions");
+        var baseName = sourceId.Length > 70 ? sourceId[..70] : sourceId;
+
+        var candidate = $"{baseName}-副本";
+        if (!Directory.Exists(Path.Combine(versionsDir, candidate))) return candidate;
+
+        for (var i = 2; i < 1000; i++)
+        {
+            candidate = $"{baseName}-副本{i}";
+            if (!Directory.Exists(Path.Combine(versionsDir, candidate))) return candidate;
+        }
+
+        return $"{baseName}-{Guid.NewGuid().ToString("N")[..4]}";
     }
 
     private void LoadGameDirectories()

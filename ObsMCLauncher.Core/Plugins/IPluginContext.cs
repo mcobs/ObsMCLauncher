@@ -85,6 +85,18 @@ public interface IPluginContext
         /// 事件数据为 <see cref="PluginWorldBackupRestoredEventArgs"/>。
         /// </summary>
         public const string WorldBackupRestored = "WorldBackupRestored";
+
+        /// <summary>
+        /// 一个实例克隆结束（成功或失败都会触发）。
+        /// 事件数据为 <see cref="PluginVersionChangedEventArgs"/>（<c>Operation</c> 为 "Clone"）。
+        /// </summary>
+        public const string VersionCloned = "VersionCloned";
+
+        /// <summary>
+        /// 一个实例重命名结束（成功或失败都会触发）。
+        /// 事件数据为 <see cref="PluginVersionChangedEventArgs"/>（<c>Operation</c> 为 "Rename"）。
+        /// </summary>
+        public const string VersionRenamed = "VersionRenamed";
     }
 
     /// <summary>
@@ -570,5 +582,35 @@ public interface IPluginContext
     Task<PluginWorldBackupResult?> RestoreWorldBackupAsync(
         string worldName,
         string backupFileName,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 克隆一个已安装实例为新版本（复制版本本体；默认不含 mods / saves / config 等运行数据）。
+    /// 源版本开启了版本隔离且 <paramref name="includeRunData"/> 为 true 时，会连同运行数据一起复制（跳过 session.lock）。
+    /// 正在运行的版本会被拒绝；完成（成功失败）会广播 <see cref="EventNames.VersionCloned"/>。
+    /// 会复制磁盘文件，请勿在 UI 线程调用。
+    /// </summary>
+    /// <param name="versionId">源版本文件夹名</param>
+    /// <param name="newVersionName">新版本名（非空、不含路径字符、不能与已有版本重名）</param>
+    /// <param name="includeRunData">是否同时复制存档 / Mod / 配置（仅对开启了版本隔离的版本生效）</param>
+    /// <returns>操作结果；校验失败时 <see cref="PluginVersionOperationResult.Success"/> 为 false，<c>ErrorMessage</c> 说明原因</returns>
+    Task<PluginVersionOperationResult> CloneVersionAsync(
+        string versionId,
+        string newVersionName,
+        bool includeRunData = false,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 重命名一个已安装实例：同步修改版本文件夹、版本 JSON / JAR 文件名与 JSON 内的 id，
+    /// 以及启动器配置里的选中版本 / 分组映射；失败自动回滚。
+    /// 正在运行的版本、或有其他版本 inheritsFrom 它的版本会被拒绝；
+    /// 完成（成功失败）会广播 <see cref="EventNames.VersionRenamed"/>，若改的是当前选中版本还会广播 <see cref="EventNames.VersionSelected"/>。
+    /// </summary>
+    /// <param name="versionId">原版本文件夹名</param>
+    /// <param name="newVersionName">新版本名（非空、不含路径字符、不能与已有版本重名）</param>
+    /// <returns>操作结果；校验失败时 <see cref="PluginVersionOperationResult.Success"/> 为 false，<c>ErrorMessage</c> 说明原因</returns>
+    Task<PluginVersionOperationResult> RenameVersionAsync(
+        string versionId,
+        string newVersionName,
         CancellationToken cancellationToken = default);
 }

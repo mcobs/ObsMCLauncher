@@ -30,6 +30,7 @@
   - [8. 日志与配置](#8-日志与配置)
   - [9. Mod 更新](#9-mod-更新)
   - [10. 存档备份](#10-存档备份)
+  - [11. 实例克隆与重命名](#11-实例克隆与重命名)
 - [开发流程](#开发流程)
 - [测试插件](#测试插件)
 - [用户安装插件](#用户安装插件)
@@ -339,6 +340,12 @@ namespace ObsMCLauncher.Core.Plugins
             string worldName, CancellationToken cancellationToken = default);
         Task<PluginWorldBackupResult?> RestoreWorldBackupAsync(
             string worldName, string backupFileName, CancellationToken cancellationToken = default);
+
+        // 实例克隆 / 重命名（见 11，均为 1.2.0+）
+        Task<PluginVersionOperationResult> CloneVersionAsync(
+            string versionId, string newVersionName, bool includeRunData = false, CancellationToken cancellationToken = default);
+        Task<PluginVersionOperationResult> RenameVersionAsync(
+            string versionId, string newVersionName, CancellationToken cancellationToken = default);
     }
 }
 ```
@@ -387,6 +394,8 @@ namespace ObsMCLauncher.Core.Plugins
 | 事件 | `EventNames.ModUpdatesChecked` / `EventNames.ModUpdated` | Mod 更新检查完成 / 单个 Mod 更新结束 | `1.2.0` | [2](#2-事件系统) |
 | 存档 | `GetWorldBackups` / `BackupWorldAsync` / `RestoreWorldBackupAsync` | 列出 / 创建 / 还原选中版本的存档备份 | `1.2.0` | [10](#10-存档备份) |
 | 事件 | `EventNames.WorldBackupCreated` / `EventNames.WorldBackupRestored` | 存档备份完成 / 存档还原结束 | `1.2.0` | [2](#2-事件系统) |
+| 实例 | `CloneVersionAsync` / `RenameVersionAsync` | 克隆 / 重命名已安装实例 | `1.2.0` | [11](#11-实例克隆与重命名) |
+| 事件 | `EventNames.VersionCloned` / `EventNames.VersionRenamed` | 实例克隆结束 / 实例重命名结束 | `1.2.0` | [11](#11-实例克隆与重命名) |
 
 > 「引入版本」是该 API 可用的**最低插件 API 版本**：在更旧的启动器上，这些成员不存在，
 > 调用会抛 `MissingMethodException`。用 `Context.ApiVersion` 判断即可，例如
@@ -564,6 +573,8 @@ private void OnDownloadProgress(object? eventData)
 | `ModUpdated` | `EventNames.ModUpdated` | 单个 Mod 的更新流程结束（成功或失败） | `PluginModUpdatedEventArgs`，见 [9. Mod 更新](#9-mod-更新) | `1.2.0` |
 | `WorldBackupCreated` | `EventNames.WorldBackupCreated` | 一个存档备份完成（成功或失败；含退出游戏自动备份） | `PluginWorldBackupCreatedEventArgs`，见 [10. 存档备份](#10-存档备份) | `1.2.0` |
 | `WorldBackupRestored` | `EventNames.WorldBackupRestored` | 一个存档从备份还原结束（成功或失败） | `PluginWorldBackupRestoredEventArgs`，见 [10. 存档备份](#10-存档备份) | `1.2.0` |
+| `VersionCloned` | `EventNames.VersionCloned` | 一个实例克隆结束（成功或失败） | `PluginVersionChangedEventArgs`，见 [11. 实例克隆与重命名](#11-实例克隆与重命名) | `1.2.0` |
+| `VersionRenamed` | `EventNames.VersionRenamed` | 一个实例重命名结束（成功或失败） | `PluginVersionChangedEventArgs`，见 [11. 实例克隆与重命名](#11-实例克隆与重命名) | `1.2.0` |
 
 **VersionInstallingEventArgs** 属性：
 - `McVersion` - Minecraft 版本号
@@ -1995,6 +2006,87 @@ if (world != null)
         var restored = await context.RestoreWorldBackupAsync(world.Name, latest.FileName);
         context.LogMessage(PluginLogLevel.Info,
             restored?.Success == true ? "还原成功" : restored?.ErrorMessage ?? "未找到备份");
+    }
+}
+```
+
+---
+
+### 11. 实例克隆与重命名
+
+> 引入版本：`1.2.0`
+
+用 `CloneVersionAsync` / `RenameVersionAsync` 可以程序化地克隆或重命名已安装实例。界面版本行上的「克隆 / 重命名」与插件调用共用同一套逻辑。
+
+#### 克隆实例
+
+```csharp
+Task<PluginVersionOperationResult> CloneVersionAsync(
+    string versionId,
+    string newVersionName,
+    bool includeRunData = false,
+    CancellationToken cancellationToken = default);
+```
+
+- `versionId` 是版本文件夹名（与 `GetInstalledVersions()` 的 `VersionId` 一致）；`newVersionName` 是新版本名（非空、不含路径字符、不能与已有版本重名、不能与原名称相同）。
+- 默认只复制版本本体（JSON / JAR 等）；若源版本开启了版本隔离且 `includeRunData = true`，会连同 mods / saves / 材质包 / 光影 / 配置一起复制（跳过 `session.lock`）。
+- 新实例继承原版本的分组与版本设置（`OMCL/init.json`）；**不会**切换当前选中版本。
+- 正在运行的版本会被拒绝；来源不存在、名称非法、重名、取消（`ErrorMessage` 为「已取消」）等都以 `Success = false` 返回，并清理未完成的克隆目录。
+
+#### 重命名实例
+
+```csharp
+Task<PluginVersionOperationResult> RenameVersionAsync(
+    string versionId,
+    string newVersionName,
+    CancellationToken cancellationToken = default);
+```
+
+- 同步重命名版本文件夹、`<名称>.json` / `<名称>.jar` 文件与 JSON 里的 `id`，并更新配置里的选中版本、分组映射与遗留隔离列表；失败自动回滚。
+- 以下情况拒绝：版本不存在、正在运行、新名称非法 / 重名 / 与原名称相同、**有其他版本 `inheritsFrom` 指向它**（重命名会导致那些版本无法启动）。
+- 若改的是当前选中版本，会同步更新配置并额外广播 `VersionSelected`。
+
+**PluginVersionOperationResult 属性**：
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `Success` | `bool` | 是否成功 |
+| `ErrorMessage` | `string?` | 失败原因 |
+| `SourceVersionId` | `string` | 操作前的版本名 |
+| `NewVersionId` | `string` | 操作后的版本名 |
+| `SelectedVersionChanged` | `bool` | 重命名时是否同步改了当前选中的版本 |
+
+#### 事件负载
+
+`VersionCloned` 与 `VersionRenamed` 共用 `PluginVersionChangedEventArgs`：
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `Operation` | `string` | `Clone` 或 `Rename` |
+| `SourceVersionId` / `NewVersionId` | `string` | 操作前后的版本名 |
+| `Success` | `bool` | 是否成功 |
+| `ErrorMessage` | `string?` | 失败原因 |
+
+界面上的版本行「克隆 / 重命名」与插件调用这两个方法都会触发对应事件（成功与失败都会触发，包括校验失败）。
+
+#### 示例：克隆选中版本并改名
+
+```csharp
+var source = context.GetSelectedVersion();
+if (source != null)
+{
+    var clone = await context.CloneVersionAsync(source.VersionId, $"{source.VersionId}-copy");
+    if (clone.Success)
+        context.LogMessage(PluginLogLevel.Info, $"已克隆为 {clone.NewVersionId}");
+    else
+        context.LogMessage(PluginLogLevel.Warn, $"克隆失败：{clone.ErrorMessage}");
+
+    if (clone.Success)
+    {
+        var rename = await context.RenameVersionAsync(clone.NewVersionId, "My Instance");
+        context.ShowNotification("版本操作",
+            rename.Success ? $"已重命名为 {rename.NewVersionId}" : rename.ErrorMessage ?? "重命名失败",
+            rename.Success ? "success" : "error");
     }
 }
 ```

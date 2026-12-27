@@ -995,6 +995,68 @@ public class PluginContext : IPluginContext
         }
     }
 
+    // ==================== 实例克隆 / 重命名 API ====================
+
+    public async Task<PluginVersionOperationResult> CloneVersionAsync(
+        string versionId,
+        string newVersionName,
+        bool includeRunData = false,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var result = await VersionOperationServiceFactory()
+                .CloneAsync(versionId ?? "", newVersionName ?? "", includeRunData, cancellationToken: cancellationToken)
+                .ConfigureAwait(false);
+            return ToPluginVersionResult(result);
+        }
+        catch (Exception ex)
+        {
+            DebugLogger.Error("PluginContext", $"插件 {_pluginId} 克隆版本失败: {ex.Message}");
+            return new PluginVersionOperationResult
+            {
+                Success = false,
+                ErrorMessage = ex.Message,
+                SourceVersionId = versionId ?? "",
+                NewVersionId = newVersionName ?? ""
+            };
+        }
+    }
+
+    public async Task<PluginVersionOperationResult> RenameVersionAsync(
+        string versionId,
+        string newVersionName,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var result = await VersionOperationServiceFactory()
+                .RenameAsync(versionId ?? "", newVersionName ?? "", cancellationToken)
+                .ConfigureAwait(false);
+            return ToPluginVersionResult(result);
+        }
+        catch (Exception ex)
+        {
+            DebugLogger.Error("PluginContext", $"插件 {_pluginId} 重命名版本失败: {ex.Message}");
+            return new PluginVersionOperationResult
+            {
+                Success = false,
+                ErrorMessage = ex.Message,
+                SourceVersionId = versionId ?? "",
+                NewVersionId = newVersionName ?? ""
+            };
+        }
+    }
+
+    private static PluginVersionOperationResult ToPluginVersionResult(VersionOperationResult result) => new()
+    {
+        Success = result.Success,
+        ErrorMessage = result.ErrorMessage,
+        SourceVersionId = result.SourceVersionId,
+        NewVersionId = result.NewVersionId,
+        SelectedVersionChanged = result.SelectedVersionChanged
+    };
+
     /// <summary>
     /// 取该实例真正的 Minecraft 版本与加载器：版本 JSON 的 id 对 Fabric / Forge 衍生版本
     /// 可能是加载器自己的名字，用整合包导出同款解析器兜底。
@@ -1164,6 +1226,10 @@ public class PluginContext : IPluginContext
 
     /// <summary>存档备份服务工厂（测试可注入指向临时备份目录的 <see cref="WorldBackupService"/>）</summary>
     internal static Func<WorldBackupService> WorldBackupServiceFactory { get; set; } = () => new WorldBackupService();
+
+    /// <summary>实例克隆 / 重命名服务工厂（测试可注入临时游戏目录与配置保存器）</summary>
+    internal static Func<Services.Minecraft.VersionOperationService> VersionOperationServiceFactory { get; set; } =
+        () => new Services.Minecraft.VersionOperationService();
 
     public IReadOnlyList<PluginCrashReportInfo> GetCrashReports(string? versionId = null)
     {
