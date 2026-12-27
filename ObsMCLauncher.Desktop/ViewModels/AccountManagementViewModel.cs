@@ -301,13 +301,25 @@ public partial class AccountManagementViewModel : ViewModelBase
         SetStatus($"正在刷新账号: {acc.Username}", InfoBarSeverity.Informational);
         try
         {
+            bool refreshed;
             if (acc.Type == AccountType.Microsoft)
             {
-                await AccountService.Instance.RefreshMicrosoftAccountAsync(acc.Id);
+                refreshed = await AccountService.Instance.RefreshMicrosoftAccountAsync(acc.Id);
             }
             else if (acc.Type == AccountType.Yggdrasil)
             {
-                await AccountService.Instance.RefreshYggdrasilAccountAsync(acc.Id);
+                refreshed = await AccountService.Instance.RefreshYggdrasilAccountAsync(acc.Id);
+            }
+            else
+            {
+                SetStatus($"账号 {acc.Username} 是离线账号，无需刷新令牌", InfoBarSeverity.Informational);
+                return;
+            }
+
+            if (!refreshed)
+            {
+                SetStatus($"账号 {acc.Username} 刷新失败，请检查网络后重试或重新登录", InfoBarSeverity.Error);
+                return;
             }
 
             var bitmap = await AccountAvatarService.LoadHeadAsync(acc, true);
@@ -732,18 +744,20 @@ public partial class AccountManagementViewModel : ViewModelBase
             _autoRefreshAttempted.UnionWith(expired.Select(w => w.Account.Id));
 
             // 自动刷新为后台维护操作，不弹状态提示（账号卡片上的刷新转圈即为反馈）
+            var failedNames = new List<string>();
             foreach (var item in expired)
             {
                 item.IsRefreshing = true;
+                var refreshed = false;
                 try
                 {
                     if (item.Account.Type == AccountType.Microsoft)
                     {
-                        await AccountService.Instance.RefreshMicrosoftAccountAsync(item.Account.Id);
+                        refreshed = await AccountService.Instance.RefreshMicrosoftAccountAsync(item.Account.Id);
                     }
                     else if (item.Account.Type == AccountType.Yggdrasil)
                     {
-                        await AccountService.Instance.RefreshYggdrasilAccountAsync(item.Account.Id);
+                        refreshed = await AccountService.Instance.RefreshYggdrasilAccountAsync(item.Account.Id);
                     }
                 }
                 catch
@@ -754,6 +768,13 @@ public partial class AccountManagementViewModel : ViewModelBase
                 {
                     item.IsRefreshing = false;
                 }
+
+                if (!refreshed) failedNames.Add(item.Account.Username);
+            }
+
+            if (failedNames.Count > 0)
+            {
+                SetStatus($"以下账号自动刷新失败，请重新登录：{string.Join("、", failedNames)}", InfoBarSeverity.Warning);
             }
         }
         finally
