@@ -126,6 +126,17 @@
                           OnContent="" OffContent="" VerticalAlignment="Center"/>
           </ui:SettingsExpanderItem.Footer>
         </ui:SettingsExpanderItem>
+
+        <ui:SettingsExpanderItem Content="退出游戏后自动备份存档"
+                                 Description="只备份本次游戏中有改动的存档，备份保存在 OMCL/backup/saves（每个存档保留最近 5 份）">
+          <ui:SettingsExpanderItem.IconSource>
+            <ui:SymbolIconSource Symbol="Save"/>
+          </ui:SettingsExpanderItem.IconSource>
+          <ui:SettingsExpanderItem.Footer>
+            <ToggleSwitch IsChecked="{Binding AutoBackupWorldsOnExit, Mode=TwoWay}"
+                          OnContent="" OffContent="" VerticalAlignment="Center"/>
+          </ui:SettingsExpanderItem.Footer>
+        </ui:SettingsExpanderItem>
       </ui:SettingsExpander>
 
       <!-- ===== JVM 参数 ===== -->

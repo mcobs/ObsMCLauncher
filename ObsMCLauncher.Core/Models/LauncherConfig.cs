@@ -164,6 +164,9 @@ public class LauncherConfig
 
     public bool CloseAfterLaunch { get; set; } = false;
 
+    /// <summary>退出游戏后自动备份本次有改动的存档（默认关闭）</summary>
+    public bool AutoBackupWorldsOnExit { get; set; } = false;
+
     public bool ShowGameLogOnLaunch { get; set; } = false;
 
     /// <summary>崩溃后跳过询问、直接分析（由崩溃弹窗里的"以后自动分析"勾选写入）</summary>

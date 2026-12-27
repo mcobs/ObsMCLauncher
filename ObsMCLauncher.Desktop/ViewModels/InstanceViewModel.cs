@@ -21,6 +21,7 @@ using ObsMCLauncher.Core.Services.Accounts;
 using ObsMCLauncher.Core.Services.Minecraft;
 using ObsMCLauncher.Core.Services.Modpack;
 using ObsMCLauncher.Core.Services.ModUpdate;
+using ObsMCLauncher.Core.Services.WorldBackup;
 using ObsMCLauncher.Core.Utils;
 using ObsMCLauncher.Desktop.Services;
 using ObsMCLauncher.Desktop.ViewModels.Notifications;
@@ -33,6 +34,8 @@ public partial class InstanceViewModel : ViewModelBase
     private readonly NotificationService _notificationService;
     private readonly DialogService _dialogService;
     private readonly ModUpdateService _modUpdateService = new();
+    private readonly WorldBackupService _worldBackupService = new();
+    private WorldInfo? _backupDialogWorld;
     private CancellationTokenSource? _modUpdateCts;
     private ObsMCLauncher.Core.Services.Minecraft.InstalledVersion? _version;
     private string _versionPath = string.Empty;
@@ -207,6 +210,25 @@ public partial class InstanceViewModel : ViewModelBase
     }
 
     public bool HasModUpdates => ModUpdateCount > 0;
+
+    // ===== 存档备份与还原 =====
+
+    [ObservableProperty]
+    private bool _isWorldOperationRunning;
+
+    [ObservableProperty]
+    private string _worldBackupsDialogTitle = "存档备份";
+
+    [ObservableProperty]
+    private string _worldBackupsDialogHint = string.Empty;
+
+    [ObservableProperty]
+    private bool _worldBackupsEmpty;
+
+    public ObservableCollection<WorldBackupItem> WorldBackups { get; } = new();
+
+    /// <summary>请求打开存档备份弹窗（由视图订阅并显示 ContentDialog）。</summary>
+    public event Action? WorldBackupsRequested;
 
     partial void OnIsCheckingModUpdatesChanged(bool value) => OnPropertyChanged(nameof(CheckModUpdatesButtonText));
 
@@ -431,37 +453,74 @@ public partial class InstanceViewModel : ViewModelBase
 
     private void CollectWorlds(LoadData data)
     {
-        var savesDir = Path.Combine(data.GameDir, "saves");
-        if (Directory.Exists(savesDir))
+        data.Worlds = ScanWorlds(Path.Combine(data.GameDir, "saves"), data.VersionId);
+    }
+
+    /// <summary>扫描 saves 目录里的存档文件夹（含备份数量）。</summary>
+    private List<WorldInfo> ScanWorlds(string savesDir, string versionId)
+    {
+        var worlds = new List<WorldInfo>();
+        if (!Directory.Exists(savesDir)) return worlds;
+
+        foreach (var dir in Directory.GetDirectories(savesDir))
         {
-            foreach (var dir in Directory.GetDirectories(savesDir))
+            try
             {
-                try
+                var levelDat = Path.Combine(dir, "level.dat");
+                if (!File.Exists(levelDat)) continue;
+
+                var name = Path.GetFileName(dir);
+                var info = new WorldInfo
                 {
-                    var levelDat = Path.Combine(dir, "level.dat");
-                    if (File.Exists(levelDat))
-                    {
-                        var info = new WorldInfo
-                        {
-                            Name = Path.GetFileName(dir),
-                            Path = dir,
-                            CreationTime = Directory.GetCreationTime(dir),
-                            LastModified = Directory.GetLastWriteTime(dir),
-                            GameVersion = Core.Services.NbtReader.ReadWorldVersionFromLevelDat(levelDat),
-                            WorldSizeBytes = CalculateDirectorySize(dir)
-                        };
+                    Name = name,
+                    Path = dir,
+                    CreationTime = Directory.GetCreationTime(dir),
+                    LastModified = Directory.GetLastWriteTime(dir),
+                    GameVersion = NbtReader.ReadWorldVersionFromLevelDat(levelDat),
+                    WorldSizeBytes = CalculateDirectorySize(dir),
+                    BackupCount = _worldBackupService.GetBackups(versionId, name).Count
+                };
 
-                        // 存档图标
-                        var iconFile = Path.Combine(dir, "icon.png");
-                        if (File.Exists(iconFile))
-                            info.IconPath = iconFile;
+                // 存档图标
+                var iconFile = Path.Combine(dir, "icon.png");
+                if (File.Exists(iconFile))
+                    info.IconPath = iconFile;
 
-                        data.Worlds.Add(info);
-                    }
-                }
-                catch { }
+                worlds.Add(info);
+            }
+            catch { }
+        }
+
+        return worlds;
+    }
+
+    /// <summary>重新扫描存档列表（导入存档后刷新用）。</summary>
+    private async Task RefreshWorldsAsync()
+    {
+        if (_version == null) return;
+        var savesDir = Path.Combine(GetGameDirectory(), "saves");
+        var versionId = _version.Id;
+        var worlds = await Task.Run(() => ScanWorlds(savesDir, versionId));
+        await Dispatcher.UIThread.InvokeAsync(() => ApplyWorlds(worlds));
+    }
+
+    /// <summary>原地刷新单个存档的大小、修改时间与备份数量（备份 / 还原 / 删除备份后调用）。</summary>
+    private void RefreshWorldInPlace(WorldInfo world)
+    {
+        try
+        {
+            if (Directory.Exists(world.Path))
+            {
+                world.LastModified = Directory.GetLastWriteTime(world.Path);
+                world.WorldSizeBytes = CalculateDirectorySize(world.Path);
+                var iconFile = Path.Combine(world.Path, "icon.png");
+                world.IconPath = File.Exists(iconFile) ? iconFile : null;
             }
         }
+        catch { }
+
+        if (_version != null)
+            world.BackupCount = _worldBackupService.GetBackups(_version.Id, world.Name).Count;
     }
 
     /// <summary>
@@ -640,6 +699,231 @@ public partial class InstanceViewModel : ViewModelBase
         {
             _notificationService.Show("删除失败", ex.Message, NotificationType.Error);
         }
+    }
+
+    // ==================== 存档备份与还原 ====================
+
+    [RelayCommand]
+    private async Task BackupWorldAsync(WorldInfo? world)
+    {
+        if (world == null) return;
+        if (await RunBackupWorldAsync(world) && ReferenceEquals(_backupDialogWorld, world))
+            ReloadWorldBackupDialog(world);
+    }
+
+    [RelayCommand]
+    private void OpenWorldBackups(WorldInfo? world)
+    {
+        if (world == null || _version == null) return;
+        _backupDialogWorld = world;
+        ReloadWorldBackupDialog(world);
+        WorldBackupsRequested?.Invoke();
+    }
+
+    [RelayCommand]
+    private async Task BackupWorldFromDialogAsync()
+    {
+        var world = _backupDialogWorld;
+        if (world == null) return;
+        await RunBackupWorldAsync(world);
+        if (ReferenceEquals(_backupDialogWorld, world))
+            ReloadWorldBackupDialog(world);
+    }
+
+    [RelayCommand]
+    private async Task RestoreWorldBackupAsync(WorldBackupItem? item)
+    {
+        if (item == null || _backupDialogWorld == null || _version == null || IsWorldOperationRunning) return;
+
+        var world = _backupDialogWorld;
+        var versionId = _version.Id;
+        var savesDir = Path.Combine(GetGameDirectory(), "saves");
+
+        IsWorldOperationRunning = true;
+        try
+        {
+            var result = await _worldBackupService.RestoreAsync(versionId, world.Name, savesDir, item.Info.FilePath);
+            PluginContext.TriggerGlobalEvent(
+                IPluginContext.EventNames.WorldBackupRestored,
+                PluginWorldBackupMapper.ToRestoredEvent(versionId, world.Name, item.Info.FileName, result));
+
+            if (result.Success)
+            {
+                RefreshWorldInPlace(world);
+                ReloadWorldBackupDialog(world);
+                _notificationService.Show("还原完成",
+                    $"“{world.Name}” 已还原到 {item.CreatedAt:yyyy-MM-dd HH:mm:ss} 的备份", NotificationType.Success, 3);
+            }
+            else
+            {
+                _notificationService.Show("还原失败", result.ErrorMessage ?? "请稍后重试", NotificationType.Error, 4);
+            }
+        }
+        catch (Exception ex)
+        {
+            _notificationService.Show("还原失败", ex.Message, NotificationType.Error, 4);
+        }
+        finally
+        {
+            IsWorldOperationRunning = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ExportWorldBackupAsync(WorldBackupItem? item)
+    {
+        if (item == null || IsWorldOperationRunning) return;
+
+        try
+        {
+            var storageProvider = (Avalonia.Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow?.StorageProvider;
+            if (storageProvider == null) return;
+
+            var file = await storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "导出存档备份",
+                DefaultExtension = ".zip",
+                SuggestedFileName = item.FileName,
+                FileTypeChoices = new[] { new FilePickerFileType("Zip 压缩包") { Patterns = new[] { "*.zip" } } }
+            });
+            if (file == null) return;
+
+            var result = await _worldBackupService.ExportBackupAsync(item.Info.FilePath, file.Path.LocalPath);
+            if (result.Success)
+                _notificationService.Show("导出成功", $"备份已导出到 {file.Name}", NotificationType.Success, 3);
+            else
+                _notificationService.Show("导出失败", result.ErrorMessage ?? "请稍后重试", NotificationType.Error, 4);
+        }
+        catch (Exception ex)
+        {
+            _notificationService.Show("导出失败", ex.Message, NotificationType.Error);
+        }
+    }
+
+    [RelayCommand]
+    private void RequestDeleteWorldBackup(WorldBackupItem? item)
+    {
+        if (item != null) item.IsConfirmingDelete = true;
+    }
+
+    [RelayCommand]
+    private void CancelDeleteWorldBackup(WorldBackupItem? item)
+    {
+        if (item != null) item.IsConfirmingDelete = false;
+    }
+
+    [RelayCommand]
+    private void DeleteWorldBackup(WorldBackupItem? item)
+    {
+        if (item == null || _backupDialogWorld == null || IsWorldOperationRunning) return;
+
+        var world = _backupDialogWorld;
+        var result = _worldBackupService.DeleteBackup(item.Info.FilePath);
+        if (result.Success)
+        {
+            RefreshWorldInPlace(world);
+            ReloadWorldBackupDialog(world);
+            _notificationService.Show("已删除备份", $"已删除 {item.Info.FileName}", NotificationType.Success, 2);
+        }
+        else
+        {
+            item.IsConfirmingDelete = false;
+            _notificationService.Show("删除失败", result.ErrorMessage ?? "请稍后重试", NotificationType.Error, 4);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ImportWorldAsync()
+    {
+        if (_version == null || IsWorldOperationRunning) return;
+
+        try
+        {
+            var storageProvider = (Avalonia.Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow?.StorageProvider;
+            if (storageProvider == null) return;
+
+            var files = await storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "导入存档（选择 zip 压缩包）",
+                AllowMultiple = false,
+                FileTypeFilter = new[] { new FilePickerFileType("Zip 压缩包") { Patterns = new[] { "*.zip" } } }
+            });
+            var file = files.FirstOrDefault();
+            if (file == null) return;
+
+            IsWorldOperationRunning = true;
+            var savesDir = Path.Combine(GetGameDirectory(), "saves");
+            var result = await _worldBackupService.ImportWorldAsync(file.Path.LocalPath, savesDir);
+
+            if (result.Success)
+            {
+                await RefreshWorldsAsync();
+                _notificationService.Show("导入成功", $"已导入为存档“{result.WorldName}”", NotificationType.Success, 3);
+            }
+            else
+            {
+                _notificationService.Show("导入失败", result.ErrorMessage ?? "请检查压缩包内容", NotificationType.Error, 4);
+            }
+        }
+        catch (Exception ex)
+        {
+            _notificationService.Show("导入失败", ex.Message, NotificationType.Error);
+        }
+        finally
+        {
+            IsWorldOperationRunning = false;
+        }
+    }
+
+    private async Task<bool> RunBackupWorldAsync(WorldInfo world)
+    {
+        if (_version == null || IsWorldOperationRunning) return false;
+
+        var versionId = _version.Id;
+        IsWorldOperationRunning = true;
+        try
+        {
+            var result = await _worldBackupService.CreateBackupAsync(versionId, world.Name, world.Path);
+            PluginContext.TriggerGlobalEvent(
+                IPluginContext.EventNames.WorldBackupCreated,
+                PluginWorldBackupMapper.ToCreatedEvent(versionId, world.Name, result));
+
+            if (result.Success)
+            {
+                RefreshWorldInPlace(world);
+                _notificationService.Show("备份完成",
+                    $"“{world.Name}” 已备份（{result.Backup?.SizeDisplay ?? "0 B"}）", NotificationType.Success, 3);
+                return true;
+            }
+
+            _notificationService.Show("备份失败", result.ErrorMessage ?? "请稍后重试", NotificationType.Error, 4);
+            return false;
+        }
+        catch (Exception ex)
+        {
+            _notificationService.Show("备份失败", ex.Message, NotificationType.Error, 4);
+            return false;
+        }
+        finally
+        {
+            IsWorldOperationRunning = false;
+        }
+    }
+
+    private void ReloadWorldBackupDialog(WorldInfo world)
+    {
+        WorldBackups.Clear();
+        if (_version != null)
+        {
+            foreach (var backup in _worldBackupService.GetBackups(_version.Id, world.Name))
+                WorldBackups.Add(new WorldBackupItem(backup));
+        }
+
+        WorldBackupsEmpty = WorldBackups.Count == 0;
+        WorldBackupsDialogTitle = $"存档备份 · {world.Name}";
+        WorldBackupsDialogHint = WorldBackups.Count == 0
+            ? $"还没有备份。点「立即备份」创建第一份；每个存档保留最近 {WorldBackupService.KeepBackupCount} 份。"
+            : $"共 {WorldBackups.Count} 份备份，每个存档保留最近 {WorldBackupService.KeepBackupCount} 份；还原前会自动备份当前存档。";
     }
 
     [RelayCommand]
@@ -1829,15 +2113,80 @@ public partial class InstanceViewModel : ViewModelBase
     }
 }
 
-public class WorldInfo
+public class WorldInfo : ObservableObject
 {
-    public string Name { get; set; } = string.Empty;
-    public string Path { get; set; } = string.Empty;
-    public DateTime CreationTime { get; set; }
-    public DateTime LastModified { get; set; }
-    public string GameVersion { get; set; } = "";
-    public long WorldSizeBytes { get; set; }
-    public string? IconPath { get; set; }
+    private string _name = string.Empty;
+    private string _path = string.Empty;
+    private DateTime _creationTime;
+    private DateTime _lastModified;
+    private string _gameVersion = "";
+    private long _worldSizeBytes;
+    private string? _iconPath;
+    private int _backupCount;
+
+    public string Name
+    {
+        get => _name;
+        set => SetProperty(ref _name, value);
+    }
+
+    public string Path
+    {
+        get => _path;
+        set => SetProperty(ref _path, value);
+    }
+
+    public DateTime CreationTime
+    {
+        get => _creationTime;
+        set => SetProperty(ref _creationTime, value);
+    }
+
+    public DateTime LastModified
+    {
+        get => _lastModified;
+        set => SetProperty(ref _lastModified, value);
+    }
+
+    public string GameVersion
+    {
+        get => _gameVersion;
+        set => SetProperty(ref _gameVersion, value);
+    }
+
+    public long WorldSizeBytes
+    {
+        get => _worldSizeBytes;
+        set
+        {
+            if (SetProperty(ref _worldSizeBytes, value))
+                OnPropertyChanged(nameof(WorldSizeDisplay));
+        }
+    }
+
+    public string? IconPath
+    {
+        get => _iconPath;
+        set => SetProperty(ref _iconPath, value);
+    }
+
+    /// <summary>该存档已有的备份份数。</summary>
+    public int BackupCount
+    {
+        get => _backupCount;
+        set
+        {
+            if (SetProperty(ref _backupCount, value))
+            {
+                OnPropertyChanged(nameof(HasBackups));
+                OnPropertyChanged(nameof(BackupSummary));
+            }
+        }
+    }
+
+    public bool HasBackups => _backupCount > 0;
+
+    public string BackupSummary => $"{_backupCount} 份备份";
 
     public string WorldSizeDisplay => WorldSizeBytes switch
     {
@@ -1846,6 +2195,27 @@ public class WorldInfo
         < 1024 * 1024 * 1024 => $"{WorldSizeBytes / (1024.0 * 1024):F1} MB",
         _ => $"{WorldSizeBytes / (1024.0 * 1024 * 1024):F2} GB"
     };
+}
+
+/// <summary>存档备份弹窗里的一行。</summary>
+public partial class WorldBackupItem : ObservableObject
+{
+    public WorldBackupInfo Info { get; }
+
+    public WorldBackupItem(WorldBackupInfo info)
+    {
+        Info = info;
+    }
+
+    public string FileName => Info.FileName;
+
+    public DateTime CreatedAt => Info.CreatedAt;
+
+    public string SizeDisplay => Info.SizeDisplay;
+
+    /// <summary>是否处于"再次点击确认删除"状态。</summary>
+    [ObservableProperty]
+    private bool _isConfirmingDelete;
 }
 
 public class ModInfo : ObservableObject

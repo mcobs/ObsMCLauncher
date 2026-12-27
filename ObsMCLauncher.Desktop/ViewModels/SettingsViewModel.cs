@@ -140,6 +140,7 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(SkipSslValidation)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(EnableFileHashVerification)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(CloseAfterLaunch)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(AutoBackupWorldsOnExit)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(GameDirectoryLocation)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(CustomGameDirectory)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsCustomGameDirectory)));
@@ -1587,6 +1588,21 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
             {
                 _config.CloseAfterLaunch = value;
                 OnPropertyChanged(new PropertyChangedEventArgs(nameof(CloseAfterLaunch)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(AutoBackupWorldsOnExit)));
+                AutoSave();
+            }
+        }
+    }
+
+    public bool AutoBackupWorldsOnExit
+    {
+        get => _config.AutoBackupWorldsOnExit;
+        set
+        {
+            if (_config.AutoBackupWorldsOnExit != value)
+            {
+                _config.AutoBackupWorldsOnExit = value;
+                OnPropertyChanged(new PropertyChangedEventArgs(nameof(AutoBackupWorldsOnExit)));
                 AutoSave();
             }
         }
@@ -2059,6 +2075,7 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(SkipSslValidation)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(EnableFileHashVerification)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(CloseAfterLaunch)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(AutoBackupWorldsOnExit)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(GameDirectoryLocation)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(CustomGameDirectory)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsCustomGameDirectory)));

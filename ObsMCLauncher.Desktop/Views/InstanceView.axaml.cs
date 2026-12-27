@@ -18,12 +18,24 @@ public partial class InstanceView : UserControl
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
         if (_currentVm != null)
+        {
             _currentVm.GroupManagerRequested -= OnGroupManagerRequested;
+            _currentVm.WorldBackupsRequested -= OnWorldBackupsRequested;
+        }
 
         _currentVm = DataContext as InstanceViewModel;
 
         if (_currentVm != null)
+        {
             _currentVm.GroupManagerRequested += OnGroupManagerRequested;
+            _currentVm.WorldBackupsRequested += OnWorldBackupsRequested;
+        }
+    }
+
+    private async void OnWorldBackupsRequested()
+    {
+        WorldBackupsDialog.DataContext = DataContext;
+        await WorldBackupsDialog.ShowReusedAsync();
     }
 
     private async void OnGroupManagerRequested()

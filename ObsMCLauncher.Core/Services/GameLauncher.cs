@@ -448,6 +448,8 @@ public class GameLauncher
                     MarkGameStopped();
                     await FireGameExitHooksAsync(versionId, actualMcVersion, config.GameDirectory, actualJavaPath, code, launchStartedAt);
                     onGameExit?.Invoke(code);
+                    // 退出后自动备份（设置开启时）；放到后台，不拖慢退出钩子与崩溃提示
+                    _ = TryAutoBackupWorldsAfterExitAsync(versionId, launchStartedAt);
                 }
 
                 if (onGameExit != null)
@@ -529,6 +531,42 @@ public class GameLauncher
                 : Crash.GameCrashDetector.FindNewestReport(versionId, launchStartedAt)?.FullPath
         });
         PluginContext.TriggerGlobalEvent(IPluginContext.EventNames.GameClosed, exitCode);
+    }
+
+    /// <summary>
+    /// 游戏退出后，如果设置里开启了「退出游戏后自动备份存档」，只备份本次有改动的存档，
+    /// 并广播 <see cref="IPluginContext.EventNames.WorldBackupCreated"/>。失败只记日志。
+    /// </summary>
+    private static async Task TryAutoBackupWorldsAfterExitAsync(string versionId, DateTime launchStartedAt)
+    {
+        try
+        {
+            var config = LauncherConfig.Load();
+            if (!config.AutoBackupWorldsOnExit) return;
+
+            var savesDir = Path.Combine(config.GetRunDirectory(versionId), "saves");
+            if (!Directory.Exists(savesDir)) return;
+
+            var service = new WorldBackup.WorldBackupService();
+            var results = await service
+                .BackupChangedWorldsAsync(versionId, savesDir, launchStartedAt.ToUniversalTime())
+                .ConfigureAwait(false);
+
+            foreach (var result in results)
+            {
+                var worldName = result.WorldName ?? "";
+                PluginContext.TriggerGlobalEvent(
+                    IPluginContext.EventNames.WorldBackupCreated,
+                    PluginWorldBackupMapper.ToCreatedEvent(versionId, worldName, result));
+            }
+
+            if (results.Count > 0)
+                DebugLogger.Info("WorldBackup", $"退出游戏后自动备份存档：尝试 {results.Count} 个，成功 {results.Count(r => r.Success)} 个");
+        }
+        catch (Exception ex)
+        {
+            DebugLogger.Warn("WorldBackup", $"退出游戏后自动备份存档失败: {ex.Message}");
+        }
     }
 
     private static void TryKillGameProcess(Process? process)

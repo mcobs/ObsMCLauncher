@@ -5,6 +5,8 @@
 ### 新增
 - 【实例】资源管理的 Mod 列表新增「检查更新 / 全部更新」：按 Modrinth（优先）与 CurseForge（兜底）匹配新版本，自动适配当前游戏版本与加载器，可选包含测试版；更新前备份旧文件、校验下载，失败自动恢复；禁用的 Mod 更新后保持禁用
 - 【插件】新增 Mod 更新 API：`CheckModUpdatesAsync` / `UpdateModAsync` 与 `ModUpdatesChecked` / `ModUpdated` 事件（插件 API 版本 `1.2.0`）
+- 【实例】资源管理的存档列表新增「备份 / 备份记录 / 导入存档」：可立即备份、列出历史备份并还原（还原前自动备份当前存档，游戏运行中不可用）、导出 zip、二次确认删除、导入含 `level.dat` 的 zip；备份存于 `OMCL/backup/saves/<实例名>/<存档名>/`，每个存档保留最近 5 份；「设置 → 游戏」新增「退出游戏后自动备份存档」（默认关闭，只备份本次有改动的存档）
+- 【插件】新增存档备份 API：`GetWorldBackups` / `BackupWorldAsync` / `RestoreWorldBackupAsync` 与 `WorldBackupCreated` / `WorldBackupRestored` 事件（插件 API 版本 `1.2.0`）
 
 ## [v1.1.3] - 2026-12-27
 

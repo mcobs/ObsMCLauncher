@@ -72,6 +72,19 @@ public interface IPluginContext
         /// 事件数据为 <see cref="PluginModUpdatedEventArgs"/>；批量更新时每个 Mod 各触发一次。
         /// </summary>
         public const string ModUpdated = "ModUpdated";
+
+        /// <summary>
+        /// 一个存档备份完成（成功或失败都会触发）。
+        /// 事件数据为 <see cref="PluginWorldBackupCreatedEventArgs"/>。
+        /// 界面操作、插件调用 <see cref="BackupWorldAsync"/> 以及开启自动备份后的退出游戏备份都会触发。
+        /// </summary>
+        public const string WorldBackupCreated = "WorldBackupCreated";
+
+        /// <summary>
+        /// 一个存档从备份还原结束（成功或失败都会触发）。
+        /// 事件数据为 <see cref="PluginWorldBackupRestoredEventArgs"/>。
+        /// </summary>
+        public const string WorldBackupRestored = "WorldBackupRestored";
     }
 
     /// <summary>
@@ -519,5 +532,36 @@ public interface IPluginContext
     Task<PluginModUpdateResult?> UpdateModAsync(
         string fileName,
         bool includePrerelease = false,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 列出选中版本某个存档的全部备份（按时间倒序，只读快照）。
+    /// 备份位于 <c>OMCL/backup/saves/&lt;版本名&gt;/&lt;存档名&gt;/*.zip</c>，每个存档保留最近 5 份。
+    /// </summary>
+    /// <param name="worldName">存档文件夹名（与 <see cref="GetWorlds"/> 的 Name 一致）</param>
+    /// <returns>备份列表；未选中版本或没有备份时返回空列表</returns>
+    IReadOnlyList<PluginWorldBackupInfo> GetWorldBackups(string worldName);
+
+    /// <summary>
+    /// 为选中版本的指定存档创建一份备份。完成（无论成功失败）会广播
+    /// <see cref="EventNames.WorldBackupCreated"/> 事件。
+    /// </summary>
+    /// <param name="worldName">存档文件夹名（与 <see cref="GetWorlds"/> 的 Name 一致）</param>
+    /// <returns>操作结果；未选中版本或存档不存在时返回 null</returns>
+    Task<PluginWorldBackupResult?> BackupWorldAsync(
+        string worldName,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 用指定备份还原选中版本的某个存档：先自动把当前存档备份一份，再替换为备份内容。
+    /// 游戏正在运行时会失败（<see cref="PluginWorldBackupResult.ErrorMessage"/> 说明原因）。
+    /// 完成（无论成功失败）会广播 <see cref="EventNames.WorldBackupRestored"/> 事件。
+    /// </summary>
+    /// <param name="worldName">存档文件夹名</param>
+    /// <param name="backupFileName">备份文件名（来自 <see cref="GetWorldBackups"/> 的 FileName，不含路径）</param>
+    /// <returns>操作结果；未选中版本或找不到该备份时返回 null</returns>
+    Task<PluginWorldBackupResult?> RestoreWorldBackupAsync(
+        string worldName,
+        string backupFileName,
         CancellationToken cancellationToken = default);
 }

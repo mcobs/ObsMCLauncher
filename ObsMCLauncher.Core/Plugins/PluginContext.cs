@@ -12,6 +12,7 @@ using ObsMCLauncher.Core.Models;
 using ObsMCLauncher.Core.Plugins.Events;
 using ObsMCLauncher.Core.Services.Crash;
 using ObsMCLauncher.Core.Services.ModUpdate;
+using ObsMCLauncher.Core.Services.WorldBackup;
 using ObsMCLauncher.Core.Utils;
 
 namespace ObsMCLauncher.Core.Plugins;
@@ -873,6 +874,102 @@ public class PluginContext : IPluginContext
         return result;
     }
 
+    // ==================== 存档备份 API ====================
+
+    public IReadOnlyList<PluginWorldBackupInfo> GetWorldBackups(string worldName)
+    {
+        try
+        {
+            var (version, _) = ResolveSelectedVersionContext();
+            if (version == null || string.IsNullOrWhiteSpace(worldName)) return Array.Empty<PluginWorldBackupInfo>();
+
+            return WorldBackupServiceFactory()
+                .GetBackups(version.VersionId, worldName)
+                .Select(PluginWorldBackupMapper.ToPlugin)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            DebugLogger.Error("PluginContext", $"插件 {_pluginId} 获取存档备份列表失败: {ex.Message}");
+            return Array.Empty<PluginWorldBackupInfo>();
+        }
+    }
+
+    public async Task<PluginWorldBackupResult?> BackupWorldAsync(
+        string worldName,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(worldName)) return null;
+
+            var (version, runDir) = ResolveSelectedVersionContext();
+            if (version == null) return null;
+
+            var worldPath = Path.Combine(runDir, "saves", worldName);
+            if (!Directory.Exists(worldPath) || !File.Exists(Path.Combine(worldPath, "level.dat")))
+                return null;
+
+            var result = await WorldBackupServiceFactory()
+                .CreateBackupAsync(version.VersionId, worldName, worldPath, cancellationToken)
+                .ConfigureAwait(false);
+
+            TriggerGlobalEvent(IPluginContext.EventNames.WorldBackupCreated,
+                PluginWorldBackupMapper.ToCreatedEvent(version.VersionId, worldName, result));
+
+            return PluginWorldBackupMapper.ToResult(result);
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        catch (Exception ex)
+        {
+            DebugLogger.Error("PluginContext", $"插件 {_pluginId} 备份存档失败: {ex.Message}");
+            return null;
+        }
+    }
+
+    public async Task<PluginWorldBackupResult?> RestoreWorldBackupAsync(
+        string worldName,
+        string backupFileName,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(worldName) || string.IsNullOrWhiteSpace(backupFileName)) return null;
+            // 只接受纯文件名，不允许带路径
+            if (backupFileName.IndexOfAny(new[] { '/', '\\' }) >= 0) return null;
+
+            var (version, runDir) = ResolveSelectedVersionContext();
+            if (version == null) return null;
+
+            var service = WorldBackupServiceFactory();
+            var backup = service.GetBackups(version.VersionId, worldName)
+                .FirstOrDefault(b => string.Equals(b.FileName, backupFileName, StringComparison.OrdinalIgnoreCase));
+            if (backup == null) return null;
+
+            var savesDir = Path.Combine(runDir, "saves");
+            var result = await service
+                .RestoreAsync(version.VersionId, worldName, savesDir, backup.FilePath, backupCurrent: true, cancellationToken)
+                .ConfigureAwait(false);
+
+            TriggerGlobalEvent(IPluginContext.EventNames.WorldBackupRestored,
+                PluginWorldBackupMapper.ToRestoredEvent(version.VersionId, worldName, backup.FileName, result));
+
+            return PluginWorldBackupMapper.ToResult(result);
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        catch (Exception ex)
+        {
+            DebugLogger.Error("PluginContext", $"插件 {_pluginId} 还原存档备份失败: {ex.Message}");
+            return null;
+        }
+    }
+
     /// <summary>
     /// 取该实例真正的 Minecraft 版本与加载器：版本 JSON 的 id 对 Fabric / Forge 衍生版本
     /// 可能是加载器自己的名字，用整合包导出同款解析器兜底。
@@ -1039,6 +1136,9 @@ public class PluginContext : IPluginContext
 
     /// <summary>Mod 更新服务工厂（测试可注入使用假查询实现的 <see cref="ModUpdateService"/>）</summary>
     internal static Func<ModUpdateService> ModUpdateServiceFactory { get; set; } = () => new ModUpdateService();
+
+    /// <summary>存档备份服务工厂（测试可注入指向临时备份目录的 <see cref="WorldBackupService"/>）</summary>
+    internal static Func<WorldBackupService> WorldBackupServiceFactory { get; set; } = () => new WorldBackupService();
 
     public IReadOnlyList<PluginCrashReportInfo> GetCrashReports(string? versionId = null)
     {

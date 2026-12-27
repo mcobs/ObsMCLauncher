@@ -9,6 +9,8 @@
 ### 新增
 - 【实例】资源管理的 Mod 列表新增「检查更新 / 全部更新」：按 SHA-1 反查 Modrinth（优先）、按指纹反查 CurseForge（兜底），再按实例的 Minecraft 版本与加载器挑选最新的兼容版本；默认只看正式版，可勾选「包含测试版」；有更新时在行内显示「可更新」标签、`当前版本 → 新版本`、更新说明与来源链接，支持单个更新与全部更新（可取消）；更新前把旧文件备份到 `OMCL/backup/mods/<实例名>/<时间戳>/`（每个实例保留最近 5 份），下载后校验 SHA-1，写入失败自动恢复旧文件；禁用的 Mod 更新后仍保持禁用，作者禁止第三方下载的标为「需手动更新」并给出页面链接，Modrinth / CurseForge 都查不到的标为「未收录」且不改动文件
 - 【插件】新增 Mod 更新 API（插件 API 版本 `1.2.0`）：`CheckModUpdatesAsync` 检查选中版本的 Mod 更新并返回可更新项，`UpdateModAsync` 检查并更新指定 Mod（旧文件自动备份、失败自动恢复）；新增 `ModUpdatesChecked`（检查完成，负载 `PluginModUpdatesCheckedEventArgs`）与 `ModUpdated`（单个 Mod 更新结束，负载 `PluginModUpdatedEventArgs`）事件，界面上的检查与批量更新同样会广播这两个事件
+- 【实例】资源管理的存档列表新增备份与还原：行内「备份」把存档打包成 zip 存到 `OMCL/backup/saves/<实例名>/<存档名>/<时间戳>.zip`（跳过 `session.lock`，每个存档保留最近 5 份），行内「备份记录」弹窗按时间列出备份，可还原（还原前自动把当前存档再备份一份；游戏运行中不可用）、导出为 zip、二次确认删除；列表顶部新增「导入存档」，接受根目录含 `level.dat` 或套一层文件夹的 zip，同名时自动改名为 `xxx-2` 而不是覆盖，解压经安全校验防止路径穿越；「设置 → 游戏 → 启动选项」新增「退出游戏后自动备份存档」（默认关闭，只备份本次游戏中有改动的存档，需要启动器在游戏退出时仍在运行）
+- 【插件】新增存档备份 API（插件 API 版本 `1.2.0`）：`GetWorldBackups` 列出选中版本某个存档的全部备份，`BackupWorldAsync` 创建备份，`RestoreWorldBackupAsync` 用指定备份还原（先自动备份当前存档，游戏运行中会失败）；新增 `WorldBackupCreated`（备份完成，负载 `PluginWorldBackupCreatedEventArgs`）与 `WorldBackupRestored`（还原结束，负载 `PluginWorldBackupRestoredEventArgs`）事件，手动备份、还原与退出游戏后的自动备份都会触发
 
 ## [v1.1.3] - 2026-12-27
 

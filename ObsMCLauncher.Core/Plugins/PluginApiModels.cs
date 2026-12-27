@@ -515,3 +515,67 @@ public class PluginModUpdateResult
 
     public string? ErrorMessage { get; set; }
 }
+
+/// <summary>选中版本某个存档的一份备份（<c>OMCL/backup/saves/&lt;实例&gt;/&lt;存档&gt;/*.zip</c>）。</summary>
+public class PluginWorldBackupInfo
+{
+    /// <summary>备份文件名（不含目录），还原时传给 RestoreWorldBackupAsync</summary>
+    public string FileName { get; set; } = string.Empty;
+
+    public string FilePath { get; set; } = string.Empty;
+
+    public string VersionId { get; set; } = string.Empty;
+
+    public string WorldName { get; set; } = string.Empty;
+
+    public DateTime CreatedAt { get; set; }
+
+    public long SizeBytes { get; set; }
+}
+
+/// <summary>存档备份相关 API 的统一返回值。</summary>
+public class PluginWorldBackupResult
+{
+    public bool Success { get; set; }
+
+    public string? ErrorMessage { get; set; }
+
+    public string WorldName { get; set; } = string.Empty;
+
+    /// <summary>备份操作生成的那份备份；其它操作通常为 null</summary>
+    public PluginWorldBackupInfo? Backup { get; set; }
+}
+
+/// <summary><c>WorldBackupCreated</c> 事件负载：一个存档备份完成（成功或失败）。</summary>
+public class PluginWorldBackupCreatedEventArgs
+{
+    public string VersionId { get; set; } = string.Empty;
+
+    public string WorldName { get; set; } = string.Empty;
+
+    public string BackupFileName { get; set; } = string.Empty;
+
+    public string BackupPath { get; set; } = string.Empty;
+
+    public long SizeBytes { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+
+    public bool Success { get; set; }
+
+    public string? ErrorMessage { get; set; }
+}
+
+/// <summary><c>WorldBackupRestored</c> 事件负载：一个存档从备份还原结束（成功或失败）。</summary>
+public class PluginWorldBackupRestoredEventArgs
+{
+    public string VersionId { get; set; } = string.Empty;
+
+    public string WorldName { get; set; } = string.Empty;
+
+    public string BackupFileName { get; set; } = string.Empty;
+
+    public bool Success { get; set; }
+
+    public string? ErrorMessage { get; set; }
+}

@@ -29,6 +29,7 @@
   - [7. 崩溃系统](#7-崩溃系统)
   - [8. 日志与配置](#8-日志与配置)
   - [9. Mod 更新](#9-mod-更新)
+  - [10. 存档备份](#10-存档备份)
 - [开发流程](#开发流程)
 - [测试插件](#测试插件)
 - [用户安装插件](#用户安装插件)
@@ -330,6 +331,13 @@ namespace ObsMCLauncher.Core.Plugins
             bool includePrerelease = false, CancellationToken cancellationToken = default);
         Task<PluginModUpdateResult?> UpdateModAsync(
             string fileName, bool includePrerelease = false, CancellationToken cancellationToken = default);
+
+        // 存档备份（见 10，均为 1.2.0+）
+        IReadOnlyList<PluginWorldBackupInfo> GetWorldBackups(string worldName);
+        Task<PluginWorldBackupResult?> BackupWorldAsync(
+            string worldName, CancellationToken cancellationToken = default);
+        Task<PluginWorldBackupResult?> RestoreWorldBackupAsync(
+            string worldName, string backupFileName, CancellationToken cancellationToken = default);
     }
 }
 ```
@@ -375,6 +383,8 @@ namespace ObsMCLauncher.Core.Plugins
 | 版本内容 | `GetShaderPacks` | 选中版本的光影包列表 | `1.1.2` | [8](#8-日志与配置) |
 | 版本内容 | `CheckModUpdatesAsync` / `UpdateModAsync` | 检查选中版本的 Mod 更新 / 更新指定 Mod | `1.2.0` | [9](#9-mod-更新) |
 | 事件 | `EventNames.ModUpdatesChecked` / `EventNames.ModUpdated` | Mod 更新检查完成 / 单个 Mod 更新结束 | `1.2.0` | [2](#2-事件系统) |
+| 存档 | `GetWorldBackups` / `BackupWorldAsync` / `RestoreWorldBackupAsync` | 列出 / 创建 / 还原选中版本的存档备份 | `1.2.0` | [10](#10-存档备份) |
+| 事件 | `EventNames.WorldBackupCreated` / `EventNames.WorldBackupRestored` | 存档备份完成 / 存档还原结束 | `1.2.0` | [2](#2-事件系统) |
 
 > 「引入版本」是该 API 可用的**最低插件 API 版本**：在更旧的启动器上，这些成员不存在，
 > 调用会抛 `MissingMethodException`。用 `Context.ApiVersion` 判断即可，例如
@@ -550,6 +560,8 @@ private void OnDownloadProgress(object? eventData)
 | `UiReady` | `EventNames.UiReady` | 主窗口已打开、首页已就绪（每个进程只触发一次） | `PluginUiReadyEventArgs`，见 [3.7](#37-界面就绪时机) | `1.1.1` |
 | `ModUpdatesChecked` | `EventNames.ModUpdatesChecked` | 选中版本的 Mod 更新检查完成 | `PluginModUpdatesCheckedEventArgs`，见 [9. Mod 更新](#9-mod-更新) | `1.2.0` |
 | `ModUpdated` | `EventNames.ModUpdated` | 单个 Mod 的更新流程结束（成功或失败） | `PluginModUpdatedEventArgs`，见 [9. Mod 更新](#9-mod-更新) | `1.2.0` |
+| `WorldBackupCreated` | `EventNames.WorldBackupCreated` | 一个存档备份完成（成功或失败；含退出游戏自动备份） | `PluginWorldBackupCreatedEventArgs`，见 [10. 存档备份](#10-存档备份) | `1.2.0` |
+| `WorldBackupRestored` | `EventNames.WorldBackupRestored` | 一个存档从备份还原结束（成功或失败） | `PluginWorldBackupRestoredEventArgs`，见 [10. 存档备份](#10-存档备份) | `1.2.0` |
 
 **VersionInstallingEventArgs** 属性：
 - `McVersion` - Minecraft 版本号
@@ -1844,6 +1856,119 @@ foreach (var update in updates.Take(3))
     var result = await context.UpdateModAsync(update.FileName);
     if (result is { Success: true })
         context.ShowNotification("Mod 已更新", $"{update.Name} → {result.NewVersion}", "success");
+}
+```
+
+---
+
+### 10. 存档备份
+
+> 引入版本：`1.2.0`
+
+选中版本的存档支持备份与还原。备份保存在 `OMCL/backup/saves/<版本名>/<存档名>/<时间戳>.zip`，每个存档保留最近 5 份；备份内容就是存档文件夹（跳过 `session.lock`），还原时要求压缩包里有 `level.dat`。
+
+#### 列出备份
+
+```csharp
+IReadOnlyList<PluginWorldBackupInfo> GetWorldBackups(string worldName);
+```
+
+按时间倒序返回；未选中版本或没有备份时返回空列表。`worldName` 就是 `GetWorlds()` 返回的 `Name`（存档文件夹名）。
+
+**PluginWorldBackupInfo 属性**：
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `FileName` | `string` | 备份文件名（不含目录）；还原时传给 `RestoreWorldBackupAsync` |
+| `FilePath` | `string` | 备份文件完整路径 |
+| `VersionId` | `string` | 所属实例版本名 |
+| `WorldName` | `string` | 存档文件夹名 |
+| `CreatedAt` | `DateTime` | 备份时间 |
+| `SizeBytes` | `long` | 备份文件大小 |
+
+#### 创建备份
+
+```csharp
+Task<PluginWorldBackupResult?> BackupWorldAsync(string worldName, CancellationToken cancellationToken = default);
+```
+
+- 未选中版本或存档不存在时返回 `null`（不广播事件）。
+- 有结果时无论成功失败都会广播 `WorldBackupCreated` 事件。
+- 与界面上的「备份」走同一套流程：超过 5 份自动清理最旧的；禁用的 `.omcl-*` 临时目录不会纳入。
+
+#### 用备份还原
+
+```csharp
+Task<PluginWorldBackupResult?> RestoreWorldBackupAsync(
+    string worldName,
+    string backupFileName,
+    CancellationToken cancellationToken = default);
+```
+
+- `backupFileName` 只能是 `GetWorldBackups` 返回的 `FileName`（不能带路径）；找不到时返回 `null`。
+- 还原前会自动把当前存档再备份一份（占用一次保留名额）；游戏正在运行时会失败，`ErrorMessage` 说明原因。
+- 无论成功失败都会广播 `WorldBackupRestored` 事件。
+- 会修改磁盘上的存档，请勿在 UI 线程调用。
+
+**PluginWorldBackupResult 属性**：
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `Success` | `bool` | 是否成功 |
+| `ErrorMessage` | `string?` | 失败原因 |
+| `WorldName` | `string` | 涉及的存档名 |
+| `Backup` | `PluginWorldBackupInfo?` | 创建备份成功时新生成的那份备份；其它情况为 null |
+
+#### 事件负载
+
+**WorldBackupCreated**（`PluginWorldBackupCreatedEventArgs`）：
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `VersionId` | `string` | 实例版本名 |
+| `WorldName` | `string` | 存档名 |
+| `BackupFileName` / `BackupPath` | `string` | 新备份的文件名 / 完整路径（失败时为空） |
+| `SizeBytes` | `long` | 备份大小（失败时为 0） |
+| `CreatedAt` | `DateTime` | 备份时间 |
+| `Success` | `bool` | 是否成功 |
+| `ErrorMessage` | `string?` | 失败原因 |
+
+**WorldBackupRestored**（`PluginWorldBackupRestoredEventArgs`）：
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `VersionId` | `string` | 实例版本名 |
+| `WorldName` | `string` | 存档名 |
+| `BackupFileName` | `string` | 被还原的备份文件名 |
+| `Success` | `bool` | 是否成功 |
+| `ErrorMessage` | `string?` | 失败原因 |
+
+> 设置里开启「退出游戏后自动备份存档」（默认关闭）后，退出游戏时对本次有改动的存档自动备份也会广播 `WorldBackupCreated`。
+
+#### 示例：备份并还原一个存档
+
+```csharp
+context.SubscribeEvent(IPluginContext.EventNames.WorldBackupRestored, data =>
+{
+    if (data is not PluginWorldBackupRestoredEventArgs e) return;
+    context.LogMessage(PluginLogLevel.Info,
+        e.Success ? $"{e.WorldName} 已还原到 {e.BackupFileName}" : $"还原失败：{e.ErrorMessage}");
+});
+
+var world = context.GetWorlds().FirstOrDefault(w => w.Name == "主生存档");
+if (world != null)
+{
+    var backup = await context.BackupWorldAsync(world.Name);
+    if (backup is { Success: true, Backup: not null })
+        context.LogMessage(PluginLogLevel.Info, $"已备份：{backup.Backup.FileName}");
+
+    var latest = context.GetWorldBackups(world.Name).FirstOrDefault();
+    if (latest != null)
+    {
+        var restored = await context.RestoreWorldBackupAsync(world.Name, latest.FileName);
+        context.LogMessage(PluginLogLevel.Info,
+            restored?.Success == true ? "还原成功" : restored?.ErrorMessage ?? "未找到备份");
+    }
 }
 ```
 

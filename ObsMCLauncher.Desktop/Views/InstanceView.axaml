@@ -534,14 +534,23 @@
                         <TextBlock Text="这个版本里的世界列表" FontSize="11"
                                    Foreground="{DynamicResource TextTertiaryBrush}"/>
                       </StackPanel>
-                      <Button Grid.Column="1" Classes="ghost" FontSize="12" Padding="12,5"
-                              VerticalAlignment="Center"
-                              Command="{Binding OpenSavesFolderCommand}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                          <Path Data="M20 6H12L10 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V8C22 6.9 21.1 6 20 6M20 18H4V8H20V18Z" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-                          <TextBlock Text="打开文件夹" VerticalAlignment="Center"/>
-                        </StackPanel>
-                      </Button>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button Classes="ghost" FontSize="12" Padding="12,5"
+                                Command="{Binding ImportWorldCommand}"
+                                ToolTip.Tip="选择 zip 压缩包导入为这个实例的新存档">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Path Data="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="导入存档" VerticalAlignment="Center"/>
+                          </StackPanel>
+                        </Button>
+                        <Button Classes="ghost" FontSize="12" Padding="12,5"
+                                Command="{Binding OpenSavesFolderCommand}">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Path Data="M20 6H12L10 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V8C22 6.9 21.1 6 20 6M20 18H4V8H20V18Z" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="打开文件夹" VerticalAlignment="Center"/>
+                          </StackPanel>
+                        </Button>
+                      </StackPanel>
                     </Grid>
 
                     <ItemsControl ItemsSource="{Binding Worlds}">
@@ -574,9 +583,22 @@
                                   <TextBlock Text="{Binding GameVersion, StringFormat='版本 {0}'}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
                                   <TextBlock Text="{Binding WorldSizeDisplay, StringFormat='大小 {0}'}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
                                   <TextBlock Text="{Binding LastModified, StringFormat='修改 {0:yyyy-MM-dd HH:mm}'}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                  <TextBlock Text="{Binding BackupSummary}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" IsVisible="{Binding HasBackups}"/>
                                 </StackPanel>
                               </StackPanel>
                               <StackPanel Grid.Column="2" Classes="resource-actions" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <Button Classes="ghost" FontSize="12" Padding="10,4"
+                                        Command="{Binding $parent[ItemsControl].((vm:InstanceViewModel)DataContext).BackupWorldCommand}"
+                                        CommandParameter="{Binding}"
+                                        ToolTip.Tip="立即把这个存档打包备份">
+                                  <TextBlock Text="备份" VerticalAlignment="Center"/>
+                                </Button>
+                                <Button Classes="ghost" FontSize="12" Padding="10,4"
+                                        Command="{Binding $parent[ItemsControl].((vm:InstanceViewModel)DataContext).OpenWorldBackupsCommand}"
+                                        CommandParameter="{Binding}"
+                                        ToolTip.Tip="查看 / 还原 / 导出 / 删除这个存档的备份">
+                                  <TextBlock Text="备份记录" VerticalAlignment="Center"/>
+                                </Button>
                                 <Button Classes="icon-ghost" Width="32" Height="32"
                                         Command="{Binding $parent[ItemsControl].((vm:InstanceViewModel)DataContext).DeleteWorldCommand}"
                                         CommandParameter="{Binding}" ToolTip.Tip="删除">
@@ -988,6 +1010,75 @@
           <Button Grid.Column="1" Content="创建" Margin="8,0,0,0" Padding="14,0"
                   Command="{Binding CreateGroupCommand}"/>
         </Grid>
+        </StackPanel>
+      </ui:ContentDialog>
+    </Panel>
+
+    <!-- 存档备份弹窗：列出某个存档的备份，可立即备份 / 还原 / 导出 / 删除 -->
+    <Panel IsVisible="False">
+      <ui:ContentDialog x:Name="WorldBackupsDialog"
+                        Title="{Binding WorldBackupsDialogTitle}"
+                        CloseButtonText="关闭">
+        <StackPanel Spacing="10" Width="460">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding WorldBackupsDialogHint}" FontSize="12"
+                       Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                       VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <Button Grid.Column="1" Classes="primary" FontSize="12" Padding="12,5" Content="立即备份"
+                    VerticalAlignment="Center"
+                    Command="{Binding BackupWorldFromDialogCommand}"/>
+          </Grid>
+
+          <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="300">
+            <StackPanel Spacing="8">
+              <ItemsControl ItemsSource="{Binding WorldBackups}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Background="{DynamicResource SurfaceBrush}"
+                            CornerRadius="8" Padding="12"
+                            BorderThickness="1" BorderBrush="{DynamicResource CardBorderBrush}">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding CreatedAt, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}"
+                                     FontSize="13" FontWeight="Medium"/>
+                          <TextBlock Text="{Binding SizeDisplay}" FontSize="11"
+                                     Foreground="{DynamicResource TextTertiaryBrush}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
+                                    IsVisible="{Binding !IsConfirmingDelete}">
+                          <Button Classes="ghost" FontSize="12" Padding="10,4" Content="还原"
+                                  ToolTip.Tip="会先自动备份当前存档，再替换为这份备份（游戏运行中不可用）"
+                                  Command="{Binding $parent[ItemsControl].((vm:InstanceViewModel)DataContext).RestoreWorldBackupCommand}"
+                                  CommandParameter="{Binding}"/>
+                          <Button Classes="ghost" FontSize="12" Padding="10,4" Content="导出"
+                                  ToolTip.Tip="把这份备份另存为 zip"
+                                  Command="{Binding $parent[ItemsControl].((vm:InstanceViewModel)DataContext).ExportWorldBackupCommand}"
+                                  CommandParameter="{Binding}"/>
+                          <Button Classes="ghost" FontSize="12" Padding="10,4" Content="删除"
+                                  Foreground="{DynamicResource DangerBrush}"
+                                  Command="{Binding $parent[ItemsControl].((vm:InstanceViewModel)DataContext).RequestDeleteWorldBackupCommand}"
+                                  CommandParameter="{Binding}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
+                                    IsVisible="{Binding IsConfirmingDelete}">
+                          <Button Classes="danger-ghost" FontSize="12" Padding="10,4" Content="确认删除"
+                                  Command="{Binding $parent[ItemsControl].((vm:InstanceViewModel)DataContext).DeleteWorldBackupCommand}"
+                                  CommandParameter="{Binding}"/>
+                          <Button Classes="ghost" FontSize="12" Padding="10,4" Content="取消"
+                                  Command="{Binding $parent[ItemsControl].((vm:InstanceViewModel)DataContext).CancelDeleteWorldBackupCommand}"
+                                  CommandParameter="{Binding}"/>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <TextBlock Text="还没有备份" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"
+                         HorizontalAlignment="Center" Margin="0,12"
+                         IsVisible="{Binding WorldBackupsEmpty}"/>
+            </StackPanel>
+          </ScrollViewer>
         </StackPanel>
       </ui:ContentDialog>
     </Panel>
