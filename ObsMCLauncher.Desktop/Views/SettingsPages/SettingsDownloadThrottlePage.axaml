@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ObsMCLauncher.Desktop.ViewModels"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             x:Class="ObsMCLauncher.Desktop.Views.SettingsPages.SettingsDownloadThrottlePage"
+             x:DataType="vm:SettingsViewModel">
+
+  <!-- 下载限速与重试设置页（挂在「下载」二级导航下） -->
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="12,16,12,24" Spacing="16" MaxWidth="1000">
+
+      <TextBlock Text="限速与重试" FontSize="20" FontWeight="Medium"/>
+
+      <ui:SettingsExpander Header="下载限速与重试"
+                           Description="对启动器内的下载任务统一生效"
+                           IsExpanded="True">
+        <ui:SettingsExpander.IconSource>
+          <ui:SymbolIconSource Symbol="Download"/>
+        </ui:SettingsExpander.IconSource>
+
+        <ui:SettingsExpanderItem Content="下载限速"
+                                 Description="所有下载任务共享这个总速度上限，正在下载的任务会立即按新上限调速">
+          <ui:SettingsExpanderItem.IconSource>
+            <ui:SymbolIconSource Symbol="Sync"/>
+          </ui:SettingsExpanderItem.IconSource>
+          <ui:SettingsExpanderItem.Footer>
+            <ComboBox Width="170"
+                      ItemsSource="{Binding DownloadSpeedLimitOptions}"
+                      SelectedItem="{Binding SelectedDownloadSpeedLimitOption, Mode=TwoWay}"
+                      VerticalAlignment="Center">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Label}"/>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </ui:SettingsExpanderItem.Footer>
+        </ui:SettingsExpanderItem>
+
+        <ui:SettingsExpanderItem Content="自定义限速"
+                                 Description="{Binding CustomDownloadSpeedLimitHint, Mode=OneWay}"
+                                 IsVisible="{Binding IsCustomDownloadSpeedLimit}">
+          <ui:SettingsExpanderItem.IconSource>
+            <ui:SymbolIconSource Symbol="Sync"/>
+          </ui:SettingsExpanderItem.IconSource>
+          <ui:SettingsExpanderItem.Footer>
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <TextBox Width="130" Watermark="1536"
+                       Text="{Binding CustomDownloadSpeedLimitText, Mode=TwoWay}"
+                       VerticalAlignment="Center"/>
+              <TextBlock Text="KB/s" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                         VerticalAlignment="Center"/>
+            </StackPanel>
+          </ui:SettingsExpanderItem.Footer>
+        </ui:SettingsExpanderItem>
+
+        <ui:SettingsExpanderItem Content="失败自动重试"
+                                 Description="单文件下载遇到网络 / IO 瞬时失败时自动重试，间隔 1 秒、2 秒、3 秒；4xx、校验失败与手动取消不重试">
+          <ui:SettingsExpanderItem.IconSource>
+            <ui:SymbolIconSource Symbol="Sync"/>
+          </ui:SettingsExpanderItem.IconSource>
+          <ui:SettingsExpanderItem.Footer>
+            <ComboBox Width="150"
+                      ItemsSource="{Binding DownloadRetryCountOptions}"
+                      SelectedItem="{Binding SelectedDownloadRetryCountOption, Mode=TwoWay}"
+                      VerticalAlignment="Center">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Label}"/>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </ui:SettingsExpanderItem.Footer>
+        </ui:SettingsExpanderItem>
+      </ui:SettingsExpander>
+
+    </StackPanel>
+  </ScrollViewer>
+
+</UserControl>

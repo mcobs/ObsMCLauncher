@@ -1359,7 +1359,7 @@ public partial class ModDetailViewModel : ViewModelBase
     {
         var resourceName = DisplayName;
         var cts = CancellationTokenSource.CreateLinkedTokenSource(token);
-        var task = Core.Services.Download.DownloadTaskManager.Instance.AddTask(resourceName, Core.Services.Download.DownloadTaskType.Resource, cts);
+        var task = Core.Services.Download.DownloadTaskManager.Instance.AddTask(resourceName, Core.Services.Download.DownloadTaskType.Resource, cts, canPause: true);
 
         try
         {

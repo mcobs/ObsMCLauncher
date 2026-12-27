@@ -198,6 +198,11 @@ public enum DownloadStatus
     Downloading,
 
     /// <summary>
+    /// 已暂停（仅支持暂停的单文件任务）
+    /// </summary>
+    Paused,
+
+    /// <summary>
     /// 已完成
     /// </summary>
     Completed,

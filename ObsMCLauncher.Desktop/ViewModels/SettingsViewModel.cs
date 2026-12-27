@@ -31,6 +31,9 @@ using ObsMCLauncher.Desktop.ViewModels.Notifications;
 
 namespace ObsMCLauncher.Desktop.ViewModels;
 
+/// <summary>设置里「数值 + 文案」下拉项（下载限速 / 重试次数共用）。</summary>
+public sealed record DownloadSettingOption(int Value, string Label);
+
 /// <summary>字体下拉项：Family 供预览渲染，Display 供显示，IsDefault 标记默认字体</summary>
 public sealed record FontFamilyItem(Avalonia.Media.FontFamily Family, string Display, bool IsDefault);
 
@@ -101,6 +104,7 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
         _isInitializing = true;
         _config = LauncherConfig.Load();
         _proxyPortText = _config.ProxyPort > 0 ? _config.ProxyPort.ToString() : string.Empty;
+        SyncDownloadSpeedLimitFromConfig();
 
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(ThemeMode)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(AccentColor)));
@@ -150,6 +154,11 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyPortText)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyHint)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyTestStatus)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(SelectedDownloadSpeedLimitOption)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsCustomDownloadSpeedLimit)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(CustomDownloadSpeedLimitText)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(CustomDownloadSpeedLimitHint)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(SelectedDownloadRetryCountOption)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(GameDirectoryLocation)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(CustomGameDirectory)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsCustomGameDirectory)));
@@ -184,6 +193,8 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
     private string _proxyPortText = string.Empty;
     private string _proxyTestStatus = string.Empty;
     private bool _isTestingProxy;
+    private bool _useCustomDownloadSpeedLimit;
+    private string _customDownloadSpeedLimitText = string.Empty;
 
     /// <summary>主页自定义编辑器的视图模型（复用主页数据，改动直接生效）</summary>
     public SettingsHomeViewModel SettingsHome => _settingsHome ??= new SettingsHomeViewModel(_homeViewModel!);
@@ -204,11 +215,29 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
         UpdateChannelOptions = new ObservableCollection<UpdateChannel>((UpdateChannel[])Enum.GetValues(typeof(UpdateChannel)));
         ProxyModeOptions = new ObservableCollection<ProxyMode>((ProxyMode[])Enum.GetValues(typeof(ProxyMode)));
         ProxyTypeOptions = new ObservableCollection<ProxyType>((ProxyType[])Enum.GetValues(typeof(ProxyType)));
+        DownloadSpeedLimitOptions = new ObservableCollection<DownloadSettingOption>(new[]
+        {
+            new DownloadSettingOption(0, "不限速（默认）"),
+            new DownloadSettingOption(512, "512 KB/s"),
+            new DownloadSettingOption(1024, "1 MB/s"),
+            new DownloadSettingOption(2048, "2 MB/s"),
+            new DownloadSettingOption(5120, "5 MB/s"),
+            new DownloadSettingOption(10240, "10 MB/s"),
+            new DownloadSettingOption(-1, "自定义...")
+        });
+        DownloadRetryCountOptions = new ObservableCollection<DownloadSettingOption>(new[]
+        {
+            new DownloadSettingOption(0, "不重试"),
+            new DownloadSettingOption(1, "1 次"),
+            new DownloadSettingOption(2, "2 次（默认）"),
+            new DownloadSettingOption(3, "3 次")
+        });
         JavaOptions = new ObservableCollection<JavaOption>();
 
         _isInitializing = true;
         _config = LauncherConfig.Load();
         _proxyPortText = _config.ProxyPort > 0 ? _config.ProxyPort.ToString() : string.Empty;
+        SyncDownloadSpeedLimitFromConfig();
 
         JvmArgumentsEditor = new JvmArgumentsEditorViewModel
         {
@@ -316,6 +345,10 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
     public ObservableCollection<ProxyMode> ProxyModeOptions { get; }
 
     public ObservableCollection<ProxyType> ProxyTypeOptions { get; }
+
+    public ObservableCollection<DownloadSettingOption> DownloadSpeedLimitOptions { get; }
+
+    public ObservableCollection<DownloadSettingOption> DownloadRetryCountOptions { get; }
 
     public ObservableCollection<MirrorSourceMode> MirrorSourceModeOptions { get; }
 
@@ -1755,6 +1788,114 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
         }
     }
 
+    // ===== 下载限速与重试 =====
+
+    public DownloadSettingOption? SelectedDownloadSpeedLimitOption
+    {
+        get => _useCustomDownloadSpeedLimit
+            ? DownloadSpeedLimitOptions.FirstOrDefault(o => o.Value == -1)
+            : (DownloadSpeedLimitOptions.FirstOrDefault(o => o.Value == _config.DownloadSpeedLimitKBps)
+               ?? DownloadSpeedLimitOptions.FirstOrDefault(o => o.Value == -1)
+               ?? DownloadSpeedLimitOptions.FirstOrDefault());
+        set
+        {
+            if (value == null) return;
+
+            if (value.Value == -1)
+            {
+                if (!_useCustomDownloadSpeedLimit)
+                {
+                    _useCustomDownloadSpeedLimit = true;
+                    if (string.IsNullOrEmpty(_customDownloadSpeedLimitText) && _config.DownloadSpeedLimitKBps > 0)
+                        _customDownloadSpeedLimitText = _config.DownloadSpeedLimitKBps.ToString();
+                }
+                NotifyDownloadSpeedLimitProperties();
+                return;
+            }
+
+            _useCustomDownloadSpeedLimit = false;
+            _customDownloadSpeedLimitText = string.Empty;
+            if (_config.DownloadSpeedLimitKBps != value.Value)
+            {
+                _config.DownloadSpeedLimitKBps = value.Value;
+                AutoSave();
+            }
+            NotifyDownloadSpeedLimitProperties();
+        }
+    }
+
+    /// <summary>是否处于「自定义限速」输入状态。</summary>
+    public bool IsCustomDownloadSpeedLimit => _useCustomDownloadSpeedLimit;
+
+    public string CustomDownloadSpeedLimitText
+    {
+        get => _customDownloadSpeedLimitText;
+        set
+        {
+            var text = value ?? string.Empty;
+            if (_customDownloadSpeedLimitText == text) return;
+
+            _customDownloadSpeedLimitText = text;
+            OnPropertyChanged(new PropertyChangedEventArgs(nameof(CustomDownloadSpeedLimitText)));
+
+            if (_useCustomDownloadSpeedLimit
+                && int.TryParse(text.Trim(), out var kbps)
+                && kbps >= 1 && kbps <= 1048576
+                && _config.DownloadSpeedLimitKBps != kbps)
+            {
+                _config.DownloadSpeedLimitKBps = kbps;
+                AutoSave();
+            }
+
+            OnPropertyChanged(new PropertyChangedEventArgs(nameof(CustomDownloadSpeedLimitHint)));
+        }
+    }
+
+    /// <summary>自定义限速输入框下方的提示 / 校验信息。</summary>
+    public string CustomDownloadSpeedLimitHint
+    {
+        get
+        {
+            var text = (_customDownloadSpeedLimitText ?? string.Empty).Trim();
+            if (text.Length == 0) return "请输入 1–1048576 的整数，单位 KB/s（例如 1536 表示 1.5 MB/s）";
+            if (!int.TryParse(text, out var value) || value < 1 || value > 1048576)
+                return "自定义限速需为 1–1048576 的整数（单位 KB/s）";
+            return $"当前自定义限速：{value} KB/s（约 {value / 1024.0:F1} MB/s）";
+        }
+    }
+
+    private void NotifyDownloadSpeedLimitProperties()
+    {
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(SelectedDownloadSpeedLimitOption)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsCustomDownloadSpeedLimit)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(CustomDownloadSpeedLimitText)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(CustomDownloadSpeedLimitHint)));
+    }
+
+    /// <summary>从配置同步限速下拉 / 自定义输入框的初始状态（构造与 Reload 时调用）。</summary>
+    private void SyncDownloadSpeedLimitFromConfig()
+    {
+        var presetValues = new[] { 0, 512, 1024, 2048, 5120, 10240 };
+        _useCustomDownloadSpeedLimit = !presetValues.Contains(_config.DownloadSpeedLimitKBps);
+        _customDownloadSpeedLimitText = _config.DownloadSpeedLimitKBps > 0
+            ? _config.DownloadSpeedLimitKBps.ToString()
+            : string.Empty;
+    }
+
+    public DownloadSettingOption? SelectedDownloadRetryCountOption
+    {
+        get => DownloadRetryCountOptions.FirstOrDefault(o => o.Value == _config.DownloadRetryCount)
+               ?? DownloadRetryCountOptions.FirstOrDefault(o => o.Value == 2)
+               ?? DownloadRetryCountOptions.FirstOrDefault();
+        set
+        {
+            if (value == null || _config.DownloadRetryCount == value.Value) return;
+            _config.DownloadRetryCount = value.Value;
+            OnPropertyChanged(new PropertyChangedEventArgs(nameof(SelectedDownloadRetryCountOption)));
+            AutoSave();
+        }
+    }
+
     public bool CloseAfterLaunch
     {
         get => _config.CloseAfterLaunch;
@@ -2259,6 +2400,11 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyPortText)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyHint)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(ProxyTestStatus)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(SelectedDownloadSpeedLimitOption)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsCustomDownloadSpeedLimit)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(CustomDownloadSpeedLimitText)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(CustomDownloadSpeedLimitHint)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(SelectedDownloadRetryCountOption)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(GameDirectoryLocation)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(CustomGameDirectory)));
         OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsCustomGameDirectory)));

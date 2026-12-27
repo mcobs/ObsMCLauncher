@@ -33,6 +33,11 @@
               <ui:SymbolIconSource Symbol="NewWindow"/>
             </ui:NavigationViewItem.IconSource>
           </ui:NavigationViewItem>
+          <ui:NavigationViewItem Content="网络" Tag="Network">
+            <ui:NavigationViewItem.IconSource>
+              <ui:SymbolIconSource Symbol="Globe"/>
+            </ui:NavigationViewItem.IconSource>
+          </ui:NavigationViewItem>
         </ui:NavigationViewItem.MenuItems>
       </ui:NavigationViewItem>
 
@@ -46,12 +51,26 @@
         <ui:NavigationViewItem.IconSource>
           <ui:SymbolIconSource Symbol="Games"/>
         </ui:NavigationViewItem.IconSource>
+        <ui:NavigationViewItem.MenuItems>
+          <ui:NavigationViewItem Content="存档备份" Tag="Backup">
+            <ui:NavigationViewItem.IconSource>
+              <ui:SymbolIconSource Symbol="Save"/>
+            </ui:NavigationViewItem.IconSource>
+          </ui:NavigationViewItem>
+        </ui:NavigationViewItem.MenuItems>
       </ui:NavigationViewItem>
 
       <ui:NavigationViewItem Content="下载" Tag="Download">
         <ui:NavigationViewItem.IconSource>
           <ui:SymbolIconSource Symbol="Download"/>
         </ui:NavigationViewItem.IconSource>
+        <ui:NavigationViewItem.MenuItems>
+          <ui:NavigationViewItem Content="限速与重试" Tag="DownloadThrottle">
+            <ui:NavigationViewItem.IconSource>
+              <ui:SymbolIconSource Symbol="Sync"/>
+            </ui:NavigationViewItem.IconSource>
+          </ui:NavigationViewItem>
+        </ui:NavigationViewItem.MenuItems>
       </ui:NavigationViewItem>
 
       </ui:NavigationView.MenuItems>

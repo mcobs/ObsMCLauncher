@@ -29,7 +29,7 @@ public static class ModrinthDownloadService
         var savePath = Path.Combine(modsDirectory, file.Filename);
 
         var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        var task = DownloadTaskManager.Instance.AddTask($"下载MOD: {file.Filename}", DownloadTaskType.Mod, cts);
+        var task = DownloadTaskManager.Instance.AddTask($"下载MOD: {file.Filename}", DownloadTaskType.Mod, cts, canPause: true);
 
         try
         {

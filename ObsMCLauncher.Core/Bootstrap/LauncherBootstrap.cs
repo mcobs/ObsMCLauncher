@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using ObsMCLauncher.Core.Services;
+using ObsMCLauncher.Core.Services.Download;
 using ObsMCLauncher.Core.Services.Proxy;
 using ObsMCLauncher.Core.Utils;
 
@@ -16,6 +17,9 @@ public static class LauncherBootstrap
 
         // 安装全局代理（默认跟随系统，行为与原来一致）；要在任何 HttpClient 发请求之前
         ProxyManager.Install();
+
+        // 载入下载限速配置（默认不限速）
+        DownloadThrottle.Refresh();
     }
 
     private static void EnsureOmclDirectories()

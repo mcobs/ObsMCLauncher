@@ -683,7 +683,7 @@ public sealed class ModUpdateService
         try
         {
             // 1. 下载
-            var task = DownloadTaskManager.Instance.AddTask($"更新 Mod: {displayName}", DownloadTaskType.Mod, linkedCts);
+            var task = DownloadTaskManager.Instance.AddTask($"更新 Mod: {displayName}", DownloadTaskType.Mod, linkedCts, canPause: true);
             try
             {
                 await _remote.DownloadToFileAsync(update.DownloadUrl!, tempPath, task.Id, linkedCts.Token).ConfigureAwait(false);

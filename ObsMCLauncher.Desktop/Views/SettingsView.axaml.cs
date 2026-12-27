@@ -22,6 +22,9 @@ public partial class SettingsView : UserControl
         ["Download"] = typeof(SettingsDownloadPage),
         ["General"] = typeof(SettingsGeneralPage),
         ["Advanced"] = typeof(SettingsAdvancedPage),
+        ["Network"] = typeof(SettingsNetworkPage),
+        ["Backup"] = typeof(SettingsBackupPage),
+        ["DownloadThrottle"] = typeof(SettingsDownloadThrottlePage),
     };
 
     private bool _initialized;

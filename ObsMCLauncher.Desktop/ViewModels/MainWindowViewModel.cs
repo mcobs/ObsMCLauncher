@@ -746,7 +746,8 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         var manager = ObsMCLauncher.Core.Services.Download.DownloadTaskManager.Instance;
         var task = manager.AddTask(
             string.IsNullOrWhiteSpace(request.TaskName) ? request.FileName : request.TaskName,
-            ObsMCLauncher.Core.Services.Download.DownloadTaskType.Mod);
+            ObsMCLauncher.Core.Services.Download.DownloadTaskType.Mod,
+            canPause: true);
 
         var cts = new CancellationTokenSource();
         task.CancellationTokenSource = cts;

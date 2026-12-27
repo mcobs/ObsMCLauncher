@@ -591,7 +591,7 @@ private void OnDownloadProgress(object? eventData)
 - `Progress` - 当前进度（0-100）
 - `StatusMessage` - 状态消息
 - `DownloadSpeed` - 下载速度（字节/秒）
-- `Status` - 下载状态（`Downloading`, `Completed`, `Failed`, `Cancelled`）
+- `Status` - 下载状态（`Downloading`, `Paused`, `Completed`, `Failed`, `Cancelled`；`Paused` 为 `1.2.0+`，仅支持暂停的单文件任务会出现）
 
 **VersionSelectedEventArgs** 属性（`1.1.1+`）：
 - `VersionId` - 新选中的版本ID
@@ -1330,7 +1330,7 @@ private void OnDownloadProgress(object? eventData)
 var status = _context.GetDownloadTaskStatus(taskId);
 if (status != null)
 {
-    // status.Status: Downloading / Completed / Failed / Cancelled
+    // status.Status: Downloading / Paused / Completed / Failed / Cancelled（Paused 为 1.2.0+，仅单文件任务支持暂停）
     _context.LogMessage(PluginLogLevel.Info, $"{taskId} -> {status.Status} {status.Progress:F0}%");
 }
 ```
@@ -1745,7 +1745,7 @@ IReadOnlyList<PluginDownloadTaskStatus> GetDownloadTasks();
 | `TaskId` | `string` | 任务ID |
 | `TaskName` | `string` | 任务显示名称（`1.1.1+`） |
 | `TaskType` | `string` | 任务类型：`Version` / `Assets` / `Mod` / `Resource` 等（`1.1.1+`） |
-| `Status` | `string` | `Downloading` / `Completed` / `Failed` / `Cancelled`；未知为 `Unknown` |
+| `Status` | `string` | `Downloading` / `Paused`（`1.2.0+`）/ `Completed` / `Failed` / `Cancelled`；未知为 `Unknown` |
 | `Progress` | `double` | 进度（0-100） |
 | `StatusMessage` | `string?` | 状态消息（失败时通常为错误信息） |
 
@@ -1755,6 +1755,8 @@ foreach (var task in context.GetDownloadTasks().Where(t => t.Status == "Download
     context.LogMessage(PluginLogLevel.Info, $"{task.TaskName}：{task.Progress:F1}%");
 }
 ```
+
+> `Paused` 只读状态（`1.2.0+`）：资源、Mod、Mod 更新、插件下载等单文件任务被用户暂停时状态为 `Paused`，同时会收到一条 `DownloadProgress` 事件（`Status = Paused`），继续时再收到 `Status = Downloading`。批量任务（版本安装、整合包安装等）不支持暂停；插件不能控制暂停 / 继续，只能查询状态。
 
 #### 查询网络代理设置
 

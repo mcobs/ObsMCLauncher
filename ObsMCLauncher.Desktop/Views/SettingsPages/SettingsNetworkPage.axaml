@@ -1,0 +1,88 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ObsMCLauncher.Desktop.ViewModels"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:converters="using:ObsMCLauncher.Desktop.Converters"
+             x:Class="ObsMCLauncher.Desktop.Views.SettingsPages.SettingsNetworkPage"
+             x:DataType="vm:SettingsViewModel">
+
+  <!-- 网络 / 代理设置页（挂在「通用」二级导航下） -->
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="12,16,12,24" Spacing="16" MaxWidth="1000">
+
+      <TextBlock Text="网络设置" FontSize="20" FontWeight="Medium"/>
+
+      <!-- ===== 网络（代理） ===== -->
+      <ui:SettingsExpander Header="网络"
+                           Description="下载、资源查询、Mod 更新与启动器更新使用的代理；不影响游戏内联机"
+                           IsExpanded="True">
+        <ui:SettingsExpander.IconSource>
+          <ui:SymbolIconSource Symbol="Globe"/>
+        </ui:SettingsExpander.IconSource>
+
+        <ui:SettingsExpanderItem Content="代理模式" Description="{Binding ProxyHint, Mode=OneWay}">
+          <ui:SettingsExpanderItem.IconSource>
+            <ui:SymbolIconSource Symbol="Globe"/>
+          </ui:SettingsExpanderItem.IconSource>
+          <ui:SettingsExpanderItem.Footer>
+            <ComboBox Width="150"
+                      ItemsSource="{Binding ProxyModeOptions}"
+                      SelectedItem="{Binding ProxyMode, Mode=TwoWay}"
+                      VerticalAlignment="Center">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Converter={x:Static converters:EnumToChineseTextConverter.Instance}}"/>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </ui:SettingsExpanderItem.Footer>
+        </ui:SettingsExpanderItem>
+
+        <ui:SettingsExpanderItem Content="代理类型" Description="HTTP 代理或 SOCKS5 代理"
+                                 IsVisible="{Binding IsCustomProxy}">
+          <ui:SettingsExpanderItem.Footer>
+            <ComboBox Width="120"
+                      ItemsSource="{Binding ProxyTypeOptions}"
+                      SelectedItem="{Binding ProxyType, Mode=TwoWay}"
+                      VerticalAlignment="Center">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Converter={x:Static converters:EnumToChineseTextConverter.Instance}}"/>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </ui:SettingsExpanderItem.Footer>
+        </ui:SettingsExpanderItem>
+
+        <ui:SettingsExpanderItem Content="代理主机" Description="例如 127.0.0.1（不要带 http:// 或 socks5://）"
+                                 IsVisible="{Binding IsCustomProxy}">
+          <ui:SettingsExpanderItem.Footer>
+            <TextBox Width="200" Watermark="127.0.0.1" Text="{Binding ProxyHost, Mode=TwoWay}"
+                     VerticalAlignment="Center"/>
+          </ui:SettingsExpanderItem.Footer>
+        </ui:SettingsExpanderItem>
+
+        <ui:SettingsExpanderItem Content="代理端口" Description="1–65535"
+                                 IsVisible="{Binding IsCustomProxy}">
+          <ui:SettingsExpanderItem.Footer>
+            <TextBox Width="100" Watermark="7890" Text="{Binding ProxyPortText, Mode=TwoWay}"
+                     VerticalAlignment="Center"/>
+          </ui:SettingsExpanderItem.Footer>
+        </ui:SettingsExpanderItem>
+
+        <ui:SettingsExpanderItem Content="测试连接" Description="{Binding ProxyTestStatus, Mode=OneWay}">
+          <ui:SettingsExpanderItem.IconSource>
+            <ui:SymbolIconSource Symbol="Sync"/>
+          </ui:SettingsExpanderItem.IconSource>
+          <ui:SettingsExpanderItem.Footer>
+            <Button Content="测试连接" Command="{Binding TestProxyCommand}"
+                    IsEnabled="{Binding !IsTestingProxy}" VerticalAlignment="Center"/>
+          </ui:SettingsExpanderItem.Footer>
+        </ui:SettingsExpanderItem>
+      </ui:SettingsExpander>
+
+    </StackPanel>
+  </ScrollViewer>
+
+</UserControl>

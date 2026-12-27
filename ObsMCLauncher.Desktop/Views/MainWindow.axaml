@@ -413,18 +413,43 @@
                                                        VerticalAlignment="Center" />
                                         </StackPanel>
 
-                                        <Button Grid.Row="0" Grid.Column="1"
-                                                Width="24" Height="24"
-                                                Classes="ghost" Padding="0"
-                                                ToolTip.Tip="取消"
-                                                IsVisible="{Binding CanCancel, FallbackValue=False}"
-                                                Command="{Binding $parent[Window].DataContext.DownloadManager.CancelTaskCommand}"
-                                                CommandParameter="{Binding Id}">
-                                            <Path Data="M6 6L18 18M6 18L18 6"
-                                                  Width="10" Height="10"
-                                                  Stretch="Uniform"
-                                                  Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.6"/>
-                                        </Button>
+                                        <StackPanel Grid.Row="0" Grid.Column="1"
+                                                    Orientation="Horizontal" Spacing="2"
+                                                    VerticalAlignment="Center">
+                                            <Button Width="24" Height="24"
+                                                    Classes="ghost" Padding="0"
+                                                    ToolTip.Tip="暂停"
+                                                    IsVisible="{Binding ShowPauseButton, FallbackValue=False}"
+                                                    Command="{Binding $parent[Window].DataContext.DownloadManager.PauseTaskCommand}"
+                                                    CommandParameter="{Binding Id}">
+                                                <Path Data="M6 5H10V19H6V5ZM14 5H18V19H14V5Z"
+                                                      Width="10" Height="10"
+                                                      Stretch="Uniform"
+                                                      Fill="{DynamicResource TextSecondaryBrush}"/>
+                                            </Button>
+                                            <Button Width="24" Height="24"
+                                                    Classes="ghost" Padding="0"
+                                                    ToolTip.Tip="继续"
+                                                    IsVisible="{Binding ShowResumeButton, FallbackValue=False}"
+                                                    Command="{Binding $parent[Window].DataContext.DownloadManager.ResumeTaskCommand}"
+                                                    CommandParameter="{Binding Id}">
+                                                <Path Data="M8 5V19L19 12L8 5Z"
+                                                      Width="10" Height="10"
+                                                      Stretch="Uniform"
+                                                      Fill="{DynamicResource TextSecondaryBrush}"/>
+                                            </Button>
+                                            <Button Width="24" Height="24"
+                                                    Classes="ghost" Padding="0"
+                                                    ToolTip.Tip="取消"
+                                                    IsVisible="{Binding CanCancel, FallbackValue=False}"
+                                                    Command="{Binding $parent[Window].DataContext.DownloadManager.CancelTaskCommand}"
+                                                    CommandParameter="{Binding Id}">
+                                                <Path Data="M6 6L18 18M6 18L18 6"
+                                                      Width="10" Height="10"
+                                                      Stretch="Uniform"
+                                                      Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.6"/>
+                                            </Button>
+                                        </StackPanel>
 
                                         <!-- 第2行：进度条 -->
                                         <ProgressBar Grid.Row="1" Grid.ColumnSpan="2"

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
@@ -30,29 +31,49 @@ public class DownloadTaskManager : INotifyPropertyChanged
 
     private readonly ObservableCollection<DownloadTask> _tasks = new();
 
+    /// <summary>任务 ID → 任务对象。供下载线程安全地取暂停控制器（不碰界面集合）。</summary>
+    private readonly ConcurrentDictionary<string, DownloadTask> _taskLookup = new();
+
     // 进度上报节流：同一任务 100ms 内最多派发一次，避免高频下载刷新压满 UI 线程
     private const long ProgressThrottleMs = 100;
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, long> _lastProgressReportAt = new();
+    private readonly ConcurrentDictionary<string, long> _lastProgressReportAt = new();
 
     public ObservableCollection<DownloadTask> Tasks => _tasks;
 
-    public bool HasActiveTasks => _tasks.Any(t => t.Status == DownloadTaskStatus.Downloading);
+    /// <summary>正在下载的任务数（不含已暂停）。</summary>
+    public int DownloadingCount => _tasks.Count(t => t.Status == DownloadTaskStatus.Downloading);
 
-    public int ActiveTaskCount => _tasks.Count(t => t.Status == DownloadTaskStatus.Downloading);
+    /// <summary>已暂停的任务数。</summary>
+    public int PausedTaskCount => _tasks.Count(t => t.Status == DownloadTaskStatus.Paused);
+
+    /// <summary>还有下载中或已暂停的任务（暂停的任务仍算进行中）。</summary>
+    public bool HasActiveTasks => _tasks.Any(t => t.Status is DownloadTaskStatus.Downloading or DownloadTaskStatus.Paused);
+
+    /// <summary>进行中的任务数（下载中 + 已暂停），用于角标与面板状态。</summary>
+    public int ActiveTaskCount => DownloadingCount + PausedTaskCount;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public event EventHandler? TasksChanged;
 
-    public DownloadTask AddTask(string name, DownloadTaskType type, CancellationTokenSource? cts = null)
+    /// <summary>
+    /// 新增下载任务。
+    /// <paramref name="canPause"/> 只有走 <see cref="HttpDownloadService"/> 的单文件任务才传 true，
+    /// 批量任务（版本安装、整合包安装等）保持只支持取消。
+    /// </summary>
+    public DownloadTask AddTask(string name, DownloadTaskType type, CancellationTokenSource? cts = null, bool canPause = false)
     {
         var task = new DownloadTask
         {
             Name = name,
             Type = type,
             CancellationTokenSource = cts,
+            CanPause = canPause,
+            PauseController = canPause ? new DownloadPauseController() : null,
             Status = DownloadTaskStatus.Downloading
         };
+
+        _taskLookup[task.Id] = task;
 
         _dispatcher.Post(() =>
         {
@@ -63,8 +84,16 @@ public class DownloadTaskManager : INotifyPropertyChanged
         return task;
     }
 
+    /// <summary>按任务 ID 取任务（线程安全，不遍历界面集合）。</summary>
+    public DownloadTask? GetTask(string taskId)
+    {
+        if (string.IsNullOrEmpty(taskId)) return null;
+        return _taskLookup.TryGetValue(taskId, out var task) ? task : null;
+    }
+
     public void RemoveTask(string taskId)
     {
+        _taskLookup.TryRemove(taskId, out _);
         _dispatcher.Post(() =>
         {
             var task = _tasks.FirstOrDefault(t => t.Id == taskId);
@@ -94,9 +123,64 @@ public class DownloadTaskManager : INotifyPropertyChanged
                 {
                 }
 
+                task.PauseController?.Resume();
                 task.Status = DownloadTaskStatus.Cancelled;
                 NotifyTasksChanged();
             }
+        });
+    }
+
+    /// <summary>暂停一个支持暂停的单文件任务（批量任务忽略）。</summary>
+    public void PauseTask(string taskId)
+    {
+        _dispatcher.Post(() =>
+        {
+            var task = _tasks.FirstOrDefault(t => t.Id == taskId);
+            if (task == null || !task.CanPause || task.PauseController == null) return;
+            if (task.Status != DownloadTaskStatus.Downloading) return;
+
+            task.PauseController.Pause();
+            task.Status = DownloadTaskStatus.Paused;
+            task.StatusMessage = "已暂停";
+            task.DownloadSpeed = 0;
+            NotifyTasksChanged();
+
+            PluginContext.TriggerGlobalEvent(IPluginContext.EventNames.DownloadProgress,
+                new DownloadProgressEventArgs
+                {
+                    TaskId = taskId,
+                    TaskName = task.Name,
+                    TaskType = task.Type.ToString(),
+                    Progress = task.Progress,
+                    StatusMessage = "已暂停",
+                    Status = DownloadStatus.Paused
+                });
+        });
+    }
+
+    /// <summary>继续一个已暂停的任务。</summary>
+    public void ResumeTask(string taskId)
+    {
+        _dispatcher.Post(() =>
+        {
+            var task = _tasks.FirstOrDefault(t => t.Id == taskId);
+            if (task == null || task.Status != DownloadTaskStatus.Paused || task.PauseController == null) return;
+
+            task.PauseController.Resume();
+            task.Status = DownloadTaskStatus.Downloading;
+            task.StatusMessage = "继续下载";
+            NotifyTasksChanged();
+
+            PluginContext.TriggerGlobalEvent(IPluginContext.EventNames.DownloadProgress,
+                new DownloadProgressEventArgs
+                {
+                    TaskId = taskId,
+                    TaskName = task.Name,
+                    TaskType = task.Type.ToString(),
+                    Progress = task.Progress,
+                    StatusMessage = "继续下载",
+                    Status = DownloadStatus.Downloading
+                });
         });
     }
 
@@ -201,6 +285,7 @@ public class DownloadTaskManager : INotifyPropertyChanged
             foreach (var task in inactiveTasks)
             {
                 _tasks.Remove(task);
+                _taskLookup.TryRemove(task.Id, out _);
             }
 
             NotifyTasksChanged();
@@ -211,6 +296,8 @@ public class DownloadTaskManager : INotifyPropertyChanged
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasActiveTasks)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ActiveTaskCount)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DownloadingCount)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PausedTaskCount)));
         TasksChanged?.Invoke(this, EventArgs.Empty);
     }
 

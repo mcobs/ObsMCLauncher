@@ -27,6 +27,8 @@ public partial class DownloadManagerViewModel : ViewModelBase, IDisposable
 
     public int FailedCount => _manager.Tasks.Count(t => t.Status == DownloadTaskStatus.Failed);
 
+    public int PausedTaskCount => _manager.Tasks.Count(t => t.Status == DownloadTaskStatus.Paused);
+
     public bool HasAnyTasks => _manager.Tasks.Count > 0;
 
     public bool HasCompletedOrCancelledTasks =>
@@ -38,11 +40,13 @@ public partial class DownloadManagerViewModel : ViewModelBase, IDisposable
     {
         get
         {
-            var downloading = ActiveTaskCount;
+            var downloading = _manager.Tasks.Count(t => t.Status == DownloadTaskStatus.Downloading);
+            var paused = PausedTaskCount;
             var completed = CompletedCount;
             var failed = FailedCount;
             var parts = new System.Collections.Generic.List<string>();
             if (downloading > 0) parts.Add($"下载中: {downloading}");
+            if (paused > 0) parts.Add($"已暂停: {paused}");
             if (completed > 0) parts.Add($"已完成: {completed}");
             if (failed > 0) parts.Add($"失败: {failed}");
             return parts.Count > 0 ? string.Join("  |  ", parts) : "";
@@ -90,6 +94,7 @@ public partial class DownloadManagerViewModel : ViewModelBase, IDisposable
     {
         OnPropertyChanged(nameof(CompletedCount));
         OnPropertyChanged(nameof(FailedCount));
+        OnPropertyChanged(nameof(PausedTaskCount));
         OnPropertyChanged(nameof(HasAnyTasks));
         OnPropertyChanged(nameof(HasCompletedOrCancelledTasks));
         OnPropertyChanged(nameof(TaskSummary));
@@ -119,6 +124,24 @@ public partial class DownloadManagerViewModel : ViewModelBase, IDisposable
         if (!string.IsNullOrEmpty(taskId))
         {
             _manager.CancelTask(taskId);
+        }
+    }
+
+    [RelayCommand]
+    private void PauseTask(string? taskId)
+    {
+        if (!string.IsNullOrEmpty(taskId))
+        {
+            _manager.PauseTask(taskId);
+        }
+    }
+
+    [RelayCommand]
+    private void ResumeTask(string? taskId)
+    {
+        if (!string.IsNullOrEmpty(taskId))
+        {
+            _manager.ResumeTask(taskId);
         }
     }
 }

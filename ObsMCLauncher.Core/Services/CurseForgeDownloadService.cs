@@ -55,7 +55,7 @@ public static class CurseForgeDownloadService
         var savePath = Path.Combine(targetDirectory, file.FileName);
 
         var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        var task = DownloadTaskManager.Instance.AddTask($"下载资源: {file.FileName}", DownloadTaskType.Resource, cts);
+        var task = DownloadTaskManager.Instance.AddTask($"下载资源: {file.FileName}", DownloadTaskType.Resource, cts, canPause: true);
 
         try
         {

@@ -4,6 +4,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ObsMCLauncher.Core.Services;
+using ObsMCLauncher.Core.Services.Download;
 using ObsMCLauncher.Core.Services.Proxy;
 using ObsMCLauncher.Core.Utils;
 
@@ -159,6 +160,12 @@ public class LauncherConfig
     public int MaxDownloadThreads { get; set; } = 8;
 
     public bool DownloadAssetsWithGame { get; set; } = true;
+
+    /// <summary>全局下载限速（KB/s），0 表示不限速</summary>
+    public int DownloadSpeedLimitKBps { get; set; } = 0;
+
+    /// <summary>单文件下载失败后的自动重试次数（0–3）</summary>
+    public int DownloadRetryCount { get; set; } = 2;
 
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public GameDirectoryType GameDirectoryType { get; set; } = GameDirectoryType.RootFolder;
@@ -386,6 +393,16 @@ public class LauncherConfig
         catch
         {
             // 同步代理快照失败不影响配置保存本身
+        }
+
+        // 下载限速改动立即生效
+        try
+        {
+            DownloadThrottle.ApplyConfig(this);
+        }
+        catch
+        {
+            // 同步限速失败不影响配置保存本身
         }
     }
 

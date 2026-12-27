@@ -15,6 +15,7 @@ public enum DownloadTaskType
 public enum DownloadTaskStatus
 {
     Downloading,
+    Paused,
     Completed,
     Failed,
     Cancelled
@@ -30,6 +31,27 @@ public class DownloadTask : INotifyPropertyChanged
 
     public CancellationTokenSource? CancellationTokenSource { get; set; }
 
+    private bool _canPause;
+
+    /// <summary>是否支持暂停 / 继续（只有走 <see cref="HttpDownloadService"/> 的单文件任务才支持）。</summary>
+    public bool CanPause
+    {
+        get => _canPause;
+        set
+        {
+            if (_canPause != value)
+            {
+                _canPause = value;
+                OnPropertyChanged(nameof(CanPause));
+                OnPropertyChanged(nameof(ShowPauseButton));
+                OnPropertyChanged(nameof(ShowResumeButton));
+            }
+        }
+    }
+
+    /// <summary>暂停控制器；不支持暂停的任务为 null。</summary>
+    internal DownloadPauseController? PauseController { get; set; }
+
     private DownloadTaskStatus _status = DownloadTaskStatus.Downloading;
     public DownloadTaskStatus Status
     {
@@ -44,6 +66,9 @@ public class DownloadTask : INotifyPropertyChanged
                 OnPropertyChanged(nameof(CanCancel));
                 OnPropertyChanged(nameof(StatusColor));
                 OnPropertyChanged(nameof(IsFailed));
+                OnPropertyChanged(nameof(IsPaused));
+                OnPropertyChanged(nameof(ShowPauseButton));
+                OnPropertyChanged(nameof(ShowResumeButton));
             }
         }
     }
@@ -95,6 +120,7 @@ public class DownloadTask : INotifyPropertyChanged
     public string StatusText => Status switch
     {
         DownloadTaskStatus.Downloading => "下载中",
+        DownloadTaskStatus.Paused => "已暂停",
         DownloadTaskStatus.Completed => "已完成",
         DownloadTaskStatus.Failed => "失败",
         DownloadTaskStatus.Cancelled => "已取消",
@@ -118,13 +144,23 @@ public class DownloadTask : INotifyPropertyChanged
         }
     }
 
-    public bool CanCancel => Status == DownloadTaskStatus.Downloading;
+    /// <summary>下载中或暂停中都可以取消。</summary>
+    public bool CanCancel => Status is DownloadTaskStatus.Downloading or DownloadTaskStatus.Paused;
 
     public bool IsFailed => Status == DownloadTaskStatus.Failed;
+
+    public bool IsPaused => Status == DownloadTaskStatus.Paused;
+
+    /// <summary>界面：下载中且支持暂停时显示「暂停」按钮。</summary>
+    public bool ShowPauseButton => CanPause && Status == DownloadTaskStatus.Downloading;
+
+    /// <summary>界面：暂停中且支持暂停时显示「继续」按钮。</summary>
+    public bool ShowResumeButton => CanPause && Status == DownloadTaskStatus.Paused;
 
     public string StatusColor => Status switch
     {
         DownloadTaskStatus.Downloading => "#1FA36B",
+        DownloadTaskStatus.Paused => "#D99A2B",
         DownloadTaskStatus.Completed => "#3FAD7E",
         DownloadTaskStatus.Failed => "#E5484D",
         DownloadTaskStatus.Cancelled => "#7B827E",
