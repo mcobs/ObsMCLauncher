@@ -36,6 +36,7 @@ public partial class InstanceViewModel : ViewModelBase
     private readonly ModUpdateService _modUpdateService = new();
     private readonly WorldBackupService _worldBackupService = new();
     private WorldInfo? _backupDialogWorld;
+    private string _launchSavedWorldName = string.Empty;
     private CancellationTokenSource? _modUpdateCts;
     private ObsMCLauncher.Core.Services.Minecraft.InstalledVersion? _version;
     private string _versionPath = string.Empty;
@@ -229,6 +230,200 @@ public partial class InstanceViewModel : ViewModelBase
 
     /// <summary>请求打开存档备份弹窗（由视图订阅并显示 ContentDialog）。</summary>
     public event Action? WorldBackupsRequested;
+
+    // ===== 启动参数可视化（版实例页 → 版本设置 → 启动参数） =====
+
+    public ObservableCollection<LaunchChoiceOption> LaunchQuickPlayOptions { get; } = new()
+    {
+        new(LaunchOptionsService.QuickPlayNone, "停留在主菜单"),
+        new(LaunchOptionsService.QuickPlayServer, "直接连接服务器"),
+        new(LaunchOptionsService.QuickPlayWorld, "直接进入存档")
+    };
+
+    public ObservableCollection<LaunchChoiceOption> LaunchWindowOptions { get; } = new()
+    {
+        new(LaunchOptionsService.WindowDefault, "默认"),
+        new(LaunchOptionsService.WindowFullscreen, "全屏"),
+        new(LaunchOptionsService.WindowCustom, "自定义分辨率")
+    };
+
+    [ObservableProperty]
+    private LaunchChoiceOption? _selectedLaunchQuickPlayOption;
+
+    [ObservableProperty]
+    private bool _isLaunchServerMode;
+
+    [ObservableProperty]
+    private bool _isLaunchWorldMode;
+
+    [ObservableProperty]
+    private string _launchServerAddress = string.Empty;
+
+    [ObservableProperty]
+    private string _launchServerPortText = LaunchOptionsService.DefaultServerPort.ToString();
+
+    [ObservableProperty]
+    private ObservableCollection<string> _launchWorldOptions = new();
+
+    [ObservableProperty]
+    private string? _selectedLaunchWorld;
+
+    [ObservableProperty]
+    private LaunchChoiceOption? _selectedLaunchWindowOption;
+
+    [ObservableProperty]
+    private bool _isLaunchWindowCustom;
+
+    [ObservableProperty]
+    private string _launchWindowWidthText = "1280";
+
+    [ObservableProperty]
+    private string _launchWindowHeightText = "720";
+
+    [ObservableProperty]
+    private string _extraGameArguments = string.Empty;
+
+    [ObservableProperty]
+    private string _launchArgumentsPreview = "不追加额外参数";
+
+    [ObservableProperty]
+    private string _launchArgumentsHint = string.Empty;
+
+    partial void OnSelectedLaunchQuickPlayOptionChanged(LaunchChoiceOption? value)
+    {
+        IsLaunchServerMode = value?.Value == LaunchOptionsService.QuickPlayServer;
+        IsLaunchWorldMode = value?.Value == LaunchOptionsService.QuickPlayWorld;
+
+        if (IsLaunchWorldMode && string.IsNullOrEmpty(SelectedLaunchWorld) && LaunchWorldOptions.Count > 0)
+            SelectedLaunchWorld = LaunchWorldOptions[0];
+
+        OnLaunchOptionControlChanged();
+    }
+
+    partial void OnSelectedLaunchWorldChanged(string? value) => OnLaunchOptionControlChanged();
+
+    partial void OnLaunchServerAddressChanged(string value) => OnLaunchOptionControlChanged();
+
+    partial void OnLaunchServerPortTextChanged(string value) => OnLaunchOptionControlChanged();
+
+    partial void OnSelectedLaunchWindowOptionChanged(LaunchChoiceOption? value)
+    {
+        IsLaunchWindowCustom = value?.Value == LaunchOptionsService.WindowCustom;
+        OnLaunchOptionControlChanged();
+    }
+
+    partial void OnLaunchWindowWidthTextChanged(string value) => OnLaunchOptionControlChanged();
+
+    partial void OnLaunchWindowHeightTextChanged(string value) => OnLaunchOptionControlChanged();
+
+    partial void OnExtraGameArgumentsChanged(string value) => OnLaunchOptionControlChanged();
+
+    private void OnLaunchOptionControlChanged()
+    {
+        RecalcLaunchArgumentsPreview();
+        if (_isLoadingConfig) return;
+        PersistLaunchOptions();
+    }
+
+    private void LoadLaunchOptionsFromConfig()
+    {
+        if (_version == null) return;
+
+        var data = VersionInitService.Load(_versionPath);
+
+        SelectedLaunchQuickPlayOption = LaunchQuickPlayOptions.FirstOrDefault(o => o.Value == data.QuickPlayMode)
+                                        ?? LaunchQuickPlayOptions[0];
+        IsLaunchServerMode = SelectedLaunchQuickPlayOption.Value == LaunchOptionsService.QuickPlayServer;
+        IsLaunchWorldMode = SelectedLaunchQuickPlayOption.Value == LaunchOptionsService.QuickPlayWorld;
+
+        LaunchServerAddress = data.LaunchServerAddress ?? string.Empty;
+        LaunchServerPortText = (data.LaunchServerPort is >= 1 and <= 65535
+            ? data.LaunchServerPort
+            : LaunchOptionsService.DefaultServerPort).ToString();
+
+        _launchSavedWorldName = data.LaunchWorldName ?? string.Empty;
+        if (!string.IsNullOrEmpty(_launchSavedWorldName) && LaunchWorldOptions.Contains(_launchSavedWorldName))
+            SelectedLaunchWorld = _launchSavedWorldName;
+        else if (string.IsNullOrEmpty(_launchSavedWorldName))
+            SelectedLaunchWorld = LaunchWorldOptions.FirstOrDefault();
+
+        SelectedLaunchWindowOption = LaunchWindowOptions.FirstOrDefault(o => o.Value == data.WindowMode)
+                                    ?? LaunchWindowOptions[0];
+        IsLaunchWindowCustom = SelectedLaunchWindowOption.Value == LaunchOptionsService.WindowCustom;
+        LaunchWindowWidthText = (data.WindowWidth is >= 1 ? data.WindowWidth.Value : 1280).ToString();
+        LaunchWindowHeightText = (data.WindowHeight is >= 1 ? data.WindowHeight.Value : 720).ToString();
+        ExtraGameArguments = data.ExtraGameArguments ?? string.Empty;
+
+        RecalcLaunchArgumentsPreview();
+    }
+
+    private void PersistLaunchOptions()
+    {
+        if (_version == null || _isLoadingConfig) return;
+
+        int.TryParse(LaunchServerPortText.Trim(), out var port);
+        int.TryParse(LaunchWindowWidthText.Trim(), out var width);
+        int.TryParse(LaunchWindowHeightText.Trim(), out var height);
+
+        VersionInitService.Update(_versionPath, data =>
+        {
+            data.QuickPlayMode = SelectedLaunchQuickPlayOption?.Value ?? LaunchOptionsService.QuickPlayNone;
+            data.LaunchServerAddress = (LaunchServerAddress ?? string.Empty).Trim();
+            data.LaunchServerPort = port is >= 1 and <= 65535 ? port : LaunchOptionsService.DefaultServerPort;
+            data.LaunchWorldName = SelectedLaunchWorld ?? string.Empty;
+            data.WindowMode = SelectedLaunchWindowOption?.Value ?? LaunchOptionsService.WindowDefault;
+            data.WindowWidth = width > 0 ? width : null;
+            data.WindowHeight = height > 0 ? height : null;
+            data.ExtraGameArguments = ExtraGameArguments ?? string.Empty;
+        });
+    }
+
+    private void RecalcLaunchArgumentsPreview()
+    {
+        if (_version == null)
+        {
+            LaunchArgumentsPreview = "不追加额外参数";
+            LaunchArgumentsHint = string.Empty;
+            return;
+        }
+
+        int.TryParse(LaunchServerPortText.Trim(), out var port);
+        int.TryParse(LaunchWindowWidthText.Trim(), out var width);
+        int.TryParse(LaunchWindowHeightText.Trim(), out var height);
+
+        var temp = new VersionInitData
+        {
+            QuickPlayMode = SelectedLaunchQuickPlayOption?.Value ?? LaunchOptionsService.QuickPlayNone,
+            LaunchServerAddress = (LaunchServerAddress ?? string.Empty).Trim(),
+            LaunchServerPort = port,
+            LaunchWorldName = SelectedLaunchWorld ?? string.Empty,
+            WindowMode = SelectedLaunchWindowOption?.Value ?? LaunchOptionsService.WindowDefault,
+            WindowWidth = width > 0 ? width : null,
+            WindowHeight = height > 0 ? height : null,
+            ExtraGameArguments = ExtraGameArguments ?? string.Empty
+        };
+
+        string mcVersion;
+        try
+        {
+            mcVersion = ModpackLoaderResolver.Resolve(_versionPath, _version.Id).MinecraftVersion;
+        }
+        catch
+        {
+            mcVersion = string.Empty;
+        }
+
+        var warnings = new List<string>();
+        var args = LaunchOptionsService.BuildArguments(
+            temp,
+            mcVersion,
+            hasExplicitServer: false,
+            savesDirectory: Path.Combine(GetGameDirectory(), "saves"),
+            onWarning: w => warnings.Add(w));
+
+        LaunchArgumentsPreview = string.IsNullOrEmpty(args) ? "不追加额外参数" : $"将追加：{args.Trim()}";
+        LaunchArgumentsHint = string.Join("；", warnings);
+    }
 
     partial void OnIsCheckingModUpdatesChanged(bool value) => OnPropertyChanged(nameof(CheckModUpdatesButtonText));
 
@@ -434,6 +629,7 @@ public partial class InstanceViewModel : ViewModelBase
             Description = defaultDesc;
             EditingDescription = defaultDesc;
         }
+        LoadLaunchOptionsFromConfig();
         _isLoadingConfig = false;
         UpdateMemoryHint();
 
@@ -546,6 +742,24 @@ public partial class InstanceViewModel : ViewModelBase
         Worlds.Clear();
         foreach (var w in worlds) Worlds.Add(w);
         HasWorlds = Worlds.Count > 0;
+
+        // 启动参数里的「直接进入存档」下拉选项跟着存档列表刷新
+        var wasLoading = _isLoadingConfig;
+        _isLoadingConfig = true;
+        LaunchWorldOptions.Clear();
+        foreach (var w in worlds) LaunchWorldOptions.Add(w.Name);
+
+        if (!string.IsNullOrEmpty(_launchSavedWorldName) && LaunchWorldOptions.Contains(_launchSavedWorldName))
+            SelectedLaunchWorld = _launchSavedWorldName;
+        else if (SelectedLaunchWorld != null && LaunchWorldOptions.Contains(SelectedLaunchWorld))
+        {
+            // 保持用户当前选择
+        }
+        else
+            SelectedLaunchWorld = LaunchWorldOptions.FirstOrDefault();
+
+        _isLoadingConfig = wasLoading;
+        RecalcLaunchArgumentsPreview();
     }
 
     private static readonly string ModIconCacheDir = Path.Combine(VersionInfo.GetAppBaseDirectory(), "OMCL", "cache", "mod_icons");
@@ -2196,6 +2410,9 @@ public class WorldInfo : ObservableObject
         _ => $"{WorldSizeBytes / (1024.0 * 1024 * 1024):F2} GB"
     };
 }
+
+/// <summary>实例页下拉选项（启动参数可视化等）：Value 存配置，Label 显示。</summary>
+public sealed record LaunchChoiceOption(string Value, string Label);
 
 /// <summary>存档备份弹窗里的一行。</summary>
 public partial class WorldBackupItem : ObservableObject

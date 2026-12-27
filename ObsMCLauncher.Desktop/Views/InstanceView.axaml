@@ -433,6 +433,118 @@
                 </StackPanel>
               </ui:SettingsExpander>
 
+              <!-- ===== 启动参数（直连服务器 / 直接进存档 / 窗口 / 附加参数） ===== -->
+              <ui:SettingsExpander Header="启动参数"
+                                   Description="进入游戏后去向、窗口模式与附加游戏参数（仅对该版本生效）"
+                                   IsExpanded="True">
+                <ui:SettingsExpander.IconSource>
+                  <ui:SymbolIconSource Symbol="Play"/>
+                </ui:SettingsExpander.IconSource>
+
+                <ui:SettingsExpanderItem Content="进入游戏后"
+                                         Description="直接进入服务器或存档；同时使用服务器收藏的「启动并连接」时以服务器收藏为准">
+                  <ui:SettingsExpanderItem.Footer>
+                    <ComboBox Width="180"
+                              ItemsSource="{Binding LaunchQuickPlayOptions}"
+                              SelectedItem="{Binding SelectedLaunchQuickPlayOption, Mode=TwoWay}"
+                              VerticalAlignment="Center">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LaunchChoiceOption">
+                          <TextBlock Text="{Binding Label}"/>
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </ui:SettingsExpanderItem.Footer>
+                </ui:SettingsExpanderItem>
+
+                <ui:SettingsExpanderItem Content="服务器地址"
+                                         Description="域名或 IP，不要带 http://"
+                                         IsVisible="{Binding IsLaunchServerMode}">
+                  <ui:SettingsExpanderItem.Footer>
+                    <TextBox Width="220" Watermark="play.example.com"
+                             Text="{Binding LaunchServerAddress, Mode=TwoWay}"
+                             VerticalAlignment="Center"/>
+                  </ui:SettingsExpanderItem.Footer>
+                </ui:SettingsExpanderItem>
+
+                <ui:SettingsExpanderItem Content="服务器端口"
+                                         Description="1–65535，默认 25565"
+                                         IsVisible="{Binding IsLaunchServerMode}">
+                  <ui:SettingsExpanderItem.Footer>
+                    <TextBox Width="90" Watermark="25565"
+                             Text="{Binding LaunchServerPortText, Mode=TwoWay}"
+                             VerticalAlignment="Center"/>
+                  </ui:SettingsExpanderItem.Footer>
+                </ui:SettingsExpanderItem>
+
+                <ui:SettingsExpanderItem Content="进入的存档"
+                                         Description="需要 Minecraft 1.20 及以上；旧版本启动时会跳过该参数"
+                                         IsVisible="{Binding IsLaunchWorldMode}">
+                  <ui:SettingsExpanderItem.Footer>
+                    <ComboBox Width="220"
+                              ItemsSource="{Binding LaunchWorldOptions}"
+                              SelectedItem="{Binding SelectedLaunchWorld, Mode=TwoWay}"
+                              PlaceholderText="选择存档"
+                              VerticalAlignment="Center"/>
+                  </ui:SettingsExpanderItem.Footer>
+                </ui:SettingsExpanderItem>
+
+                <ui:SettingsExpanderItem Content="窗口模式" Description="默认不追加窗口参数">
+                  <ui:SettingsExpanderItem.Footer>
+                    <ComboBox Width="150"
+                              ItemsSource="{Binding LaunchWindowOptions}"
+                              SelectedItem="{Binding SelectedLaunchWindowOption, Mode=TwoWay}"
+                              VerticalAlignment="Center">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LaunchChoiceOption">
+                          <TextBlock Text="{Binding Label}"/>
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </ui:SettingsExpanderItem.Footer>
+                </ui:SettingsExpanderItem>
+
+                <ui:SettingsExpanderItem Content="窗口宽度" Description="320–7680"
+                                         IsVisible="{Binding IsLaunchWindowCustom}">
+                  <ui:SettingsExpanderItem.Footer>
+                    <TextBox Width="90" Watermark="1280"
+                             Text="{Binding LaunchWindowWidthText, Mode=TwoWay}"
+                             VerticalAlignment="Center"/>
+                  </ui:SettingsExpanderItem.Footer>
+                </ui:SettingsExpanderItem>
+
+                <ui:SettingsExpanderItem Content="窗口高度" Description="320–7680"
+                                         IsVisible="{Binding IsLaunchWindowCustom}">
+                  <ui:SettingsExpanderItem.Footer>
+                    <TextBox Width="90" Watermark="720"
+                             Text="{Binding LaunchWindowHeightText, Mode=TwoWay}"
+                             VerticalAlignment="Center"/>
+                  </ui:SettingsExpanderItem.Footer>
+                </ui:SettingsExpanderItem>
+
+                <ui:SettingsExpanderItem Content="附加游戏参数"
+                                         Description="高级：原样追加，先于上方可视化选项；同名参数以后者为准">
+                  <ui:SettingsExpanderItem.Footer>
+                    <TextBox Width="240" Watermark="例如 --demo"
+                             Text="{Binding ExtraGameArguments, Mode=TwoWay}"
+                             VerticalAlignment="Center"/>
+                  </ui:SettingsExpanderItem.Footer>
+                </ui:SettingsExpanderItem>
+
+                <ui:SettingsExpanderItem Content="参数预览"
+                                         Description="以下参数会追加到游戏启动命令末尾">
+                  <ui:SettingsExpanderItem.Footer>
+                    <StackPanel Spacing="4" MaxWidth="520" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding LaunchArgumentsPreview}" FontSize="11"
+                                 Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                      <TextBlock Text="{Binding LaunchArgumentsHint}" FontSize="11"
+                                 Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap"
+                                 IsVisible="{Binding LaunchArgumentsHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                    </StackPanel>
+                  </ui:SettingsExpanderItem.Footer>
+                </ui:SettingsExpanderItem>
+              </ui:SettingsExpander>
+
               <!-- ===== JVM 参数 ===== -->
               <ui:SettingsExpander Header="JVM 参数"
                                    Description="不开启时跟随全局设置的启动参数"

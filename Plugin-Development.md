@@ -322,6 +322,7 @@ namespace ObsMCLauncher.Core.Plugins
         string GetVersionRunDirectory(string versionId);
         IReadOnlyList<PluginDownloadTaskStatus> GetDownloadTasks();
         PluginProxySettings GetProxySettings(); // 1.2.0+
+        PluginLaunchOptions? GetLaunchOptions(string versionId); // 1.2.0+
 
         // 选中版本的内容（见 8，均为 1.1.2+）
         IReadOnlyList<PluginModInfo> GetMods();
@@ -391,6 +392,7 @@ namespace ObsMCLauncher.Core.Plugins
 | 查询 | `GetLaunchSettings` | 当前启动设置（内存/JVM/Java 路径） | `1.1.1` | [8](#8-日志与配置) |
 | 查询 | `GetVersionRunDirectory` | 指定版本的运行目录（按隔离设置解析） | `1.1.1` | [8](#8-日志与配置) |
 | 查询 | `GetProxySettings` | 当前网络代理设置（模式 / 类型 / 主机 / 端口，不含凭据） | `1.2.0` | [8](#8-日志与配置) |
+| 查询 | `GetLaunchOptions` | 指定版本保存的启动参数预设（进入去向 / 窗口 / 附加参数） | `1.2.0` | [8](#8-日志与配置) |
 | 版本内容 | `GetMods` | 选中版本的模组列表 | `1.1.2` | [8](#8-日志与配置) |
 | 版本内容 | `GetWorlds` | 选中版本的存档（世界）列表 | `1.1.2` | [8](#8-日志与配置) |
 | 版本内容 | `GetResourcePacks` | 选中版本的材质包列表 | `1.1.2` | [8](#8-日志与配置) |
@@ -1799,6 +1801,27 @@ var proxy = context.GetProxySettings();
 context.LogMessage(PluginLogLevel.Info,
     proxy.Mode == "Custom" ? $"当前走 {proxy.Type} 代理 {proxy.Host}:{proxy.Port}" : $"代理模式：{proxy.Mode}");
 ```
+
+#### 查询版本启动参数预设
+
+> 引入版本：`1.2.0`
+
+```csharp
+PluginLaunchOptions? GetLaunchOptions(string versionId);
+```
+
+返回指定版本实例在「版本设置 → 启动参数」里保存的预设（只读快照，来自该版本目录的 `OMCL/init.json`）；`versionId` 为空或版本不存在时返回 `null`。
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `QuickPlayMode` | `string` | `none`（停留在主菜单）/ `server`（直接连接服务器）/ `world`（直接进入存档） |
+| `ServerAddress` / `ServerPort` | `string` / `int` | 直接连接服务器的地址与端口（默认 25565） |
+| `WorldName` | `string` | 直接进入的存档文件夹名 |
+| `WindowMode` | `string` | `default` / `fullscreen` / `custom` |
+| `Width` / `Height` | `int?` | 自定义窗口分辨率（`WindowMode = custom` 时有值） |
+| `ExtraGameArguments` | `string` | 附加游戏参数（原始字符串） |
+
+> 这些预设只在该实例启动时追加到游戏参数末尾。实际跳过规则由启动器处理：直接进入存档需要 Minecraft 1.20+、存档不存在会跳过、与服务器收藏的「启动并连接」同时存在时以服务器收藏为准、附加参数先于可视化选项追加。插件不能修改这些预设。
 
 ---
 

@@ -51,4 +51,30 @@ public class VersionInitData
     /// 实例级 Java 路径，空串表示跟随全局设置
     /// </summary>
     public string CustomJavaPath { get; set; } = "";
+
+    // ===== 启动参数（版本实例页 → 版本设置 → 启动参数） =====
+
+    /// <summary>进入游戏后的去向："none"=主菜单，"server"=直接连接服务器，"world"=直接进入存档</summary>
+    public string QuickPlayMode { get; set; } = "none";
+
+    /// <summary>直接连接服务器的地址（QuickPlayMode = server 时生效）</summary>
+    public string LaunchServerAddress { get; set; } = "";
+
+    /// <summary>直接连接服务器的端口</summary>
+    public int LaunchServerPort { get; set; } = 25565;
+
+    /// <summary>直接进入的存档文件夹名（QuickPlayMode = world 时生效，需要 Minecraft 1.20+）</summary>
+    public string LaunchWorldName { get; set; } = "";
+
+    /// <summary>窗口模式："default" / "fullscreen" / "custom"</summary>
+    public string WindowMode { get; set; } = "default";
+
+    /// <summary>自定义窗口宽度（WindowMode = custom 时生效）</summary>
+    public int? WindowWidth { get; set; } = null;
+
+    /// <summary>自定义窗口高度（WindowMode = custom 时生效）</summary>
+    public int? WindowHeight { get; set; } = null;
+
+    /// <summary>附加游戏参数（原始字符串，先于可视化选项追加，可视化选项优先生效）</summary>
+    public string ExtraGameArguments { get; set; } = "";
 }

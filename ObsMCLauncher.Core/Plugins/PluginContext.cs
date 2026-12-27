@@ -816,6 +816,35 @@ public class PluginContext : IPluginContext
         }
     }
 
+    public PluginLaunchOptions? GetLaunchOptions(string versionId)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(versionId)) return null;
+
+            var versionDir = Path.Combine(ConfigProvider().GameDirectory, "versions", versionId);
+            if (!File.Exists(Path.Combine(versionDir, $"{versionId}.json"))) return null;
+
+            var data = Services.VersionInitService.Load(versionDir);
+            return new PluginLaunchOptions
+            {
+                QuickPlayMode = string.IsNullOrWhiteSpace(data.QuickPlayMode) ? "none" : data.QuickPlayMode,
+                ServerAddress = data.LaunchServerAddress ?? string.Empty,
+                ServerPort = data.LaunchServerPort <= 0 ? 25565 : data.LaunchServerPort,
+                WorldName = data.LaunchWorldName ?? string.Empty,
+                WindowMode = string.IsNullOrWhiteSpace(data.WindowMode) ? "default" : data.WindowMode,
+                Width = data.WindowWidth,
+                Height = data.WindowHeight,
+                ExtraGameArguments = data.ExtraGameArguments ?? string.Empty
+            };
+        }
+        catch (Exception ex)
+        {
+            DebugLogger.Error("PluginContext", $"获取版本启动参数异常: {ex.Message}");
+            return null;
+        }
+    }
+
     // ==================== Mod 更新 API ====================
     // 与版本内容 API 一样全在 Core 内完成（哈希 / 查询 / 下载 / 替换），不依赖桌面层接线。
 

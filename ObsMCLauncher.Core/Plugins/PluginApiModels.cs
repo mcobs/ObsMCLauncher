@@ -674,3 +674,31 @@ public class PluginPlayStatsSummary
     /// <summary>各版本累计，按累计时长从高到低</summary>
     public List<PluginVersionPlayStats> Versions { get; set; } = new();
 }
+
+/// <summary>
+/// 某个版本实例的「启动参数可视化」预设（只读快照，来自该版本目录的 OMCL/init.json）。
+/// </summary>
+public class PluginLaunchOptions
+{
+    /// <summary>进入游戏后的去向："none"（主菜单）/ "server"（直接连接服务器）/ "world"（直接进入存档）</summary>
+    public string QuickPlayMode { get; set; } = "none";
+
+    /// <summary>直接连接服务器的地址</summary>
+    public string ServerAddress { get; set; } = string.Empty;
+
+    /// <summary>直接连接服务器的端口（默认 25565）</summary>
+    public int ServerPort { get; set; } = 25565;
+
+    /// <summary>直接进入的存档文件夹名</summary>
+    public string WorldName { get; set; } = string.Empty;
+
+    /// <summary>窗口模式："default" / "fullscreen" / "custom"</summary>
+    public string WindowMode { get; set; } = "default";
+
+    public int? Width { get; set; }
+
+    public int? Height { get; set; }
+
+    /// <summary>附加游戏参数（原始字符串）</summary>
+    public string ExtraGameArguments { get; set; } = string.Empty;
+}

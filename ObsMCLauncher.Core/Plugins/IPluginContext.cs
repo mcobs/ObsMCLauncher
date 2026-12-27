@@ -409,6 +409,15 @@ public interface IPluginContext
     string GetVersionRunDirectory(string versionId);
 
     /// <summary>
+    /// 获取指定版本实例保存的「启动参数可视化」预设（只读快照，来自该版本目录的 OMCL/init.json）：
+    /// 进入游戏后的去向（主菜单 / 直连服务器 / 直接进存档）、窗口模式与附加游戏参数。
+    /// 这些预设只在该实例启动时追加到游戏参数末尾；实际启动时的跳过规则（如旧版本忽略 quickPlay）由启动器处理。
+    /// </summary>
+    /// <param name="versionId">版本ID（版本文件夹名）</param>
+    /// <returns>启动参数预设；versionId 为空或版本不存在时返回 null</returns>
+    PluginLaunchOptions? GetLaunchOptions(string versionId);
+
+    /// <summary>
     /// 获取启动器当前的网络代理设置（只读快照，不含任何凭据）。
     /// 仅涉及启动器自身的请求（下载、资源查询、更新等）；游戏进程直连服务器不受影响。
     /// </summary>

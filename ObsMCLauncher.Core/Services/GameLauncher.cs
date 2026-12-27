@@ -1011,6 +1011,13 @@ public class GameLauncher
         var gameArgs = BuildGameArguments(versionId, account, versionInfo, gameDir, assetsDir);
         args.Append(gameArgs);
 
+        // 实例级「启动参数可视化」预设（直连服务器 / 直接进存档 / 窗口模式 / 附加游戏参数）。
+        // 外部已指定服务器（服务器收藏的「启动并连接」）时，忽略实例的进入去向预设，避免两个目的地冲突。
+        var presetArgs = Minecraft.LaunchOptionsService.BuildArgumentsForLaunch(
+            versionId, config, hasExplicitServer: !string.IsNullOrEmpty(serverAddress));
+        if (!string.IsNullOrEmpty(presetArgs))
+            args.Append(presetArgs);
+
         return args.ToString().Trim();
     }
 
@@ -1126,7 +1133,7 @@ public class GameLauncher
     /// 按 Windows CommandLineToArgvW 规则为命令行参数加引号并转义，
     /// 防止用户名/服务器地址等用户输入破坏命令行结构或注入额外参数。
     /// </summary>
-    private static string QuoteArgument(string value)
+    internal static string QuoteArgument(string value)
     {
         if (string.IsNullOrEmpty(value)) return "\"\"";
 
