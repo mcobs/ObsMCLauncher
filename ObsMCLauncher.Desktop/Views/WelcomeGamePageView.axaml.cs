@@ -1,3 +1,4 @@
+using System;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -16,6 +17,7 @@ public partial class WelcomeGamePageView : UserControl
     private async void BrowseGameDirectoryButton_OnClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not WelcomeGamePageViewModel vm) return;
+        if (OperatingSystem.IsAndroid()) return;
 
         var storageProvider = TopLevel.GetTopLevel(this)?.StorageProvider;
         if (storageProvider == null) return;

@@ -136,11 +136,9 @@ public partial class DialogService : ObservableObject
         };
     }
 
-    private static Window? GetMainWindow()
+    private static TopLevel? GetMainWindow()
     {
-        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-            return desktop.MainWindow;
-        return null;
+        return Services.AppHost.MainTopLevel;
     }
 
     // ===== 授权链接对话框：走 FluentAvalonia ContentDialog =====

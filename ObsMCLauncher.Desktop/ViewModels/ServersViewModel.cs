@@ -449,6 +449,12 @@ public partial class ServersViewModel : ViewModelBase, IDisposable
     {
         if (server == null) return;
 
+        if (OperatingSystem.IsAndroid())
+        {
+            await _dialogService.ShowInfo("暂不支持", "安卓版暂未支持启动游戏，后续版本会支持。");
+            return;
+        }
+
         var config = LauncherConfig.Load();
 
         if (string.IsNullOrEmpty(config.SelectedVersion))
@@ -555,9 +561,7 @@ public partial class ServersViewModel : ViewModelBase, IDisposable
                 return;
             }
 
-            if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
-                return;
-            var storage = desktop.MainWindow?.StorageProvider;
+            var storage = Services.AppHost.StorageProvider;
             if (storage == null) return;
 
             var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
@@ -589,9 +593,7 @@ public partial class ServersViewModel : ViewModelBase, IDisposable
     {
         try
         {
-            if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
-                return;
-            var storage = desktop.MainWindow?.StorageProvider;
+            var storage = Services.AppHost.StorageProvider;
             if (storage == null) return;
 
             var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -603,7 +605,12 @@ public partial class ServersViewModel : ViewModelBase, IDisposable
 
             if (files.Count == 0) return;
 
-            var jsonText = await File.ReadAllTextAsync(files[0].Path.LocalPath);
+            var jsonText = await Services.StorageHelper.ReadAllTextAsync(files[0]);
+            if (string.IsNullOrEmpty(jsonText))
+            {
+                _notificationService.Show("导入失败", "无法读取所选文件", NotificationType.Error);
+                return;
+            }
             List<ServerInfo>? imported;
 
             try

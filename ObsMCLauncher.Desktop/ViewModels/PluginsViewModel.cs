@@ -810,15 +810,7 @@ public partial class PluginsViewModel : ViewModelBase
 
     private static void TryOpenUrl(string url)
     {
-        try
-        {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-            {
-                FileName = url,
-                UseShellExecute = true
-            });
-        }
-        catch { }
+        Services.AppHost.OpenUrl(url);
     }
 
     private async Task ToggleInstalledAsync(LoadedPlugin plugin)

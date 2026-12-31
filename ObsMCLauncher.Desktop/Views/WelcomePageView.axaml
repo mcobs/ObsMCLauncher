@@ -95,6 +95,7 @@
                            Opacity="0.75" FontSize="12" />
                 <HyperlinkButton Classes="migration-link"
                                  Command="{Binding MigrationCommand}"
+                                 IsVisible="{Binding IsMigrationSupported}"
                                  HorizontalAlignment="Center">
                     <TextBlock Text="数据迁移" />
                 </HyperlinkButton>

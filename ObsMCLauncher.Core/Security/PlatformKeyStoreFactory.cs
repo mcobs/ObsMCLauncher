@@ -1,5 +1,7 @@
 using System;
+using System.IO;
 using System.Linq;
+using ObsMCLauncher.Core.Utils;
 
 namespace ObsMCLauncher.Core.Security;
 
@@ -18,6 +20,15 @@ public static class PlatformKeyStoreFactory
 {
     public static IKeyStore Create()
     {
+        if (OperatingSystem.IsAndroid())
+        {
+            // 游戏数据在外部私有目录，密钥不能跟着放一起，放到应用内部私有目录
+            var keyPath = Path.Combine(
+                VersionInfo.GetInternalDirectory(),
+                "OMCL", "security", "secret.key");
+            return FirstAvailable(new FileKeyStore(keyPath), new MachineIdKeyStore());
+        }
+
         if (OperatingSystem.IsMacOS())
         {
             return FirstAvailable(

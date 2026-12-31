@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ObsMCLauncher.Desktop.ViewModels"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             x:Class="ObsMCLauncher.Desktop.Windows.WelcomeView"
+             x:DataType="vm:WelcomeViewModel"
+             FontFamily="{DynamicResource GlobalFontFamily}"
+             FontWeight="{DynamicResource GlobalFontWeight}">
+
+    <UserControl.Styles>
+        <!-- 主内容区：初始不可见不可点击，添加 anim 类后淡入 -->
+        <Style Selector="Border.welcome-content">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.6" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <Style Selector="Border.welcome-content.anim">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="IsHitTestVisible" Value="True" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{DynamicResource BackgroundBrush}" ClipToBounds="True">
+        <!-- 主内容区：附加到视觉树后加 anim 类淡入，内部 Frame 做分页导航 -->
+        <Border x:Name="ContentRoot" Classes="welcome-content">
+            <ui:FAFrame x:Name="WelcomeFrame"
+                        IsNavigationStackEnabled="False"
+                        Margin="24"
+                        Background="Transparent" />
+        </Border>
+    </Border>
+
+</UserControl>

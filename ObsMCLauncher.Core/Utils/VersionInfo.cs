@@ -16,7 +16,7 @@ public static class VersionInfo
     /// <summary>
     /// 版本号：发布前由人工在此更新，格式为 semver（如 1.0.1-pre.1）
     /// </summary>
-    public static readonly string Version = "1.2.0-pre.1";
+    public static readonly string Version = "1.2.0-pre.2";
 
     public static readonly string CodeName = "GrassBlock";
 
@@ -26,7 +26,7 @@ public static class VersionInfo
 
     public static readonly string FullProductName = "黑曜石MC启动器";
 
-    public static readonly DateTime ReleaseDate = new DateTime(2026, 12, 27);
+    public static readonly DateTime ReleaseDate = new DateTime(2026, 12, 31);
 
     public static string ShortVersion => Version;
 
@@ -81,8 +81,49 @@ public static class VersionInfo
     /// macOS 与 Linux(AppImage) 例外：程序目录在 .app 包内 / 只读挂载点里——
     /// 写进去会破坏签名，删除应用时数据也会一起没。这两种情况改用用户数据目录。
     /// </summary>
+    private static string? _baseDirectoryOverride;
+    private static string? _internalDirectoryOverride;
+
+    /// <summary>
+    /// 平台宿主（如 Android）在启动最早期覆盖数据根目录。
+    /// 桌面端不调用此方法，仍按各平台默认规则解析。
+    /// </summary>
+    public static void SetBaseDirectoryOverride(string? path)
+    {
+        _baseDirectoryOverride = string.IsNullOrWhiteSpace(path)
+            ? null
+            : EnsureTrailingSeparator(Path.GetFullPath(path));
+    }
+
+    /// <summary>
+    /// 平台宿主覆盖应用内部私有目录（Android 用它存放令牌密钥等不应暴露在共享存储中的文件）。
+    /// 未覆盖时回落到 <see cref="GetAppBaseDirectory"/>。
+    /// </summary>
+    public static void SetInternalDirectoryOverride(string? path)
+    {
+        _internalDirectoryOverride = string.IsNullOrWhiteSpace(path)
+            ? null
+            : EnsureTrailingSeparator(Path.GetFullPath(path));
+    }
+
+    /// <summary>应用内部私有目录：Android 下为 Context.FilesDir，其余平台等同数据根目录。</summary>
+    public static string GetInternalDirectory()
+    {
+        return _internalDirectoryOverride ?? GetAppBaseDirectory();
+    }
+
+    private static string EnsureTrailingSeparator(string path)
+    {
+        if (path.EndsWith(Path.DirectorySeparatorChar) || path.EndsWith(Path.AltDirectorySeparatorChar))
+            return path;
+        return path + Path.DirectorySeparatorChar;
+    }
+
     public static string GetAppBaseDirectory()
     {
+        if (_baseDirectoryOverride != null)
+            return _baseDirectoryOverride;
+
         return ResolveDataRoot(
             AppDomain.CurrentDomain.BaseDirectory,
             CurrentPlatform,

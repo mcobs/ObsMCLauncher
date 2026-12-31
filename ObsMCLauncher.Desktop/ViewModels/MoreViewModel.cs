@@ -166,6 +166,9 @@ public partial class MoreViewModel : ViewModelBase
 
     private void OpenDebugConsole()
     {
+        // 开发者控制台是独立窗口，Android 单视图下不提供
+        if (OperatingSystem.IsAndroid()) return;
+
         Dispatcher.UIThread.Post(() =>
         {
             var win = new DevConsoleWindow();
@@ -258,15 +261,7 @@ public partial class AboutViewModel : ViewModelBase
 
     private static void OpenUrl(string url)
     {
-        try
-        {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-            {
-                FileName = url,
-                UseShellExecute = true
-            });
-        }
-        catch { }
+        Services.AppHost.OpenUrl(url);
     }
 
     [RelayCommand]

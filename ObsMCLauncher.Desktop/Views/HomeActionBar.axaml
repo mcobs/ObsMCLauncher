@@ -45,7 +45,7 @@
                       <Image.Source>
                         <MultiBinding Converter="{x:Static converters:EnumToChineseTextConverter.Instance}" ConverterParameter="IconPath">
                           <Binding Path="Type" />
-                          <Binding Path="ActualThemeVariant" RelativeSource="{RelativeSource AncestorType=Window}" />
+                          <Binding Path="ActualThemeVariant" RelativeSource="{RelativeSource AncestorType=TopLevel}" />
                         </MultiBinding>
                       </Image.Source>
                     </Image>
@@ -71,7 +71,7 @@
                       <Image.Source>
                         <MultiBinding Converter="{x:Static converters:EnumToChineseTextConverter.Instance}" ConverterParameter="IconPath">
                           <Binding Path="Type" />
-                          <Binding Path="ActualThemeVariant" RelativeSource="{RelativeSource AncestorType=Window}" />
+                          <Binding Path="ActualThemeVariant" RelativeSource="{RelativeSource AncestorType=TopLevel}" />
                         </MultiBinding>
                       </Image.Source>
                     </Image>

@@ -4,8 +4,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using FluentAvalonia.UI.Controls;
-using FluentAvalonia.UI.Media.Animation;
-using FluentAvalonia.UI.Navigation;
 using ObsMCLauncher.Desktop.Services;
 using ObsMCLauncher.Desktop.ViewModels;
 
@@ -13,19 +11,17 @@ namespace ObsMCLauncher.Desktop.Windows;
 
 /// <summary>
 /// 欢迎窗口：首次启动时在主窗口显示前打开（流程不过完不显示主界面）。
-/// 开场字母动画位于欢迎首页（WelcomePageView）内，结束后页面自行淡入内容；
-/// 窗口打开时内容区加 anim 类淡入，内部 Frame 做分页导航。
+/// 界面内容在 <see cref="WelcomeView"/> 中，与 Android 单视图共用。
 /// 流程未完成就手动关闭时弹确认框，确认退出才真正关窗。
 /// </summary>
 public partial class WelcomeWindow : Window
 {
     private readonly WelcomeViewModel _vm;
-    private bool _frameNavigated;
     private bool _forceClose;
     private bool _closePromptShowing;
 
     /// <summary>是否完成了欢迎流程（未完成即关闭窗口视为取消启动）</summary>
-    public bool IsCompleted { get; private set; }
+    public bool IsCompleted => WelcomeRoot.IsCompleted;
 
     public WelcomeWindow() : this(isFirstRun: false)
     {
@@ -40,41 +36,7 @@ public partial class WelcomeWindow : Window
         _vm = new WelcomeViewModel(isFirstRun);
         DataContext = _vm;
 
-        _vm.Completed += (_, _) =>
-        {
-            IsCompleted = true;
-            Close();
-        };
-
-        _vm.PageNavigationRequested += (_, pageVm) =>
-        {
-            WelcomeFrame.NavigateFromObject(pageVm, new FAFrameNavigationOptions
-            {
-                IsNavigationStackEnabled = false,
-                TransitionInfoOverride = new FAEntranceNavigationTransitionInfo()
-            });
-        };
-
-        Opened += OnOpened;
-
-        WelcomeFrame.NavigationPageFactory = new ObsMCLauncher.Desktop.Views.ViewModelPageFactory();
-    }
-
-    private void OnOpened(object? sender, EventArgs e)
-    {
-        // 内容区淡入
-        ContentRoot.Classes.Add("anim");
-
-        // Frame 第一页：问候页（开场动画在此页内，后续设置页可继续 Navigate）
-        if (!_frameNavigated)
-        {
-            _frameNavigated = true;
-            WelcomeFrame.NavigateFromObject(_vm.Page, new FAFrameNavigationOptions
-            {
-                IsNavigationStackEnabled = false,
-                TransitionInfoOverride = new FAEntranceNavigationTransitionInfo()
-            });
-        }
+        WelcomeRoot.Completed += (_, _) => Close();
     }
 
     protected override void OnClosing(WindowClosingEventArgs e)

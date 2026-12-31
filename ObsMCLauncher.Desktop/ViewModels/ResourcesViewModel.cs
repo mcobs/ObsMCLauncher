@@ -1022,13 +1022,14 @@ public partial class ResourcesViewModel : ViewModelBase
             }
 
             // 2. 弹出保存文件对话框
-            var savePathNormal = await ShowSaveFileDialogAsync(defaultDir, defaultFileName);
-            if (string.IsNullOrEmpty(savePathNormal))
+            var target = await ShowSaveFileDialogAsync(defaultDir, defaultFileName);
+            if (target == null)
             {
                 Status = "已取消下载";
                 return;
             }
 
+            var savePathNormal = target.LocalPath;
             var finalDir = Path.GetDirectoryName(savePathNormal)!;
             var finalFileName = Path.GetFileName(savePathNormal);
 
@@ -1037,14 +1038,29 @@ public partial class ResourcesViewModel : ViewModelBase
             {
                 Status = $"正在下载: {finalFileName}";
                 await CurseForgeDownloadService.DownloadLatestAsync(cfMod, finalDir, gameVersion).ConfigureAwait(false);
-                Status = $"下载完成: {finalFileName}";
             }
             else if (item.RawData is ModrinthSearchHit mhHit)
             {
                 Status = $"正在下载: {finalFileName}";
                 await ModrinthDownloadService.DownloadLatestModAsync(mhHit.ProjectId, finalDir, CancellationToken.None).ConfigureAwait(false);
-                Status = $"下载完成: {finalFileName}";
             }
+
+            if (OperatingSystem.IsAndroid())
+            {
+                // 下载服务按自己的文件名落盘，回写时取临时目录里实际生成的文件
+                var downloaded = Path.Combine(finalDir, defaultFileName);
+                if (!File.Exists(downloaded))
+                    downloaded = Directory.EnumerateFiles(finalDir).FirstOrDefault() ?? string.Empty;
+
+                var saved = downloaded.Length > 0 && await target.CommitFromLocalPathAsync(downloaded).ConfigureAwait(false);
+                if (!saved)
+                {
+                    Status = "保存失败";
+                    return;
+                }
+            }
+
+            Status = $"下载完成: {finalFileName}";
         }
         catch (Exception ex)
         {
@@ -1066,29 +1082,10 @@ public partial class ResourcesViewModel : ViewModelBase
         return mod.LatestFiles.FirstOrDefault();
     }
 
-    private async Task<string?> ShowSaveFileDialogAsync(string defaultDir, string defaultFileName)
+    private async Task<Services.StorageHelper.SaveTarget?> ShowSaveFileDialogAsync(string defaultDir, string defaultFileName)
     {
-        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-        {
-            var storage = desktop.MainWindow?.StorageProvider;
-            if (storage == null) return null;
-
-            if (!Directory.Exists(defaultDir))
-            {
-                Directory.CreateDirectory(defaultDir);
-            }
-
-            var options = new Avalonia.Platform.Storage.FilePickerSaveOptions
-            {
-                Title = "保存资源",
-                SuggestedFileName = defaultFileName,
-                SuggestedStartLocation = await storage.TryGetFolderFromPathAsync(new Uri(Path.GetFullPath(defaultDir)))
-            };
-
-            var file = await storage.SaveFilePickerAsync(options);
-            return file?.Path.LocalPath;
-        }
-        return null;
+        return await Services.StorageHelper.PickSaveTargetAsync(
+            "保存资源", defaultFileName, defaultDir: defaultDir, localFileName: defaultFileName);
     }
 
     private async Task DownloadAndInstallModpackAsync(object rawData, string savePath, string? gameVersion, string versionName)

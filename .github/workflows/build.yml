@@ -114,3 +114,38 @@ jobs:
         name: ObsMCLauncher-${{ steps.version.outputs.version }}-${{ matrix.rid }}
         path: ./publish/${{ matrix.rid }}/*
         retention-days: 90
+
+  android:
+    if: "!contains(github.event.head_commit.message, '[CI skip]') && !contains(github.event.head_commit.message, '[ci skip]')"
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Install .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Install .NET Android workload
+      run: dotnet workload install android
+
+    - name: Restore dependencies
+      run: dotnet restore ObsMCLauncher.Android/ObsMCLauncher.Android.csproj
+
+    - name: Install Android SDK dependencies
+      run: dotnet build ObsMCLauncher.Android/ObsMCLauncher.Android.csproj -t:InstallAndroidDependencies -f net10.0-android -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT" -p:AcceptAndroidSDKLicenses=True
+
+    - name: Build APK (arm64)
+      run: dotnet build ObsMCLauncher.Android/ObsMCLauncher.Android.csproj -c Release --no-restore -p:RuntimeIdentifiers=android-arm64
+
+    - name: Build APK (x86_64)
+      run: dotnet build ObsMCLauncher.Android/ObsMCLauncher.Android.csproj -c Release --no-restore -p:RuntimeIdentifiers=android-x64
+
+    - name: Upload APK artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: ObsMCLauncher-Android-${{ github.sha }}
+        path: ObsMCLauncher.Android/bin/Release/net10.0-android/**/*.apk
+        retention-days: 90

@@ -1,0 +1,85 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ObsMCLauncher.Desktop.ViewModels"
+             x:Class="ObsMCLauncher.Desktop.Windows.CrashView"
+             x:DataType="vm:CrashWindowViewModel"
+             FontFamily="{DynamicResource GlobalFontFamily}"
+             FontWeight="{DynamicResource GlobalFontWeight}">
+
+    <Border Background="{DynamicResource WindowBackgroundBrush}">
+        <Grid RowDefinitions="*,Auto">
+
+            <Grid Grid.Row="0" Margin="24,20,24,16" RowDefinitions="Auto,Auto,*">
+
+                <!-- 标题 + 一句说明 -->
+                <StackPanel Grid.Row="0" Spacing="6">
+                    <TextBlock Text="启动器遇到问题" FontSize="20" FontWeight="Medium"
+                               Foreground="{DynamicResource TextBrush}"/>
+                    <TextBlock Text="你可以将下方错误信息复制给开发者，以便快速定位问题"
+                               FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap"/>
+                </StackPanel>
+
+                <!-- 错误摘要：左侧一条强调色细线，当作一条引文来读 -->
+                <Border Grid.Row="1" Margin="0,16,0,0"
+                        BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2,0,0,0"
+                        Padding="12,0,0,0">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="错误摘要" FontSize="12" FontWeight="Medium"
+                                   Foreground="{DynamicResource TextTertiaryBrush}"/>
+                        <TextBlock Text="{Binding Summary}" FontSize="15" FontWeight="Medium"
+                                   Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 详细错误信息 -->
+                <Grid Grid.Row="2" RowDefinitions="Auto,*" Margin="0,20,0,0">
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+                        <Border Classes="block-marker block-marker-muted"/>
+                        <TextBlock Text="详细错误信息" FontSize="12" FontWeight="Medium"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <Border Grid.Row="1" Classes="crash-code-surface" Padding="0">
+                        <ScrollViewer Background="Transparent" Margin="12,10"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Auto">
+                            <SelectableTextBlock Text="{Binding CrashReport}"
+                                                 Foreground="{DynamicResource TextBrush}"
+                                                 FontFamily="Consolas,Menlo,monospace"
+                                                 FontSize="12"
+                                                 TextWrapping="NoWrap"
+                                                 SelectionBrush="{DynamicResource AccentOverlayBrush}"/>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- 底部操作栏 -->
+            <Border Grid.Row="1"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource DividerBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="24,12">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding LogPathText}"
+                               FontSize="12"
+                               Foreground="{DynamicResource TextTertiaryBrush}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0">
+                        <Button Content="导出日志" Command="{Binding ExportCommand}"
+                                Classes="secondary" Height="32" Padding="12,0"/>
+                        <Button Content="复制错误信息" Command="{Binding CopyCommand}"
+                                Classes="primary" Height="32" Padding="14,0"/>
+                        <Button Content="退出启动器" Command="{Binding ExitCommand}"
+                                Classes="danger-ghost" Height="32" Padding="12,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+
+</UserControl>

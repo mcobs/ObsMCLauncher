@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObsMCLauncher.Desktop", "ObsMCLauncher.Desktop\ObsMCLauncher.Desktop.csproj", "{7BC6F9B6-51DB-43B8-A79C-E3792BF05E83}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObsMCLauncher.Android", "ObsMCLauncher.Android\ObsMCLauncher.Android.csproj", "{A3D7E4B1-6C25-4F8A-9B10-2E5C7D8F1A64}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObsMCLauncher.Core", "ObsMCLauncher.Core\ObsMCLauncher.Core.csproj", "{E73CBD6A-8A9A-4B34-AF1F-76E924E47AEC}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{35C73C3C-766C-4A4C-B86D-F1167374D3EE}"
@@ -40,6 +42,10 @@ Global
 		{227B8E96-5B6D-4AFF-9198-E9B1F58418F3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{227B8E96-5B6D-4AFF-9198-E9B1F58418F3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{227B8E96-5B6D-4AFF-9198-E9B1F58418F3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A3D7E4B1-6C25-4F8A-9B10-2E5C7D8F1A64}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A3D7E4B1-6C25-4F8A-9B10-2E5C7D8F1A64}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A3D7E4B1-6C25-4F8A-9B10-2E5C7D8F1A64}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A3D7E4B1-6C25-4F8A-9B10-2E5C7D8F1A64}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{227B8E96-5B6D-4AFF-9198-E9B1F58418F3} = {35C73C3C-766C-4A4C-B86D-F1167374D3EE}

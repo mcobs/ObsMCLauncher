@@ -790,6 +790,15 @@ public class VersionDetailViewModel : ViewModelBase
     {
         if (!CanInstall()) return;
 
+        if (OperatingSystem.IsAndroid() &&
+            (IsForgeSelected || IsNeoForgeSelected || (IsOptiFineEnabled && SelectedOptiFineVersion != null)))
+        {
+            const string unsupported = "安卓版暂不支持安装 Forge / NeoForge / OptiFine（需要运行 Java 安装器），请改用 Fabric 或 Quilt。";
+            Status = unsupported;
+            _notificationService.Show("暂不支持", unsupported, NotificationType.Info, 6);
+            return;
+        }
+
         var oldInstallCts = Interlocked.Exchange(ref _installCts, null);
         oldInstallCts?.Dispose();
         _installCts = new CancellationTokenSource();

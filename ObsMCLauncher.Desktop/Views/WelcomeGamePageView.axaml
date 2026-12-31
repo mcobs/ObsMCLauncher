@@ -21,7 +21,8 @@
 
             <StackPanel Classes="wizard-rows">
                 <ui:FASettingsExpander Header="游戏文件夹位置"
-                                     Description="{Binding GameDirectoryDisplay}">
+                                     Description="{Binding GameDirectoryDisplay}"
+                                     IsVisible="{Binding IsGameDirectorySelectionSupported}">
                     <ui:FASettingsExpander.IconSource>
                         <ui:FASymbolIconSource Symbol="FolderLink" />
                     </ui:FASettingsExpander.IconSource>

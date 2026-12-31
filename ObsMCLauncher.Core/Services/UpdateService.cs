@@ -293,18 +293,8 @@ public static class UpdateService
     /// </summary>
     public static void OpenReleasePage(string url)
     {
-        try
-        {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = url,
-                UseShellExecute = true
-            });
-        }
-        catch (Exception ex)
-        {
-            DebugLogger.Error("Update", $"打开Release页面失败: {ex.Message}");
-        }
+        if (!PlatformShell.OpenUrl(url))
+            DebugLogger.Error("Update", "打开Release页面失败");
     }
 
     /// <summary>

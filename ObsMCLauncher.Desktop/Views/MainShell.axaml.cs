@@ -1,0 +1,215 @@
+using System;
+using System.ComponentModel;
+using System.Linq;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using FluentAvalonia.UI.Controls;
+using FluentAvalonia.UI.Controls.Primitives;
+using FluentAvalonia.UI.Media.Animation;
+using FluentAvalonia.UI.Navigation;
+using ObsMCLauncher.Core.Models;
+using ObsMCLauncher.Core.Plugins;
+using ObsMCLauncher.Desktop.ViewModels;
+
+namespace ObsMCLauncher.Desktop.Views;
+
+/// <summary>
+/// 主界面内容（导航栏 / 壁纸 / 通知 / 弹窗遮罩）。
+/// 桌面端作为 MainWindow 的子控件显示，Android 端直接作为单视图根内容显示，
+/// 去掉了对 Window 的依赖（标题栏与关闭逻辑留在 MainWindow）。
+/// </summary>
+public partial class MainShell : UserControl
+{
+    private MainWindowViewModel? _vm;
+    private bool _navInitialized;
+    private bool _pluginUiReadyPending;
+
+    public MainShell()
+    {
+        InitializeComponent();
+
+        PropertyChanged += OnShellPropertyChanged;
+        DataContextChanged += (_, _) => HookVm();
+        HookVm();
+
+        MainFrame.NavigationPageFactory = new ViewModelPageFactory();
+        MainNav.SelectionChanged += OnNavSelectionChanged;
+        MainNav.Loaded += OnMainNavLoaded;
+    }
+
+    private void OnShellPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == BoundsProperty && _vm != null)
+        {
+            _vm.WindowWidth = Bounds.Width;
+        }
+    }
+
+    private void HookVm()
+    {
+        if (_vm != null)
+        {
+            _vm.PropertyChanged -= VmOnPropertyChanged;
+        }
+
+        _vm = DataContext as MainWindowViewModel;
+
+        if (_vm != null)
+        {
+            _vm.PropertyChanged += VmOnPropertyChanged;
+            if (!double.IsNaN(Bounds.Width))
+                _vm.WindowWidth = Bounds.Width;
+        }
+
+        UpdateNotificationPosition();
+    }
+
+    private void VmOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(MainWindowViewModel.NotificationPosition):
+                Dispatcher.UIThread.Post(UpdateNotificationPosition);
+                break;
+
+            case nameof(MainWindowViewModel.SelectedNavItem):
+            case nameof(MainWindowViewModel.SelectedBottomNavItem):
+            case nameof(MainWindowViewModel.CurrentPage):
+                SyncSelectionAndNavigate();
+                break;
+        }
+    }
+
+    // ===== FluentAvalonia NavigationView 导航 =====
+
+    private void OnMainNavLoaded(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (_navInitialized || _vm == null) return;
+        _navInitialized = true;
+
+        SyncSelectionAndNavigate();
+
+        SchedulePluginUiReady();
+    }
+
+    // ===== 插件 UI 就绪广播 =====
+
+    /// <summary>
+    /// 向插件广播"主界面就绪"（<c>IPluginContext.EventNames.UiReady</c>，进程内只广播一次）。
+    ///
+    /// 时机选在"主界面已打开 + 首页已导航"之后：插件是在 MainWindowViewModel 构造里加载的，
+    /// 那时窗口/根控件还没创建，插件在 OnLoad 里调 GetUiRoot() 必然拿到 null。
+    ///
+    /// 再压一帧（Loaded 优先级）是为了让首页控件真的进了视觉树，
+    /// 插件收到事件后遍历/按名查找控件时才找得到。
+    /// </summary>
+    private void SchedulePluginUiReady()
+    {
+        if (_pluginUiReadyPending || PluginContext.HasUiReady) return;
+        _pluginUiReadyPending = true;
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            _pluginUiReadyPending = false;
+            PluginContext.NotifyUiReady(this);
+        }, DispatcherPriority.Loaded);
+    }
+
+    private void OnNavSelectionChanged(object? sender, FANavigationViewSelectionChangedEventArgs e)
+    {
+        if (_vm == null) return;
+
+        if (e.SelectedItem is NavItemViewModel item &&
+            !ReferenceEquals(_vm.SelectedNavItem, item) &&
+            !ReferenceEquals(_vm.SelectedBottomNavItem, item))
+        {
+            if (_vm.NavItems.Contains(item))
+            {
+                _vm.SelectedNavItem = item;
+            }
+            else if (_vm.BottomNavItems.Contains(item))
+            {
+                _vm.SelectedBottomNavItem = item;
+            }
+        }
+
+        Dispatcher.UIThread.Post(FixSelectionIndicatorGhosts);
+    }
+
+    private void SyncSelectionAndNavigate()
+    {
+        if (_vm == null) return;
+
+        var entry = _vm.SelectedNavEntry;
+        // 隐藏页（账号管理）不在侧栏数据源中，此时清空侧栏选中避免残留高亮
+        var paneItem = entry != null && (_vm.NavItems.Contains(entry) || _vm.BottomNavItems.Contains(entry))
+            ? entry
+            : null;
+        if (!ReferenceEquals(MainNav.SelectedItem, paneItem))
+        {
+            MainNav.SelectedItem = paneItem;
+        }
+
+        var page = _vm.CurrentPage;
+        if (page == null) return;
+
+        if (MainFrame.Content is Control current && ReferenceEquals(current.DataContext, page))
+        {
+            return;
+        }
+
+        MainFrame.NavigateFromObject(page, new FAFrameNavigationOptions
+        {
+            IsNavigationStackEnabled = false,
+            TransitionInfoOverride = new FAEntranceNavigationTransitionInfo()
+        });
+    }
+
+    // FluentAvalonia 2.4.1 中，取消选中的项其 SelectionIndicator 透明度不会复位，
+    // 导致切换时旧选项的绿色指示条残留（拖影）。这里手动同步指示条透明度。
+    private void FixSelectionIndicatorGhosts()
+    {
+        var selected = MainNav.SelectedItem;
+
+        foreach (var presenter in MainNav.GetVisualDescendants().OfType<FANavigationViewItemPresenter>())
+        {
+            var hostItem = presenter.FindAncestorOfType<FANavigationViewItem>();
+            if (hostItem == null) continue;
+
+            var indicator = presenter.GetVisualDescendants().OfType<Border>()
+                .FirstOrDefault(b => b.Name == "SelectionIndicator");
+            if (indicator != null)
+            {
+                indicator.Opacity = selected != null &&
+                                    (ReferenceEquals(hostItem.DataContext, selected) ||
+                                     ReferenceEquals(hostItem.Content, selected))
+                    ? 1
+                    : 0;
+            }
+        }
+    }
+
+    // ===== 通知位置 =====
+
+    private void UpdateNotificationPosition()
+    {
+        if (_vm == null) return;
+
+        if (NotificationItemsControl == null) return;
+
+        if (_vm.NotificationPosition == NotificationPosition.BottomRight)
+        {
+            NotificationItemsControl.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right;
+            NotificationItemsControl.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom;
+            NotificationItemsControl.Margin = new Thickness(0, 0, 16, 16);
+        }
+        else
+        {
+            NotificationItemsControl.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center;
+            NotificationItemsControl.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top;
+            NotificationItemsControl.Margin = new Thickness(0, 12, 0, 0);
+        }
+    }
+}

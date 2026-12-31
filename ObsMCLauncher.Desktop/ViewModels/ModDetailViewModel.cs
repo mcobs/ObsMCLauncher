@@ -248,17 +248,7 @@ public partial class ModDetailViewModel : ViewModelBase
     private void OpenWebsite()
     {
         if (string.IsNullOrEmpty(WebsiteUrl)) return;
-        try
-        {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-            {
-                FileName = WebsiteUrl,
-                UseShellExecute = true
-            });
-        }
-        catch
-        {
-        }
+        Services.AppHost.OpenUrl(WebsiteUrl);
     }
 
     private void NavigateToDependency(DependencyItemViewModel? dep)
@@ -1251,47 +1241,30 @@ public partial class ModDetailViewModel : ViewModelBase
         };
     }
 
-    private async Task<string?> ShowSaveFileDialogAsync(string defaultDir, string defaultFileName)
+    private async Task<Services.StorageHelper.SaveTarget?> ShowSaveFileDialogAsync(string defaultDir, string defaultFileName)
     {
-        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-        {
-            var storage = desktop.MainWindow?.StorageProvider;
-            if (storage == null) return null;
-
-            if (!Directory.Exists(defaultDir))
-            {
-                Directory.CreateDirectory(defaultDir);
-            }
-
-            var options = new Avalonia.Platform.Storage.FilePickerSaveOptions
-            {
-                Title = "保存资源",
-                SuggestedFileName = defaultFileName,
-                SuggestedStartLocation = await storage.TryGetFolderFromPathAsync(new Uri(Path.GetFullPath(defaultDir)))
-            };
-
-            var file = await storage.SaveFilePickerAsync(options);
-            return file?.Path.LocalPath;
-        }
-        return null;
+        return await Services.StorageHelper.PickSaveTargetAsync(
+            "保存资源", defaultFileName, defaultDir: defaultDir, localFileName: defaultFileName);
     }
 
     private async Task<bool> DownloadCurseForgeAsync(CurseForgeFile file, VersionEntryViewModel entry)
     {
         CancellationTokenSource? cts = null;
         string? taskId = null;
+        Services.StorageHelper.SaveTarget? saveTarget = null;
         try
         {
             var config = LauncherConfig.Load();
             var defaultDir = GetTargetDirectory(config);
             
-            var savePath = await ShowSaveFileDialogAsync(defaultDir, file.FileName);
-            if (string.IsNullOrEmpty(savePath))
+            saveTarget = await ShowSaveFileDialogAsync(defaultDir, file.FileName);
+            if (saveTarget == null)
             {
                 ShowInfo(FAInfoBarSeverity.Informational, "已取消下载", "未选择保存位置");
                 return false;
             }
 
+            var savePath = saveTarget.LocalPath;
             var finalDir = Path.GetDirectoryName(savePath)!;
 
             var resourceName = DisplayName;
@@ -1322,20 +1295,30 @@ public partial class ModDetailViewModel : ViewModelBase
                 {
                     try { File.Delete(savePath); } catch { }
                 }
+                saveTarget.Cleanup();
                 ShowInfo(FAInfoBarSeverity.Informational, "已取消下载", $"{file.FileName} 已取消");
                 return false;
             }
 
             if (success)
             {
+                if (!await saveTarget.CommitAsync().ConfigureAwait(false))
+                {
+                    if (taskId != null)
+                        Core.Services.Download.DownloadTaskManager.Instance.FailTask(taskId, "保存失败");
+                    ShowInfo(FAInfoBarSeverity.Error, "保存失败", "下载完成但写入所选位置失败");
+                    return false;
+                }
+
                 if (taskId != null)
                     Core.Services.Download.DownloadTaskManager.Instance.CompleteTask(taskId);
                 entry.IsDownloaded = true;
-                ShowInfo(FAInfoBarSeverity.Success, "下载完成", $"{file.FileName} 已保存到 {finalDir}");
+                ShowInfo(FAInfoBarSeverity.Success, "下载完成", $"{file.FileName} 已保存到 {saveTarget.DisplayName}");
                 return true;
             }
             else
             {
+                saveTarget.Cleanup();
                 if (taskId != null)
                     Core.Services.Download.DownloadTaskManager.Instance.FailTask(taskId, "下载失败");
                 ShowInfo(FAInfoBarSeverity.Error, "下载失败", "下载未完成，请检查网络后重试");
@@ -1344,6 +1327,7 @@ public partial class ModDetailViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
+            saveTarget?.Cleanup();
             if (taskId != null)
                 Core.Services.Download.DownloadTaskManager.Instance.FailTask(taskId, "下载失败");
             ShowInfo(FAInfoBarSeverity.Error, "下载失败", ex.Message);
@@ -1383,18 +1367,20 @@ public partial class ModDetailViewModel : ViewModelBase
     {
         CancellationTokenSource? cts = null;
         string? taskId = null;
+        Services.StorageHelper.SaveTarget? saveTarget = null;
         try
         {
             var config = LauncherConfig.Load();
             var defaultDir = GetTargetDirectory(config);
 
-            var savePath = await ShowSaveFileDialogAsync(defaultDir, file.Filename);
-            if (string.IsNullOrEmpty(savePath))
+            saveTarget = await ShowSaveFileDialogAsync(defaultDir, file.Filename);
+            if (saveTarget == null)
             {
                 ShowInfo(FAInfoBarSeverity.Informational, "已取消下载", "未选择保存位置");
                 return false;
             }
 
+            var savePath = saveTarget.LocalPath;
             var finalDir = Path.GetDirectoryName(savePath)!;
 
             var resourceName = DisplayName;
@@ -1425,20 +1411,30 @@ public partial class ModDetailViewModel : ViewModelBase
                 {
                     try { File.Delete(savePath); } catch { }
                 }
+                saveTarget.Cleanup();
                 ShowInfo(FAInfoBarSeverity.Informational, "已取消下载", $"{file.Filename} 已取消");
                 return false;
             }
 
             if (success)
             {
+                if (!await saveTarget.CommitAsync().ConfigureAwait(false))
+                {
+                    if (taskId != null)
+                        Core.Services.Download.DownloadTaskManager.Instance.FailTask(taskId, "保存失败");
+                    ShowInfo(FAInfoBarSeverity.Error, "保存失败", "下载完成但写入所选位置失败");
+                    return false;
+                }
+
                 if (taskId != null)
                     Core.Services.Download.DownloadTaskManager.Instance.CompleteTask(taskId);
                 entry.IsDownloaded = true;
-                ShowInfo(FAInfoBarSeverity.Success, "下载完成", $"{file.Filename} 已保存到 {finalDir}");
+                ShowInfo(FAInfoBarSeverity.Success, "下载完成", $"{file.Filename} 已保存到 {saveTarget.DisplayName}");
                 return true;
             }
             else
             {
+                saveTarget.Cleanup();
                 if (taskId != null)
                     Core.Services.Download.DownloadTaskManager.Instance.FailTask(taskId, "下载失败");
                 ShowInfo(FAInfoBarSeverity.Error, "下载失败", "下载未完成，请检查网络后重试");
@@ -1447,6 +1443,7 @@ public partial class ModDetailViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
+            saveTarget?.Cleanup();
             if (taskId != null)
                 Core.Services.Download.DownloadTaskManager.Instance.FailTask(taskId, "下载失败");
             ShowInfo(FAInfoBarSeverity.Error, "下载失败", ex.Message);

@@ -224,7 +224,11 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.Shutdown();
+            return;
         }
+
+        // 单视图宿主（Android）不能靠 Process.Start 拉起新实例，提示用户手动重启
+        Notifications.Show("需要重启", "请手动关闭并重新打开应用以应用插件更新", NotificationType.Info, 6);
     }
 
     /// <summary>汇报上次退出前下载的插件更新是否已成功生效（失败时说明是否已回滚）</summary>
@@ -444,32 +448,33 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         // 槽位宿主容器：插件拿到后可直接增删改其中的控件（含启动器自己的控件）
         PluginContext.OnGetSlotHost = slotId => Controls.PluginSlotHost.TryGetMountedHost(slotId);
 
-        // UI 根：插件拿到主窗口后可自行遍历/修改任意控件（不受槽位限制）
-        PluginContext.OnGetUiRoot = () =>
-        {
-            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-            {
-                return desktop.MainWindow;
-            }
-            return null;
-        };
+        // UI 根：插件拿到主窗口（Android 为单视图根）后可自行遍历/修改任意控件（不受槽位限制）
+        PluginContext.OnGetUiRoot = () => AppHost.GetUiRoot();
 
-        // 按控件名查找：在已打开的窗口里找 Name 匹配的控件
+        // 按控件名查找：在已打开的窗口（Android 为单视图根）里找 Name 匹配的控件
         PluginContext.OnFindControlByName = name =>
         {
             if (string.IsNullOrWhiteSpace(name)) return null;
-            if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
+
+            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
+                foreach (var window in desktop.Windows)
+                {
+                    var found = window.GetVisualDescendants()
+                        .OfType<Control>()
+                        .FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.Ordinal));
+                    if (found != null) return found;
+                }
                 return null;
             }
 
-            foreach (var window in desktop.Windows)
+            if (AppHost.GetUiRoot() is Visual root)
             {
-                var found = window.GetVisualDescendants()
+                return root.GetVisualDescendants()
                     .OfType<Control>()
                     .FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.Ordinal));
-                if (found != null) return found;
             }
+
             return null;
         };
 
@@ -581,20 +586,10 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         // 打开外部链接
         PluginContext.OnOpenUrl = (url) =>
         {
-            try
-            {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                {
-                    FileName = url,
-                    UseShellExecute = true
-                });
-                return true;
-            }
-            catch (Exception ex)
-            {
-                DebugLogger.Error("MainWindow", $"插件打开链接失败: {ex.Message}");
-                return false;
-            }
+            var ok = AppHost.OpenUrl(url);
+            if (!ok)
+                DebugLogger.Error("MainWindow", "插件打开链接失败");
+            return ok;
         };
 
         // 跳转到启动器内部页面

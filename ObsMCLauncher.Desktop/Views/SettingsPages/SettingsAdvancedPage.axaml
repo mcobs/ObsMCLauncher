@@ -17,7 +17,8 @@
       <TextBlock Text="窗口设置" FontSize="20" FontWeight="Medium"/>
 
       <!-- ===== 窗口 ===== -->
-      <ui:FASettingsExpander Header="窗口" Description="启动器窗口的标题栏与外观行为" IsExpanded="True">
+      <ui:FASettingsExpander Header="窗口" Description="启动器窗口的标题栏与外观行为" IsExpanded="True"
+                           IsVisible="{Binding IsDesktopPlatform}">
         <ui:FASettingsExpander.IconSource>
           <ui:FASymbolIconSource Symbol="NewWindow"/>
         </ui:FASettingsExpander.IconSource>

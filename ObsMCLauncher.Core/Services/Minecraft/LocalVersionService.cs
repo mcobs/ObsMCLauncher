@@ -358,6 +358,9 @@ namespace ObsMCLauncher.Core.Services.Minecraft
         {
             try
             {
+                // Android 没有可调用的文件管理器入口
+                if (OperatingSystem.IsAndroid()) return;
+
                 if (Directory.Exists(versionPath))
             {
                 var psi = new System.Diagnostics.ProcessStartInfo

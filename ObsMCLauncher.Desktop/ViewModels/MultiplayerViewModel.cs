@@ -67,6 +67,14 @@ public partial class MultiplayerViewModel : ViewModelBase
 
     private async Task EnsureModuleReadyAsync(bool interactive)
     {
+        // 联机组件是桌面可执行文件，Android 上无法运行
+        if (OperatingSystem.IsAndroid())
+        {
+            IsModuleReady = false;
+            StatusText = "安卓版暂不支持联机功能";
+            return;
+        }
+
         if (_linkService.IsInstalled())
         {
             IsModuleReady = true;
@@ -122,6 +130,11 @@ public partial class MultiplayerViewModel : ViewModelBase
     [RelayCommand]
     private void OpenHostPanel()
     {
+        if (OperatingSystem.IsAndroid())
+        {
+            _notificationService.Show("暂不支持", "安卓版暂不支持多人联机功能", NotificationType.Info);
+            return;
+        }
         IsInDetailView = true;
         IsHostMode = true;
         DetailTitle = "我要开房";
@@ -130,6 +143,11 @@ public partial class MultiplayerViewModel : ViewModelBase
     [RelayCommand]
     private void OpenJoinPanel()
     {
+        if (OperatingSystem.IsAndroid())
+        {
+            _notificationService.Show("暂不支持", "安卓版暂不支持多人联机功能", NotificationType.Info);
+            return;
+        }
         IsInDetailView = true;
         IsHostMode = false;
         DetailTitle = "加入房间";
@@ -222,11 +240,11 @@ public partial class MultiplayerViewModel : ViewModelBase
         {
             try
             {
-                if (Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop &&
-                    desktop.MainWindow?.Clipboard != null)
+                var clipboard = Services.AppHost.Clipboard;
+                if (clipboard != null)
                 {
-                    await desktop.MainWindow.Clipboard.SetTextAsync(ShareCode);
-            }
+                    await clipboard.SetTextAsync(ShareCode);
+                }
         }
             catch
             {

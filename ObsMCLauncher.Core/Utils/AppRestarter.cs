@@ -21,6 +21,12 @@ public static class AppRestarter
     {
         error = null;
 
+        if (OperatingSystem.IsAndroid())
+        {
+            error = "安卓版暂不支持在应用内重启，请手动关闭并重新打开应用";
+            return false;
+        }
+
         try
         {
             var startInfo = BuildStartInfo();

@@ -116,20 +116,33 @@ public class LauncherConfig
 
     [JsonIgnore]
     public string GameDirectory
-        => GameDirectoryLocation switch
+    {
+        get
         {
-            DirectoryLocation.AppData => GetDefaultAppdataGameDirectory(),
-            DirectoryLocation.RunningDirectory => Path.Combine(
-                VersionInfo.GetAppBaseDirectory(),
-                ".minecraft"),
-            DirectoryLocation.Custom => string.IsNullOrEmpty(CustomGameDirectory)
-                ? GetDefaultAppdataGameDirectory()
-                : CustomGameDirectory,
-            _ => GetDefaultAppdataGameDirectory()
-        };
+            // Android 无法直接写任意文件系统路径，固定落到应用私有外部目录
+            if (OperatingSystem.IsAndroid())
+                return GetDefaultAppdataGameDirectory();
+
+            return GameDirectoryLocation switch
+            {
+                DirectoryLocation.AppData => GetDefaultAppdataGameDirectory(),
+                DirectoryLocation.RunningDirectory => Path.Combine(
+                    VersionInfo.GetAppBaseDirectory(),
+                    ".minecraft"),
+                DirectoryLocation.Custom => string.IsNullOrEmpty(CustomGameDirectory)
+                    ? GetDefaultAppdataGameDirectory()
+                    : CustomGameDirectory,
+                _ => GetDefaultAppdataGameDirectory()
+            };
+        }
+    }
 
     public static string GetDefaultAppdataGameDirectory()
     {
+        if (OperatingSystem.IsAndroid())
+        {
+            return Path.Combine(VersionInfo.GetAppBaseDirectory(), ".minecraft");
+        }
         if (OperatingSystem.IsMacOS())
         {
             return Path.Combine(

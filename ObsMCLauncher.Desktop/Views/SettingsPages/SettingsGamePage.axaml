@@ -27,7 +27,8 @@
       <!-- ===== Java 路径 ===== -->
       <ui:FASettingsExpander Header="Java 路径"
                            Description="选择游戏启动所使用的 Java 运行时"
-                           IsExpanded="True">
+                           IsExpanded="True"
+                           IsVisible="{Binding IsDesktopPlatform}">
         <ui:FASettingsExpander.IconSource>
           <ui:FASymbolIconSource Symbol="Code"/>
         </ui:FASettingsExpander.IconSource>
@@ -111,7 +112,8 @@
       </ui:FASettingsExpander>
 
       <!-- ===== 启动选项 ===== -->
-      <ui:FASettingsExpander Header="启动选项" IsExpanded="True">
+      <ui:FASettingsExpander Header="启动选项" IsExpanded="True"
+                           IsVisible="{Binding IsDesktopPlatform}">
         <ui:FASettingsExpander.IconSource>
           <ui:FASymbolIconSource Symbol="Play"/>
         </ui:FASettingsExpander.IconSource>
@@ -131,7 +133,8 @@
       <!-- ===== JVM 参数 ===== -->
       <ui:FASettingsExpander Header="JVM 参数"
                            Description="自定义游戏启动参数（高级选项），支持预设方案与常用参数快捷开关"
-                           IsExpanded="True">
+                           IsExpanded="True"
+                           IsVisible="{Binding IsDesktopPlatform}">
         <ui:FASettingsExpander.IconSource>
           <ui:FASymbolIconSource Symbol="Edit"/>
         </ui:FASettingsExpander.IconSource>

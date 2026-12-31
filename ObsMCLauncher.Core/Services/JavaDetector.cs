@@ -30,6 +30,10 @@ public static class JavaDetector
 
     public static List<JavaInfo> DetectAllJava()
     {
+        // Android 阶段一不支持启动游戏，也不存在可执行的桌面 JRE
+        if (OperatingSystem.IsAndroid())
+            return [];
+
         lock (_cacheLock)
         {
             if (_cachedJavaList != null && (DateTime.UtcNow - _cachedAt) < CacheTtl)

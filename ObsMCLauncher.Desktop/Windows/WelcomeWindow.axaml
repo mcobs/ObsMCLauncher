@@ -1,8 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ObsMCLauncher.Desktop.ViewModels"
-        xmlns:ui="using:FluentAvalonia.UI.Controls"
         xmlns:controls="using:ObsMCLauncher.Desktop.Controls"
+        xmlns:windows="using:ObsMCLauncher.Desktop.Windows"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="760" d:DesignHeight="560"
@@ -15,24 +15,6 @@
         CanResize="False"
         WindowStartupLocation="CenterScreen">
 
-    <Window.Styles>
-        <!-- 主内容区：初始不可见不可点击，添加 anim 类后淡入 -->
-        <Style Selector="Border.welcome-content">
-            <Setter Property="Opacity" Value="0" />
-            <Setter Property="IsHitTestVisible" Value="False" />
-            <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="0:0:0.6" Easing="CubicEaseOut" />
-                </Transitions>
-            </Setter>
-        </Style>
-
-        <Style Selector="Border.welcome-content.anim">
-            <Setter Property="Opacity" Value="1" />
-            <Setter Property="IsHitTestVisible" Value="True" />
-        </Style>
-    </Window.Styles>
-
     <Border x:Name="WindowRoot"
             Background="{DynamicResource WindowBackgroundBrush}"
             BoxShadow="{DynamicResource WindowShadow}"
@@ -43,17 +25,8 @@
             <!-- 自绘标题栏：系统标题栏模式下整条收起，行高塌陷为 0 -->
             <controls:WindowTitleBar Grid.Row="0" />
 
-            <!-- 内容区 -->
-            <Grid Grid.Row="1" Background="{DynamicResource BackgroundBrush}">
-
-                <!-- 主内容区：窗口打开后加 anim 类淡入，内部 Frame 做分页导航（开场字母动画、版本号与数据迁移入口都在欢迎首页内） -->
-                <Border x:Name="ContentRoot" Classes="welcome-content">
-                    <ui:FAFrame x:Name="WelcomeFrame"
-                              IsNavigationStackEnabled="False"
-                              Margin="24"
-                              Background="Transparent" />
-                </Border>
-            </Grid>
+            <!-- 内容区与 Android 单视图共用 -->
+            <windows:WelcomeView x:Name="WelcomeRoot" Grid.Row="1" />
         </Grid>
     </Border>
 

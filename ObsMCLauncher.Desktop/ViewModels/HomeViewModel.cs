@@ -809,15 +809,7 @@ public partial class HomeViewModel : ViewModelBase, IDisposable
         else if (card.CommandId.StartsWith("url:"))
         {
             var url = card.CommandId.Substring(4);
-            try
-            {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                {
-                    FileName = url,
-                    UseShellExecute = true
-                });
-            }
-            catch { }
+            Services.AppHost.OpenUrl(url);
         }
         else if (card.CommandId.StartsWith("command:"))
         {
@@ -1027,6 +1019,12 @@ public partial class HomeViewModel : ViewModelBase, IDisposable
 
     private async Task LaunchAsync()
     {
+        if (OperatingSystem.IsAndroid())
+        {
+            await _dialogService.ShowInfo("暂不支持", "安卓版暂未支持启动游戏，后续版本会支持。");
+            return;
+        }
+
         if (SelectedInstalledVersion == null || SelectedAccount == null)
         {
             _notificationService.Show("无法启动", "请先选择游戏版本和账号", NotificationType.Warning);

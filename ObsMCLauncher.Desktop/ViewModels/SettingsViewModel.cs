@@ -1341,9 +1341,10 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
     {
         try
         {
-            if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop || desktop.MainWindow == null)
+            var storage = Services.AppHost.StorageProvider;
+            if (storage == null)
                 return;
-            var result = await desktop.MainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            var result = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
             {
                 Title = "选择背景壁纸",
                 AllowMultiple = true,
@@ -1361,9 +1362,12 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
             _addRejections.Clear();
             var added = 0;
 
+            // Android 上选择器返回的是 content:// 地址，复制到应用目录后再写入配置
+            var wallpaperDir = Path.Combine(_config.GetDataDirectory(), "wallpapers");
+
             foreach (var file in result)
             {
-                var path = file.TryGetLocalPath();
+                var path = await Services.StorageHelper.GetReadablePathAsync(file, wallpaperDir);
                 if (string.IsNullOrWhiteSpace(path)) continue;
 
                 // 同一文件重复添加没有意义（轮播会出现两张一样的图），静默跳过
@@ -1591,7 +1595,8 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
             if (_config.UpdateChannel != value)
             {
                 _config.UpdateChannel = value;
-                UpdateService.SetChannel(value);
+                if (!OperatingSystem.IsAndroid())
+                    UpdateService.SetChannel(value);
                 OnPropertyChanged(new PropertyChangedEventArgs(nameof(SelectedUpdateChannel)));
                 OnPropertyChanged(new PropertyChangedEventArgs(nameof(UpdateChannelDisplayName)));
                 AutoSave();
@@ -1600,6 +1605,9 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
     }
 
     public string UpdateChannelDisplayName => UpdateService.GetChannelDisplayName(SelectedUpdateChannel);
+
+    /// <summary>桌面专属设置（Java、JVM 参数、标题栏等）在 Android 上隐藏</summary>
+    public bool IsDesktopPlatform => !OperatingSystem.IsAndroid();
 
     public bool SkipSslValidation
     {
@@ -2254,10 +2262,17 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
     {
         try
         {
-            if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop || desktop.MainWindow == null)
+            if (OperatingSystem.IsAndroid())
+            {
+                Status = "安卓版游戏目录固定在应用私有目录，暂不支持修改";
+                return;
+            }
+
+            var storage = Services.AppHost.StorageProvider;
+            if (storage == null)
                 return;
 
-            var folders = await desktop.MainWindow.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            var folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions
             {
                 Title = "选择游戏目录",
                 AllowMultiple = false
@@ -2280,10 +2295,17 @@ public partial class SettingsViewModel : ViewModelBase, IDisposable, IWallpaperC
     {
         try
         {
-            if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop || desktop.MainWindow == null)
+            if (OperatingSystem.IsAndroid())
+            {
+                Status = "安卓版暂不支持选择 Java 路径";
+                return;
+            }
+
+            var storage = Services.AppHost.StorageProvider;
+            if (storage == null)
                 return;
 
-            var files = await desktop.MainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
             {
                 Title = "选择 Java 可执行文件",
                 AllowMultiple = false,

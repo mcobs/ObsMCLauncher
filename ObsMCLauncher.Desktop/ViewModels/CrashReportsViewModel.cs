@@ -205,9 +205,7 @@ public partial class CrashReportsViewModel : ViewModelBase
     {
         try
         {
-            if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
-                return;
-            var storage = desktop.MainWindow?.StorageProvider;
+            var storage = Services.AppHost.StorageProvider;
             if (storage == null) return;
 
             var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -223,8 +221,8 @@ public partial class CrashReportsViewModel : ViewModelBase
 
             if (files.Count == 0) return;
 
-            var path = files[0].Path.LocalPath;
-            if (!File.Exists(path)) return;
+            var path = await Services.StorageHelper.GetReadablePathAsync(files[0]);
+            if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
 
             // 取消列表选中态，避免选中项变化覆盖外部分析结果
             SelectedReport = null;
@@ -242,6 +240,12 @@ public partial class CrashReportsViewModel : ViewModelBase
     {
         var target = report?.FullPath;
         if (string.IsNullOrEmpty(target) || !File.Exists(target)) return;
+
+        if (OperatingSystem.IsAndroid())
+        {
+            _notificationService.Show("报告位置", Path.GetDirectoryName(target) ?? target, NotificationType.Info, 6);
+            return;
+        }
 
         try
         {
@@ -274,6 +278,12 @@ public partial class CrashReportsViewModel : ViewModelBase
             return;
         }
 
+        if (OperatingSystem.IsAndroid())
+        {
+            _notificationService.Show("报告位置", target, NotificationType.Info, 6);
+            return;
+        }
+
         try
         {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
@@ -296,12 +306,11 @@ public partial class CrashReportsViewModel : ViewModelBase
 
         try
         {
-            if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
-                return;
-            if (desktop.MainWindow?.Clipboard == null) return;
+            var clipboard = Services.AppHost.Clipboard;
+            if (clipboard == null) return;
 
             var content = await File.ReadAllTextAsync(target);
-            await desktop.MainWindow.Clipboard.SetTextAsync(content);
+            await clipboard.SetTextAsync(content);
             _notificationService.Show("已复制", "报告全文已复制到剪贴板，可直接粘贴求助", NotificationType.Success);
         }
         catch (Exception ex)

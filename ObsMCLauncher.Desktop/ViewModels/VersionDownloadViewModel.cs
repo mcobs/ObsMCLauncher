@@ -236,10 +236,17 @@ public partial class VersionDownloadViewModel : ViewModelBase
     {
         try
         {
-            if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop || desktop.MainWindow == null)
+            if (OperatingSystem.IsAndroid())
+            {
+                _notificationService.Show("暂不支持", "安卓版数据目录固定在应用私有目录，暂不支持添加其他游戏目录", NotificationType.Info);
+                return;
+            }
+
+            var storageProvider = Services.AppHost.StorageProvider;
+            if (storageProvider == null)
                 return;
 
-            var folders = await desktop.MainWindow.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            var folders = await storageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
             {
                 Title = "选择游戏目录 (.minecraft)",
                 AllowMultiple = false
@@ -486,8 +493,7 @@ public partial class VersionDownloadViewModel : ViewModelBase
     [RelayCommand]
     private async Task ImportModpackAsync()
     {
-        var storageProvider = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)
-            ?.MainWindow?.StorageProvider;
+        var storageProvider = Services.AppHost.StorageProvider;
         if (storageProvider == null)
             return;
 
@@ -520,8 +526,8 @@ public partial class VersionDownloadViewModel : ViewModelBase
         if (files.Count == 0)
             return;
 
-        var sourcePath = files[0].Path.LocalPath;
-        if (!File.Exists(sourcePath))
+        var sourcePath = await Services.StorageHelper.GetReadablePathAsync(files[0]);
+        if (string.IsNullOrEmpty(sourcePath) || !File.Exists(sourcePath))
             return;
 
         // 先嗅探格式，别让用户填完名字才失败
@@ -708,6 +714,12 @@ public partial class VersionDownloadViewModel : ViewModelBase
     [RelayCommand]
     private async Task QuickLaunch(Core.Services.Minecraft.InstalledVersion version)
     {
+        if (OperatingSystem.IsAndroid())
+        {
+            await _dialogService.ShowInfo("暂不支持", "安卓版暂未支持启动游戏，后续版本会支持。");
+            return;
+        }
+
         var launchCts = new System.Threading.CancellationTokenSource();
         var account = ObsMCLauncher.Core.Services.Accounts.AccountService.Instance.GetAllAccounts()
             .FirstOrDefault(a => a.IsDefault) ?? ObsMCLauncher.Core.Services.Accounts.AccountService.Instance.GetAllAccounts().FirstOrDefault();

@@ -73,6 +73,9 @@ public static class JavaOptionsProvider
     /// <summary>扫描系统已安装的 Java（带缓存），按版本降序返回。</summary>
     public static async Task<List<JavaOption>> ScanAsync()
     {
+        if (OperatingSystem.IsAndroid())
+            return new List<JavaOption>();
+
         lock (CacheLock)
         {
             if (_cached != null && (DateTime.UtcNow - _cachedAt) < CacheTtl)
@@ -104,7 +107,8 @@ public static class JavaOptionsProvider
     }
 
     /// <summary>读取指定 java 可执行文件的版本信息（如自定义路径浏览后展示），失败返回 null。</summary>
-    public static JavaOption? Inspect(string javaExePath) => TryGetJavaVersion(javaExePath);
+    public static JavaOption? Inspect(string javaExePath)
+        => OperatingSystem.IsAndroid() ? null : TryGetJavaVersion(javaExePath);
 
     // ==================== 探测实现 ====================
 

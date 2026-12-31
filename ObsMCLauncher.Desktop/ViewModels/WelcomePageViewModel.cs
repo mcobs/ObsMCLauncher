@@ -1,3 +1,4 @@
+using System;
 using CommunityToolkit.Mvvm.Input;
 using ObsMCLauncher.Core.Utils;
 
@@ -23,6 +24,9 @@ public partial class WelcomePageViewModel : ViewModelBase
     /// <summary>开场动画是否结束（控制底部版本号与数据迁移入口的显示）</summary>
     public bool IntroCompleted => _owner.IntroCompleted;
 
+    /// <summary>Android 上暂不支持从 PCL/HMCL 迁移桌面数据</summary>
+    public bool IsMigrationSupported => !OperatingSystem.IsAndroid();
+
     /// <summary>开场动画结束回调（由视图触发）</summary>
     internal void OnIntroCompleted()
     {
@@ -39,6 +43,7 @@ public partial class WelcomePageViewModel : ViewModelBase
     [RelayCommand]
     private void Migration()
     {
+        if (OperatingSystem.IsAndroid()) return;
         _owner.BeginMigrationFlow();
     }
 }

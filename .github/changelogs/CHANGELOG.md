@@ -1,5 +1,10 @@
 # Changelog
 
+## [v1.2.0-pre.2] - 2026-12-31
+
+### 新增
+- 【安卓】新增 Android 横屏版工程（`ObsMCLauncher.Android`，包名 `cn.mcobs.obsmclauncher`）：复用现有界面与核心功能，数据存放在应用私有外部目录；文件导入导出改为流式读写；暂不支持启动游戏、联机、应用内更新及需要 Java 安装器的 Forge / NeoForge / OptiFine 安装；CI 新增 APK 构建
+
 ## [v1.2.0-pre.1] - 2026-12-27
 
 ### 新增

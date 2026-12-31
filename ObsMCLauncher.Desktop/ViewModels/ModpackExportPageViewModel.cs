@@ -34,6 +34,7 @@ public partial class ModpackExportPageViewModel : ObservableObject
     private ModpackScanResult? _scan;
     private CancellationTokenSource? _exportCts;
     private bool _hasContext;
+    private Services.StorageHelper.SaveTarget? _pendingSaveTarget;
 
     public ModpackExportPageViewModel(NotificationService notificationService)
     {
@@ -492,6 +493,23 @@ public partial class ModpackExportPageViewModel : ObservableObject
 
             var result = await ModpackExportService.ExportAsync(options, progress, token);
 
+            var savedName = Path.GetFileName(result.OutputPath);
+            if (OperatingSystem.IsAndroid() && _pendingSaveTarget != null)
+            {
+                var target = _pendingSaveTarget;
+                _pendingSaveTarget = null;
+                savedName = target.DisplayName;
+
+                if (!await target.CommitAsync())
+                {
+                    target.Cleanup();
+                    throw new IOException("写入所选位置失败");
+                }
+
+                OutputPath = "";
+                OutputPathDisplay = "未选择（导出时会询问）";
+            }
+
             ExportProgress = 100;
             ExportStatus = "导出完成";
             HasResult = true;
@@ -503,17 +521,31 @@ public partial class ModpackExportPageViewModel : ObservableObject
                 HasResultWarnings = true;
             }
 
-            _notificationService.Show("导出完成", $"整合包已导出到 {Path.GetFileName(result.OutputPath)}",
+            _notificationService.Show("导出完成", $"整合包已导出到 {savedName}",
                 NotificationType.Success, 3);
         }
         catch (OperationCanceledException)
         {
+            _pendingSaveTarget?.Cleanup();
+            _pendingSaveTarget = null;
+            if (OperatingSystem.IsAndroid())
+            {
+                OutputPath = "";
+                OutputPathDisplay = "未选择（导出时会询问）";
+            }
             ExportStatus = "已取消";
             ExportProgress = 0;
             _notificationService.Show("已取消", "导出已取消，未完成的文件已清理", NotificationType.Info);
         }
         catch (Exception ex)
         {
+            _pendingSaveTarget?.Cleanup();
+            _pendingSaveTarget = null;
+            if (OperatingSystem.IsAndroid())
+            {
+                OutputPath = "";
+                OutputPathDisplay = "未选择（导出时会询问）";
+            }
             ExportStatus = "导出失败";
             ExportProgress = 0;
             HasResult = false;
@@ -553,6 +585,12 @@ public partial class ModpackExportPageViewModel : ObservableObject
             if (string.IsNullOrEmpty(directory) || !Directory.Exists(directory))
                 return;
 
+            if (OperatingSystem.IsAndroid())
+            {
+                _notificationService.Show("导出目录", directory, NotificationType.Info, 5);
+                return;
+            }
+
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
             {
                 FileName = directory,
@@ -567,11 +605,6 @@ public partial class ModpackExportPageViewModel : ObservableObject
 
     private async Task<string?> PickOutputPathAsync()
     {
-        var storageProvider = (Avalonia.Application.Current?.ApplicationLifetime
-            as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow?.StorageProvider;
-        if (storageProvider == null)
-            return null;
-
         var isMrpack = !IsCurseForgeFormat;
         var extension = isMrpack ? ".mrpack" : ".zip";
         var suggested = $"{SafeFileName(PackName)}{(string.IsNullOrWhiteSpace(PackVersion) ? "" : " " + PackVersion.Trim())}{extension}";
@@ -590,6 +623,27 @@ public partial class ModpackExportPageViewModel : ObservableObject
 
         try
         {
+            if (OperatingSystem.IsAndroid())
+            {
+                // Android 先写临时文件，导出完成后回写到用户选择的位置
+                _pendingSaveTarget?.Cleanup();
+                _pendingSaveTarget = await Services.StorageHelper.PickSaveTargetAsync(
+                    "选择导出位置", suggested, extension.TrimStart('.'), fileTypes,
+                    localFileName: suggested);
+
+                if (_pendingSaveTarget == null)
+                    return null;
+
+                var localPath = _pendingSaveTarget.LocalPath;
+                OutputPath = localPath;
+                OutputPathDisplay = _pendingSaveTarget.DisplayName;
+                return OutputPath;
+            }
+
+            var storageProvider = Services.AppHost.StorageProvider;
+            if (storageProvider == null)
+                return null;
+
             var file = await storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
             {
                 Title = "选择导出位置",

@@ -53,17 +53,7 @@ public sealed class MicrosoftAuthService
             OnAuthUrlGenerated?.Invoke(authUrl);
             OnProgressUpdate?.Invoke("等待浏览器授权...");
 
-            try
-            {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = authUrl,
-                    UseShellExecute = true
-                });
-            }
-            catch
-            {
-            }
+            PlatformShell.OpenUrl(authUrl);
 
             var authCode = await _localServer.WaitForAuthCodeAsync(cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();

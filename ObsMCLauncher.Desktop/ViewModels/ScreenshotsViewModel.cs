@@ -233,6 +233,12 @@ public partial class ScreenshotsViewModel : ViewModelBase
         {
             if (System.IO.File.Exists(screenshot.FullPath))
             {
+                if (OperatingSystem.IsAndroid())
+                {
+                    _notificationService.Show("截图位置", screenshot.FullPath, NotificationType.Info, 6);
+                    return;
+                }
+
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
                 {
                     FileName = screenshot.FullPath,
@@ -263,9 +269,7 @@ public partial class ScreenshotsViewModel : ViewModelBase
                 return;
             }
 
-            if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
-                return;
-            var storage = desktop.MainWindow?.StorageProvider;
+            var storage = Services.AppHost.StorageProvider;
             if (storage == null) return;
 
             var extension = Path.GetExtension(screenshot.FullPath);

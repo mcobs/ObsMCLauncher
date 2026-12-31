@@ -384,7 +384,8 @@
               <!-- ===== Java 路径 ===== -->
               <ui:FASettingsExpander Header="Java 路径"
                                    Description="不开启时跟随全局设置选择的 Java 运行时"
-                                   IsExpanded="True">
+                                   IsExpanded="True"
+                                   IsVisible="{Binding IsDesktopPlatform}">
                 <ui:FASettingsExpander.IconSource>
                   <ui:FASymbolIconSource Symbol="Code"/>
                 </ui:FASettingsExpander.IconSource>
@@ -436,7 +437,8 @@
               <!-- ===== 启动参数（直连服务器 / 直接进存档 / 窗口 / 附加参数） ===== -->
               <ui:FASettingsExpander Header="启动参数"
                                    Description="进入游戏后去向、窗口模式与附加游戏参数（仅对该版本生效）"
-                                   IsExpanded="True">
+                                   IsExpanded="True"
+                                   IsVisible="{Binding IsDesktopPlatform}">
                 <ui:FASettingsExpander.IconSource>
                   <ui:FASymbolIconSource Symbol="Play"/>
                 </ui:FASettingsExpander.IconSource>
@@ -548,7 +550,8 @@
               <!-- ===== JVM 参数 ===== -->
               <ui:FASettingsExpander Header="JVM 参数"
                                    Description="不开启时跟随全局设置的启动参数"
-                                   IsExpanded="True">
+                                   IsExpanded="True"
+                                   IsVisible="{Binding IsDesktopPlatform}">
                 <ui:FASettingsExpander.IconSource>
                   <ui:FASymbolIconSource Symbol="Ruler"/>
                 </ui:FASettingsExpander.IconSource>

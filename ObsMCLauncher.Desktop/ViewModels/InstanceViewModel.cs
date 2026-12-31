@@ -33,6 +33,9 @@ public partial class InstanceViewModel : ViewModelBase
 {
     private readonly NotificationService _notificationService;
     private readonly DialogService _dialogService;
+
+    /// <summary>Java / JVM 参数等桌面专属设置项在 Android 上隐藏</summary>
+    public bool IsDesktopPlatform => !OperatingSystem.IsAndroid();
     private readonly ModUpdateService _modUpdateService = new();
     private readonly WorldBackupService _worldBackupService = new();
     private WorldInfo? _backupDialogWorld;
@@ -990,23 +993,22 @@ public partial class InstanceViewModel : ViewModelBase
 
         try
         {
-            var storageProvider = (Avalonia.Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow?.StorageProvider;
-            if (storageProvider == null) return;
+            var target = await Services.StorageHelper.PickSaveTargetAsync(
+                "导出存档备份",
+                item.FileName,
+                "zip",
+                new[] { new FilePickerFileType("Zip 压缩包") { Patterns = new[] { "*.zip" } } },
+                localFileName: item.FileName);
+            if (target == null) return;
 
-            var file = await storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
-            {
-                Title = "导出存档备份",
-                DefaultExtension = ".zip",
-                SuggestedFileName = item.FileName,
-                FileTypeChoices = new[] { new FilePickerFileType("Zip 压缩包") { Patterns = new[] { "*.zip" } } }
-            });
-            if (file == null) return;
-
-            var result = await _worldBackupService.ExportBackupAsync(item.Info.FilePath, file.Path.LocalPath);
-            if (result.Success)
-                _notificationService.Show("导出成功", $"备份已导出到 {file.Name}", NotificationType.Success, 3);
+            var result = await _worldBackupService.ExportBackupAsync(item.Info.FilePath, target.LocalPath);
+            if (result.Success && await target.CommitAsync())
+                _notificationService.Show("导出成功", $"备份已导出到 {target.DisplayName}", NotificationType.Success, 3);
             else
+            {
+                target.Cleanup();
                 _notificationService.Show("导出失败", result.ErrorMessage ?? "请稍后重试", NotificationType.Error, 4);
+            }
         }
         catch (Exception ex)
         {
@@ -1053,7 +1055,7 @@ public partial class InstanceViewModel : ViewModelBase
 
         try
         {
-            var storageProvider = (Avalonia.Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow?.StorageProvider;
+            var storageProvider = Services.AppHost.StorageProvider;
             if (storageProvider == null) return;
 
             var files = await storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -1065,9 +1067,12 @@ public partial class InstanceViewModel : ViewModelBase
             var file = files.FirstOrDefault();
             if (file == null) return;
 
+            var pickedPath = await Services.StorageHelper.GetReadablePathAsync(file);
+            if (string.IsNullOrEmpty(pickedPath)) return;
+
             IsWorldOperationRunning = true;
             var savesDir = Path.Combine(GetGameDirectory(), "saves");
-            var result = await _worldBackupService.ImportWorldAsync(file.Path.LocalPath, savesDir);
+            var result = await _worldBackupService.ImportWorldAsync(pickedPath, savesDir);
 
             if (result.Success)
             {
@@ -1359,14 +1364,7 @@ public partial class InstanceViewModel : ViewModelBase
         var url = mod?.UpdatePageUrl;
         if (string.IsNullOrWhiteSpace(url) || !url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return;
 
-        try
-        {
-            Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
-        }
-        catch
-        {
-            // 打开浏览器失败不影响其他操作
-        }
+        Services.AppHost.OpenUrl(url);
     }
 
     private ModUpdateCheckRequest? BuildModUpdateCheckRequest()
@@ -1967,7 +1965,13 @@ public partial class InstanceViewModel : ViewModelBase
     {
         try
         {
-            var storageProvider = (Avalonia.Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow?.StorageProvider;
+            if (OperatingSystem.IsAndroid())
+            {
+                _notificationService.Show("暂不支持", "安卓版暂不支持选择 Java 路径", NotificationType.Info);
+                return;
+            }
+
+            var storageProvider = Services.AppHost.StorageProvider;
             if (storageProvider == null) return;
 
             var patterns = OperatingSystem.IsWindows()
@@ -2066,7 +2070,7 @@ public partial class InstanceViewModel : ViewModelBase
 
             var arguments = GameLauncher.BuildLaunchScriptContent(_version.Id, config, account);
 
-            var storageProvider = (Avalonia.Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow?.StorageProvider;
+            var storageProvider = Services.AppHost.StorageProvider;
             if (storageProvider == null) return;
 
             var defaultName = $"启动_{_version.Id}.bat";
@@ -2091,8 +2095,10 @@ public partial class InstanceViewModel : ViewModelBase
                 ? $"@echo off{Environment.NewLine}cd /d \"{gameDir}\"{Environment.NewLine}java {arguments}{Environment.NewLine}pause"
                 : $"#!/bin/bash{Environment.NewLine}cd \"{gameDir}\"{Environment.NewLine}java {arguments}";
 
-            await File.WriteAllTextAsync(file.Path.LocalPath, script);
-            _notificationService.Show("导出成功", $"启动脚本已导出到 {file.Name}", NotificationType.Success, 3);
+            if (await Services.StorageHelper.WriteTextAsync(file, script))
+                _notificationService.Show("导出成功", $"启动脚本已导出到 {file.Name}", NotificationType.Success, 3);
+            else
+                _notificationService.Show("导出失败", "写入所选文件失败", NotificationType.Error);
         }
         catch (Exception ex)
         {
@@ -2311,6 +2317,7 @@ public partial class InstanceViewModel : ViewModelBase
     private static void OpenFolderInExplorer(string path)
     {
         if (string.IsNullOrEmpty(path) || !Directory.Exists(path)) return;
+        if (OperatingSystem.IsAndroid()) return;
         try
         {
             var psi = new System.Diagnostics.ProcessStartInfo

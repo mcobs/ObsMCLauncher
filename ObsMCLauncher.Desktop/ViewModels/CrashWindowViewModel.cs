@@ -1,19 +1,18 @@
 using System;
-using System.IO;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input.Platform;
-using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ObsMCLauncher.Desktop.Services;
 
 namespace ObsMCLauncher.Desktop.ViewModels;
 
 public partial class CrashWindowViewModel : ObservableObject
 {
-    private readonly Window _window;
+    private readonly TopLevel _topLevel;
     private readonly string _crashReport;
 
     [ObservableProperty]
@@ -31,47 +30,44 @@ public partial class CrashWindowViewModel : ObservableObject
         set => CrashReportText = value;
     }
 
-    public CrashWindowViewModel(string summary, string crashReport, Window window)
+    public CrashWindowViewModel(string summary, string crashReport, TopLevel topLevel)
     {
-        _window = window;
+        _topLevel = topLevel;
         _summary = summary;
         _crashReport = crashReport;
         _crashReportText = crashReport;
     }
 
     [RelayCommand]
-    private void Close()
-    {
-        _window.Close();
-    }
-
-    [RelayCommand]
     private async Task Export()
     {
-        var storageProvider = _window.StorageProvider;
-        var file = await storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
-        {
-            Title = "导出崩溃日志",
-            SuggestedFileName = $"crash_{DateTime.Now:yyyyMMdd_HHmmss}.log",
-            FileTypeChoices = new[]
+        var target = await StorageHelper.PickSaveTargetAsync(
+            "导出崩溃日志",
+            $"crash_{DateTime.Now:yyyyMMdd_HHmmss}.log",
+            "log",
+            new[]
             {
-                new FilePickerFileType("日志文件") { Patterns = new[] { "*.log" } },
-                new FilePickerFileType("文本文件") { Patterns = new[] { "*.txt" } },
-                new FilePickerFileType("所有文件") { Patterns = new[] { "*.*" } }
-            }
-        });
+                new Avalonia.Platform.Storage.FilePickerFileType("日志文件") { Patterns = new[] { "*.log" } },
+                new Avalonia.Platform.Storage.FilePickerFileType("文本文件") { Patterns = new[] { "*.txt" } },
+                new Avalonia.Platform.Storage.FilePickerFileType("所有文件") { Patterns = new[] { "*.*" } }
+            });
+        if (target == null) return;
 
-        if (file != null)
+        try
         {
-            try
+            await System.IO.File.WriteAllTextAsync(target.LocalPath, _crashReport ?? string.Empty);
+            if (await target.CommitAsync())
+                LogPathText = $"已导出到：{target.DisplayName}";
+            else
             {
-                await File.WriteAllTextAsync(file.Path.AbsolutePath, _crashReport ?? string.Empty);
-                LogPathText = $"已导出到：{file.Path.LocalPath}";
+                target.Cleanup();
+                LogPathText = "导出失败：写入所选位置失败";
             }
-            catch (Exception ex)
-            {
-                LogPathText = $"导出失败：{ex.Message}";
-            }
+        }
+        catch (Exception ex)
+        {
+            target.Cleanup();
+            LogPathText = $"导出失败：{ex.Message}";
         }
     }
 
@@ -80,7 +76,7 @@ public partial class CrashWindowViewModel : ObservableObject
     {
         try
         {
-            var clipboard = _window.Clipboard;
+            var clipboard = _topLevel.Clipboard;
             if (clipboard != null)
             {
                 await clipboard.SetTextAsync(_crashReport ?? string.Empty);
@@ -105,7 +101,7 @@ public partial class CrashWindowViewModel : ObservableObject
         }
         catch
         {
-            _window.Close();
+            Environment.Exit(-1);
         }
     }
 }

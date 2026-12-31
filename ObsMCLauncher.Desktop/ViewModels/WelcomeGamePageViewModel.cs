@@ -40,8 +40,11 @@ public partial class WelcomeGamePageViewModel : WelcomeStepViewModel
         }
     }
 
+    /// <summary>Android 数据目录固定，不提供目录位置选择</summary>
+    public bool IsGameDirectorySelectionSupported => !OperatingSystem.IsAndroid();
+
     /// <summary>是否选了自定义位置（决定路径输入行的显隐）</summary>
-    public bool IsCustomGameDirectory => GameDirectoryLocation == DirectoryLocation.Custom;
+    public bool IsCustomGameDirectory => IsGameDirectorySelectionSupported && GameDirectoryLocation == DirectoryLocation.Custom;
 
     /// <summary>自定义游戏文件夹路径</summary>
     public string CustomGameDirectory

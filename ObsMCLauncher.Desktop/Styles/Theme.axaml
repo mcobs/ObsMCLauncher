@@ -285,8 +285,8 @@
     </ResourceDictionary>
   </Styles.Resources>
 
-  <!-- 字体从 Window 级继承，TextBlock 不应锁死 Normal，否则自定义字重失效 -->
-  <Style Selector="Window">
+  <!-- 字体从顶层容器继承（桌面是 Window，Android 是单视图的 TopLevel），TextBlock 不应锁死 Normal，否则自定义字重失效 -->
+  <Style Selector="Window, TopLevel">
     <Setter Property="FontFamily" Value="{DynamicResource GlobalFontFamily}" />
     <Setter Property="FontWeight" Value="{DynamicResource GlobalFontWeight}" />
   </Style>

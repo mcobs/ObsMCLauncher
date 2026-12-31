@@ -25,12 +25,14 @@ public static class ContentDialogReuse
 {
     /// <summary>
     /// 显示一个**复用的** ContentDialog：先把 FA 关窗口时留下的
-    /// <c>IsHitTestVisible = false</c> 恢复掉，再调用标准的无参 <c>ShowAsync()</c>
-    /// （宿主窗口由 FA 从 ApplicationLifetime 的活动窗口里取）。
+    /// <c>IsHitTestVisible = false</c> 恢复掉，再显示到主宿主上。
+    /// 桌面端主宿主是主窗口，Android 端是单视图 TopLevel；显式传宿主，
+    /// 不依赖 FA 从 ApplicationLifetime 找活动窗口（单视图下找不到）。
     /// </summary>
     public static Task<FAContentDialogResult> ShowReusedAsync(this FAContentDialog dialog)
     {
         dialog.IsHitTestVisible = true;
-        return dialog.ShowAsync();
+        var host = Services.AppHost.MainTopLevel;
+        return host != null ? dialog.ShowAsync(host) : dialog.ShowAsync();
     }
 }

@@ -322,7 +322,7 @@
                               <Image.Source>
                                 <MultiBinding Converter="{x:Static converters:PluginIconConverter.Instance}">
                                   <Binding Path="IconUrl"/>
-                                  <Binding Path="ActualThemeVariant" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                  <Binding Path="ActualThemeVariant" RelativeSource="{RelativeSource AncestorType=TopLevel}"/>
                                 </MultiBinding>
                               </Image.Source>
                             </Image>
@@ -411,7 +411,7 @@
                       <Image.Source>
                         <MultiBinding Converter="{x:Static converters:PluginIconConverter.Instance}">
                           <Binding Path="Detail.IconUrl"/>
-                          <Binding Path="ActualThemeVariant" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                          <Binding Path="ActualThemeVariant" RelativeSource="{RelativeSource AncestorType=TopLevel}"/>
                         </MultiBinding>
                       </Image.Source>
                     </Image>
