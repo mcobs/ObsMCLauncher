@@ -10,10 +10,14 @@ import android.view.Surface;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
 
 import net.kdt.pojavlaunch.utils.JREUtils;
+
+import org.lwjgl.glfw.CallbackBridge;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -48,6 +52,7 @@ public class GameActivity extends Activity {
 
     private volatile boolean mFinished = false;
     private boolean mGameStarted = false;
+    private FrameLayout mRootLayout;
     private String mStatusPath;
     private String mLogPath;
     private long mStartMillis;
@@ -139,7 +144,10 @@ public class GameActivity extends Activity {
         new File(workDir, "tmp").mkdirs();
         writeStatus("running", -1, null);
         final SurfaceView surfaceView = new SurfaceView(this);
-        setContentView(surfaceView);
+        mRootLayout = new FrameLayout(this);
+        mRootLayout.addView(surfaceView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(mRootLayout);
         surfaceView.getHolder().addCallback(new SurfaceHolder.Callback() {
             @Override
             public void surfaceCreated(SurfaceHolder holder) {
@@ -155,6 +163,16 @@ public class GameActivity extends Activity {
                 }
                 final int width = surfaceView.getWidth() > 0 ? surfaceView.getWidth() : holder.getSurfaceFrame().width();
                 final int height = surfaceView.getHeight() > 0 ? surfaceView.getHeight() : holder.getSurfaceFrame().height();
+                // 注意：pojavInit() 会用 ANativeWindow 的真实尺寸覆盖 GLFW 桩的窗口尺寸，
+                // 所以触控坐标要按 Surface 像素尺寸（而非 glfwstub.windowWidth/Height）映射。
+                CallbackBridge.init(getApplicationContext());
+                CallbackBridge.windowWidth = width;
+                CallbackBridge.windowHeight = height;
+                // MC 1.13+（版本 JSON 带 arguments）使用输入事件队列：事件先入队、由渲染线程 glfwPollEvents 派发。
+                // 直接回调路径在 Android UI 线程调用 JVM 回调不可靠（Amethyst 的 MainActivity 也按此开关设置）。
+                CallbackBridge.nativeSetUseInputStackQueue(true);
+                mRootLayout.addView(new GameOverlayView(GameActivity.this), new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                 Log.i(TAG, "surface ready " + width + "x" + height + ", starting JVM");
                 startGameJvm(spec, jreHome, workDir, toStringArray(argsArray), width, height);
             }
