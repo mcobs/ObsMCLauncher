@@ -144,6 +144,9 @@ jobs:
     - name: Build game runtime native library (libjre_launcher.so)
       run: ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/28.0.13004108" bash ObsMCLauncher.Android/GameRuntime/build-native.sh
 
+    - name: Prepare Android runtime third-party files
+      run: bash ObsMCLauncher.Android/GameRuntime/prepare-third-party.sh
+
     - name: Build APK (arm64)
       run: dotnet build ObsMCLauncher.Android/ObsMCLauncher.Android.csproj -c Release --no-restore -p:RuntimeIdentifiers=android-arm64
 

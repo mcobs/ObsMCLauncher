@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# 构建 Android 游戏运行时的 native 库（libjre_launcher.so）。
+# 构建 Android 游戏运行时的 native 库：
+#   libjre_launcher.so —— JVM 启动器 + EGL 自检（本项目）
+#   libpojavexec.so    —— 精简移植的 Amethyst pojavexec（GLFW 桩的 EGL/输入桥，LGPLv3）
 # 用法：ANDROID_NDK_HOME=/path/to/ndk ./build-native.sh
-# 产物：ObsMCLauncher.Android/GameRuntime/libs/<abi>/libjre_launcher.so
+# 产物：ObsMCLauncher.Android/GameRuntime/libs/<abi>/*.so（已 gitignore）
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -30,10 +32,12 @@ fi
 OUT="$HERE/libs"
 SRC="$HERE/jni/jre_launcher.c"
 EGL_SRC="$HERE/jni/egl_surface.cpp"
+PX="$HERE/jni/pojavexec"
 
 build_abi() {
   local abi="$1" cc="$2"
   mkdir -p "$OUT/$abi"
+
   "$TOOLCHAIN/$cc" \
     -shared -fPIC -O2 -Wall -Wextra -Wno-unused-parameter \
     -DANDROID \
@@ -43,6 +47,27 @@ build_abi() {
     "$SRC" "$EGL_SRC" \
     -llog -ldl -landroid -lEGL -lGLESv2
   echo "built $OUT/$abi/libjre_launcher.so"
+
+  "$TOOLCHAIN/$cc" \
+    -shared -fPIC -O2 -DANDROID -w \
+    -I"$PX" -I"$PX/include" \
+    -Wl,-z,max-page-size=16384 \
+    -Wl,-soname,libpojavexec.so \
+    -o "$OUT/$abi/libpojavexec.so" \
+    "$PX/bigcoreaffinity.c" \
+    "$PX/egl_bridge.c" \
+    "$PX/ctxbridges/loader_dlopen.c" \
+    "$PX/ctxbridges/gl_bridge.c" \
+    "$PX/ctxbridges/osm_bridge.c" \
+    "$PX/ctxbridges/egl_loader.c" \
+    "$PX/ctxbridges/osmesa_loader.c" \
+    "$PX/ctxbridges/swap_interval_no_egl.c" \
+    "$PX/environ/environ.c" \
+    "$PX/input_bridge_v3.c" \
+    "$PX/utils.c" \
+    "$PX/stdio_is.c" \
+    -llog -ldl -landroid -lEGL -lGLESv2 -lm
+  echo "built $OUT/$abi/libpojavexec.so"
 }
 
 build_abi arm64-v8a aarch64-linux-android24-clang

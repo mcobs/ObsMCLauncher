@@ -1,7 +1,7 @@
 package cn.mcobs.obsmclauncher.game;
 
 import android.app.Activity;
-import android.content.Intent;
+import android.content.res.AssetManager;
 import android.os.Bundle;
 import android.os.Process;
 import android.system.Os;
@@ -13,22 +13,33 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 
+import net.kdt.pojavlaunch.utils.JREUtils;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * 运行在独立 :game 进程中的游戏宿主 Activity。
- * 阶段 2.0：读取启动规格 -> 启动 JVM 跑主类 -> 回传日志与状态文件。
- * 阶段 2.1：新增 SurfaceView + EGL 渲染自检（spec.mode == "egl-test"），
- * 为后续 GLFW 桩 / GL4ES 渲染闭环打底。
+ * 模式（spec.mode）：
+ *   - 空 / 其它：无 Surface 的 JVM 冒烟（2.0）
+ *   - "egl-test"：SurfaceView + EGL/GLES2 清屏自检（2.1-A）
+ *   - "game"：SurfaceView + libpojavexec 桥接 + JVM 启动 Minecraft（2.1-B）
  */
 public class GameActivity extends Activity {
     private static final String TAG = "ObsGame";
+    private static final String LWJGL_ASSET_DIR = "lwjgl3/3.3.3";
+    private static final String LWJGL_VERSION = "3.3.3";
     public static final String EXTRA_SPEC_PATH = "spec";
 
     static {
@@ -36,6 +47,7 @@ public class GameActivity extends Activity {
     }
 
     private volatile boolean mFinished = false;
+    private boolean mGameStarted = false;
     private String mStatusPath;
     private String mLogPath;
     private long mStartMillis;
@@ -71,9 +83,13 @@ public class GameActivity extends Activity {
         mLogPath = spec.optString("logFile", "");
         mDisplayName = spec.optString("displayName", "");
 
-        // 阶段 2.1 渲染自检：只验证 SurfaceView + EGL + GLES 在 :game 进程里能出画面
-        if ("egl-test".equals(spec.optString("mode", ""))) {
+        final String mode = spec.optString("mode", "");
+        if ("egl-test".equals(mode)) {
             startEglTest();
+            return;
+        }
+        if ("game".equals(mode)) {
+            startGame(spec);
             return;
         }
 
@@ -85,14 +101,9 @@ public class GameActivity extends Activity {
             return;
         }
 
-        final String[] args = new String[argsArray.length()];
-        for (int i = 0; i < args.length; i++) {
-            args[i] = argsArray.optString(i, "");
-        }
-
+        final String[] args = toStringArray(argsArray);
         final String version = VMLauncher.readReleaseVersion(new File(jreHome));
         writeStatus("running", -1, null);
-
         final JSONObject env = spec.optJSONObject("env");
         Thread worker = new Thread(new Runnable() {
             @Override
@@ -100,22 +111,7 @@ public class GameActivity extends Activity {
                 int exitCode = -1;
                 String error = null;
                 try {
-                    if (env != null) {
-                        JSONArray names = env.names();
-                        if (names != null) {
-                            for (int i = 0; i < names.length(); i++) {
-                                String key = names.optString(i);
-                                String value = env.optString(key, null);
-                                if (key != null && value != null) {
-                                    try {
-                                        Os.setenv(key, value, true);
-                                    } catch (Throwable t) {
-                                        Log.w(TAG, "setenv failed: " + key, t);
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    applyEnv(env);
                     Log.i(TAG, "launching JVM, jre=" + jreHome + " version=" + version + " argCount=" + args.length);
                     exitCode = VMLauncher.launch(args, jreHome, getApplicationInfo().nativeLibraryDir,
                             workDir, mLogPath, version);
@@ -127,6 +123,234 @@ public class GameActivity extends Activity {
             }
         }, "obs-jvm-launcher");
         worker.start();
+    }
+
+    /**
+     * 2.1-B：SurfaceView 就绪 -> setupBridgeWindow -> 启动 JVM（GLFW 桩会通过 pojavexec 接管 EGL）。
+     */
+    private void startGame(final JSONObject spec) {
+        final String jreHome = spec.optString("jreHome", "");
+        final String workDir = spec.optString("workDir", "");
+        final JSONArray argsArray = spec.optJSONArray("args");
+        if (jreHome.isEmpty() || workDir.isEmpty() || argsArray == null || argsArray.length() == 0) {
+            fail("invalid game spec: jreHome/workDir/args required", null);
+            return;
+        }
+        new File(workDir, "tmp").mkdirs();
+        writeStatus("running", -1, null);
+        final SurfaceView surfaceView = new SurfaceView(this);
+        setContentView(surfaceView);
+        surfaceView.getHolder().addCallback(new SurfaceHolder.Callback() {
+            @Override
+            public void surfaceCreated(SurfaceHolder holder) {
+                if (mGameStarted) {
+                    return;
+                }
+                mGameStarted = true;
+                try {
+                    JREUtils.setupBridgeWindow(holder.getSurface());
+                } catch (Throwable t) {
+                    fail("setupBridgeWindow failed: " + Log.getStackTraceString(t), null);
+                    return;
+                }
+                final int width = surfaceView.getWidth() > 0 ? surfaceView.getWidth() : holder.getSurfaceFrame().width();
+                final int height = surfaceView.getHeight() > 0 ? surfaceView.getHeight() : holder.getSurfaceFrame().height();
+                Log.i(TAG, "surface ready " + width + "x" + height + ", starting JVM");
+                startGameJvm(spec, jreHome, workDir, toStringArray(argsArray), width, height);
+            }
+
+            @Override
+            public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
+                Log.i(TAG, "surfaceChanged " + width + "x" + height);
+            }
+
+            @Override
+            public void surfaceDestroyed(SurfaceHolder holder) {
+                Log.i(TAG, "surfaceDestroyed");
+                if (isFinishing()) {
+                    try {
+                        JREUtils.releaseBridgeWindow();
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+        });
+    }
+
+    private void startGameJvm(final JSONObject spec, final String jreHome, final String workDir,
+                              final String[] baseArgs, final int surfaceWidth, final int surfaceHeight) {
+        final String version = VMLauncher.readReleaseVersion(new File(jreHome));
+        final JSONObject env = spec.optJSONObject("env");
+        Thread worker = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                int exitCode = -1;
+                String error = null;
+                try {
+                    applyGameEnv(workDir, env);
+                    List<String> args = new ArrayList<String>(Arrays.asList(baseArgs));
+                    injectRuntime(args, workDir, surfaceWidth, surfaceHeight);
+                    String[] finalArgs = args.toArray(new String[0]);
+                    Log.i(TAG, "launching Minecraft JVM, jre=" + jreHome + " version=" + version + " argCount=" + finalArgs.length);
+                    exitCode = VMLauncher.launch(finalArgs, jreHome, getApplicationInfo().nativeLibraryDir,
+                            workDir, mLogPath, version);
+                } catch (Throwable t) {
+                    error = Log.getStackTraceString(t);
+                    Log.e(TAG, "game JVM launch failed", t);
+                }
+                finishWithResult(exitCode, error);
+            }
+        }, "obs-game-launcher");
+        worker.start();
+    }
+
+    private void applyGameEnv(String workDir, JSONObject specEnv) throws Exception {
+        String filesDir = getFilesDir().getAbsolutePath();
+        String nativeDir = getApplicationInfo().nativeLibraryDir;
+        File mgDir = new File(filesDir, "runtime/mobileglues");
+        mgDir.mkdirs();
+        setEnvIfAbsent("POJAV_NATIVEDIR", nativeDir);
+        setEnvIfAbsent("AMETHYST_RENDERER", "opengles_mobileglues");
+        setEnvIfAbsent("POJAVEXEC_EGL", "libmobileglues.so");
+        setEnvIfAbsent("LIBGL_ES", "3");
+        setEnvIfAbsent("FORCE_VSYNC", "false");
+        setEnvIfAbsent("MG_DIR_PATH", mgDir.getAbsolutePath());
+        setEnvIfAbsent("LIBGL_MIPMAP", "3");
+        setEnvIfAbsent("LIBGL_NOERROR", "1");
+        setEnvIfAbsent("LIBGL_NOINTOVLHACK", "1");
+        setEnvIfAbsent("LIBGL_NORMALIZE", "1");
+        setEnvIfAbsent("TMPDIR", getCacheDir().getAbsolutePath());
+        applyEnv(specEnv);
+    }
+
+    private static void setEnvIfAbsent(String key, String value) {
+        try {
+            if (Os.getenv(key) == null) {
+                Os.setenv(key, value, true);
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "getenv/setenv failed: " + key, t);
+        }
+    }
+
+    private void applyEnv(JSONObject env) throws Exception {
+        if (env == null) {
+            return;
+        }
+        JSONArray names = env.names();
+        if (names == null) {
+            return;
+        }
+        for (int i = 0; i < names.length(); i++) {
+            String key = names.optString(i);
+            String value = env.optString(key, null);
+            if (key != null && value != null) {
+                try {
+                    Os.setenv(key, value, true);
+                } catch (Throwable t) {
+                    Log.w(TAG, "setenv failed: " + key, t);
+                }
+            }
+        }
+    }
+
+    /** 把 LWJGL jar 与 Android 运行所需的系统属性注入 JVM 参数。 */
+    private void injectRuntime(List<String> args, String workDir, int surfaceWidth, int surfaceHeight) throws IOException {
+        String lwjglCp = extractLwjglJars();
+        String nativeDir = getApplicationInfo().nativeLibraryDir;
+
+        int cpIdx = args.indexOf("-cp");
+        if (cpIdx < 0) {
+            cpIdx = args.indexOf("--class-path");
+        }
+
+        // -D 属性必须放在 -cp / 主类之前，否则会被 Java 当成程序参数
+        List<String> props = new ArrayList<String>();
+        // JNA/JVM 需要从内部私有目录加载释放出来的本地库（外部存储 FUSE 上 dlopen 会被 linker 拒绝）
+        String cacheDir = getCacheDir().getAbsolutePath();
+        collectPropIfAbsent(args, props, "-Djava.io.tmpdir=", "-Djava.io.tmpdir=" + cacheDir);
+        collectPropIfAbsent(args, props, "-Djna.tmpdir=", "-Djna.tmpdir=" + cacheDir);
+        collectPropIfAbsent(args, props, "-Djna.boot.library.path=", "-Djna.boot.library.path=" + nativeDir);
+        collectPropIfAbsent(args, props, "-Dorg.lwjgl.librarypath=", "-Dorg.lwjgl.librarypath=" + nativeDir);
+        collectPropIfAbsent(args, props, "-Dorg.lwjgl.system.allocator=", "-Dorg.lwjgl.system.allocator=system");
+        collectPropIfAbsent(args, props, "-Dglfwstub.initEgl=", "-Dglfwstub.initEgl=false");
+        collectPropIfAbsent(args, props, "-Dglfwstub.windowWidth=", "-Dglfwstub.windowWidth=" + Math.max(1, surfaceWidth));
+        collectPropIfAbsent(args, props, "-Dglfwstub.windowHeight=", "-Dglfwstub.windowHeight=" + Math.max(1, surfaceHeight));
+        int insertAt = cpIdx >= 0 ? cpIdx : 1;
+        args.addAll(insertAt, props);
+        if (cpIdx >= 0) {
+            cpIdx += props.size();
+        }
+
+        if (cpIdx >= 0 && cpIdx + 1 < args.size()) {
+            String current = args.get(cpIdx + 1);
+            args.set(cpIdx + 1, current.isEmpty() ? lwjglCp : current + ":" + lwjglCp);
+        } else {
+            // 没有 classpath：插到程序名之后
+            args.add(1, lwjglCp);
+            args.add(1, "-cp");
+        }
+    }
+
+    private static void collectPropIfAbsent(List<String> args, List<String> props, String prefix, String value) {
+        for (String arg : args) {
+            if (arg != null && arg.startsWith(prefix)) {
+                return;
+            }
+        }
+        for (String arg : props) {
+            if (arg != null && arg.startsWith(prefix)) {
+                return;
+            }
+        }
+        props.add(value);
+    }
+
+    /** 把 APK assets 里的 LWJGL 运行时 jar 释放到应用内部目录，返回 ':' 连接的绝对路径。 */
+    private String extractLwjglJars() throws IOException {
+        File dir = new File(new File(getFilesDir(), "runtime/lwjgl3"), LWJGL_VERSION);
+        if (!dir.exists() && !dir.mkdirs()) {
+            throw new IOException("cannot create " + dir);
+        }
+        AssetManager am = getAssets();
+        String[] names = am.list(LWJGL_ASSET_DIR);
+        if (names == null) {
+            throw new IOException("missing asset dir " + LWJGL_ASSET_DIR);
+        }
+        Arrays.sort(names);
+        StringBuilder sb = new StringBuilder();
+        byte[] buf = new byte[64 * 1024];
+        for (String name : names) {
+            if (!name.endsWith(".jar")) {
+                continue;
+            }
+            File out = new File(dir, name);
+            if (!out.isFile() || out.length() == 0) {
+                try (InputStream in = am.open(LWJGL_ASSET_DIR + "/" + name);
+                     OutputStream os = new FileOutputStream(out)) {
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        os.write(buf, 0, n);
+                    }
+                }
+            }
+            if (sb.length() > 0) {
+                sb.append(':');
+            }
+            sb.append(out.getAbsolutePath());
+        }
+        if (sb.length() == 0) {
+            throw new IOException("no lwjgl jars found in assets/" + LWJGL_ASSET_DIR);
+        }
+        return sb.toString();
+    }
+
+    private static String[] toStringArray(JSONArray array) {
+        String[] result = new String[array.length()];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = array.optString(i, "");
+        }
+        return result;
     }
 
     /** SurfaceView + EGL 自检：原生线程不断清屏换色，用于验证 :game 进程的图形管线。 */
@@ -260,14 +484,13 @@ public class GameActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         if (!mFinished && !isFinishing()) {
-            // 被系统回收（极少见）：记录一下便于排查
             writeStatus("destroyed", -1, "activity destroyed");
         }
     }
 
     private static String readTextFile(File file) throws IOException {
         byte[] data = new byte[(int) file.length()];
-        try (java.io.FileInputStream in = new java.io.FileInputStream(file)) {
+        try (FileInputStream in = new FileInputStream(file)) {
             int off = 0;
             while (off < data.length) {
                 int n = in.read(data, off, data.length - off);

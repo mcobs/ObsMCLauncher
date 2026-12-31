@@ -288,3 +288,7 @@ docs/
 
 # Android 游戏运行时 native 构建产物（由 GameRuntime/build-native.sh / CI 生成）
 ObsMCLauncher.Android/GameRuntime/libs/
+
+# Android 游戏运行时第三方产物（由 GameRuntime/prepare-third-party.sh 生成）
+ObsMCLauncher.Android/Assets/lwjgl3/
+ObsMCLauncher.Android/GameRuntime/.cache/

@@ -38,8 +38,12 @@
   </ItemGroup>
 
   <!-- 阶段二：游戏运行时位于 GameRuntime/java（Java GameActivity + VMLauncher）与
-       GameRuntime/libs（native libjre_launcher.so）；两者由 SDK 默认通配自动包含，
+       GameRuntime/libs（native libjre_launcher.so / libpojavexec.so 等）；两者由 SDK 默认通配自动包含，
        这里只按目标 ABI 标注元数据，便于按 RID 打包时过滤。 -->
+  <ItemGroup>
+    <!-- Assets 里的 LWJGL jar 只作为 JVM classpath 资源随 APK 打包，不能被 SDK 当成 AndroidLibrary 做 C# 绑定 -->
+    <AndroidLibrary Remove="Assets\**\*.jar" />
+  </ItemGroup>
   <ItemGroup>
     <AndroidNativeLibrary Update="GameRuntime\libs\arm64-v8a\*.so" Abi="arm64-v8a" />
     <AndroidNativeLibrary Update="GameRuntime\libs\x86_64\*.so" Abi="x86_64" />
