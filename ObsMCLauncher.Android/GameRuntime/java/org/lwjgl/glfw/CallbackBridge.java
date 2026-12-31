@@ -70,7 +70,7 @@ public class CallbackBridge {
             public void run() {
                 putMouseEventWithCoords(button, false, x, y);
             }
-        }, 40);
+        }, 220);
     }
 
     public static void putMouseEventWithCoords(int button, boolean isDown, float x, float y) {

@@ -168,6 +168,10 @@ public class GameActivity extends Activity {
                 CallbackBridge.init(getApplicationContext());
                 CallbackBridge.windowWidth = width;
                 CallbackBridge.windowHeight = height;
+                // 必须把窗口真实尺寸推给 GLFW 桩/MC：glfwCreateWindow 时 MC 的 Window 只知道默认窗口大小
+                // （854x480），要靠 screen size 更新触发 internalWindowSizeChanged -> 刷新帧缓冲尺寸，
+                // 否则鼠标坐标会被按错误的比例缩放（画面与输入对不上）。对应 Amethyst 的 sendUpdateWindowSize。
+                CallbackBridge.sendUpdateWindowSize(width, height);
                 // MC 1.13+（版本 JSON 带 arguments）使用输入事件队列：事件先入队、由渲染线程 glfwPollEvents 派发。
                 // 直接回调路径在 Android UI 线程调用 JVM 回调不可靠（Amethyst 的 MainActivity 也按此开关设置）。
                 CallbackBridge.nativeSetUseInputStackQueue(true);
