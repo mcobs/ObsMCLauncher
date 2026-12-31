@@ -37,6 +37,19 @@
     <PackageReference Include="Avalonia.Android" Version="12.2.2" />
   </ItemGroup>
 
+  <!-- 阶段二：游戏运行时位于 GameRuntime/java（Java GameActivity + VMLauncher）与
+       GameRuntime/libs（native libjre_launcher.so）；两者由 SDK 默认通配自动包含，
+       这里只按目标 ABI 标注元数据，便于按 RID 打包时过滤。 -->
+  <ItemGroup>
+    <AndroidNativeLibrary Update="GameRuntime\libs\arm64-v8a\*.so" Abi="arm64-v8a" />
+    <AndroidNativeLibrary Update="GameRuntime\libs\x86_64\*.so" Abi="x86_64" />
+    <!-- 单 ABI 构建时不要混入另一个 ABI 的 native 库（SDK 默认会通配 **/*.so） -->
+    <AndroidNativeLibrary Remove="GameRuntime\libs\x86_64\*.so"
+                          Condition="'$(RuntimeIdentifier)' == 'android-arm64' or ('$(RuntimeIdentifier)' == '' and '$(RuntimeIdentifiers)' == 'android-arm64')" />
+    <AndroidNativeLibrary Remove="GameRuntime\libs\arm64-v8a\*.so"
+                          Condition="'$(RuntimeIdentifier)' == 'android-x64' or ('$(RuntimeIdentifier)' == '' and '$(RuntimeIdentifiers)' == 'android-x64')" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- 桌面工程保持 net10.0 单目标，不要把 Android 的 RuntimeIdentifier 等属性传过去 -->
     <ProjectReference Include="..\ObsMCLauncher.Desktop\ObsMCLauncher.Desktop.csproj">

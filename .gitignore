@@ -285,3 +285,6 @@ docs/
 
 # WorkBuddy workspace data (memory, project metadata, local state)
 .workbuddy/
+
+# Android 游戏运行时 native 构建产物（由 GameRuntime/build-native.sh / CI 生成）
+ObsMCLauncher.Android/GameRuntime/libs/

@@ -26,6 +26,8 @@
     <PackageReference Include="SkiaSharp" Version="3.119.4" />
     <!-- Windows DPAPI（ProtectedData）：敏感令牌静态加密；非 Windows 平台调用会抛 PlatformNotSupportedException，由运行时分支保护 -->
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
+    <!-- Android 阶段二：JRE 以 tar.xz 分发，用 SharpCompress 的 XZ 流解压（纯托管，Android 可用） -->
+    <PackageReference Include="SharpCompress" Version="1.0.0" />
   </ItemGroup>
 
 </Project>

@@ -137,6 +137,13 @@ jobs:
     - name: Install Android SDK dependencies
       run: dotnet build ObsMCLauncher.Android/ObsMCLauncher.Android.csproj -t:InstallAndroidDependencies -f net10.0-android -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT" -p:AcceptAndroidSDKLicenses=True
 
+    - name: Install Android NDK
+      run: |
+        yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "ndk;28.0.13004108" > /dev/null
+
+    - name: Build game runtime native library (libjre_launcher.so)
+      run: ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/28.0.13004108" bash ObsMCLauncher.Android/GameRuntime/build-native.sh
+
     - name: Build APK (arm64)
       run: dotnet build ObsMCLauncher.Android/ObsMCLauncher.Android.csproj -c Release --no-restore -p:RuntimeIdentifiers=android-arm64
 

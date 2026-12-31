@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="auto">
 	<uses-permission android:name="android.permission.INTERNET" />
-	<application android:label="黑曜石MC启动器" android:icon="@drawable/icon" />
+	<application android:label="黑曜石MC启动器" android:icon="@drawable/icon">
+		<!-- 游戏运行时：独立 :game 进程，内部 Java + Native，不加载 .NET -->
+		<activity
+			android:name="cn.mcobs.obsmclauncher.game.GameActivity"
+			android:process=":game"
+			android:exported="false"
+			android:screenOrientation="sensorLandscape"
+			android:theme="@android:style/Theme.Material.NoActionBar"
+			android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density|uiMode" />
+	</application>
 </manifest>

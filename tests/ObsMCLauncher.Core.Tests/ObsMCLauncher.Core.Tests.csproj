@@ -26,6 +26,8 @@
          static.png 静态 PNG、anim_dirty.png 合法 APNG（验证 D7 拒收路径）、
          over_frames.gif 4×4/2001 帧（帧数闸门）、over_edge.png 8193×1（长边闸门） -->
     <Content Include="WallpaperAssets\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Android JRE 运行时测试素材：解压逻辑用的小型 tar.xz 夹具 -->
+    <Content Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
