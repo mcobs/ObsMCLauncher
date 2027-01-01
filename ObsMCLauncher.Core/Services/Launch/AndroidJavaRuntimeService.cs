@@ -130,12 +130,18 @@ public sealed class AndroidJavaRuntimeService
 
     private readonly string _runtimeRoot;
     private readonly HttpClient _http;
+    private readonly string? _mirrorPrefix;
     private readonly Dictionary<string, AndroidJavaRuntimeInfo> _byId;
 
-    public AndroidJavaRuntimeService(string runtimeRoot, HttpClient? httpClient = null)
+    /// <summary>
+    /// <paramref name="mirrorPrefix"/> 为 GitHub 加速镜像前缀（如 <c>https://gh-proxy.com/</c>）；
+    /// 传入时下载按「官方 URL 优先、失败自动换镜像」重试。默认 null 不启用（单测不打真实网络）。
+    /// </summary>
+    public AndroidJavaRuntimeService(string runtimeRoot, HttpClient? httpClient = null, string? mirrorPrefix = null)
     {
         _runtimeRoot = runtimeRoot ?? throw new ArgumentNullException(nameof(runtimeRoot));
         _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
+        _mirrorPrefix = string.IsNullOrWhiteSpace(mirrorPrefix) ? null : mirrorPrefix.TrimEnd('/');
         _byId = RuntimeTable.ToDictionary(r => r.Id, StringComparer.OrdinalIgnoreCase);
     }
 
@@ -299,11 +305,48 @@ public sealed class AndroidJavaRuntimeService
         IProgress<JavaRuntimeProgress>? progress,
         CancellationToken cancellationToken)
     {
-        using var response = await _http.GetAsync(info.Url, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+        // 官方 GitHub 直连在国内经常 Connection reset：带镜像前缀时自动按
+        // 「直连优先、失败换镜像」重试（镜像下载同样有 SHA-256 校验兜底）。
+        var urls = new List<string> { info.Url };
+        if (_mirrorPrefix != null)
+        {
+            urls.Add($"{_mirrorPrefix}/{info.Url}");
+        }
+
+        Exception? lastError = null;
+        foreach (var url in urls)
+        {
+            try
+            {
+                await DownloadSingleAsync(info, url, destination, progress, cancellationToken).ConfigureAwait(false);
+                return;
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                lastError = ex;
+            }
+        }
+
+        throw new AndroidJavaRuntimeException(
+            $"下载运行库失败: {lastError?.Message ?? "未知错误"}", lastError ?? new AndroidJavaRuntimeException("下载运行库失败"));
+    }
+
+    private async Task DownloadSingleAsync(
+        AndroidJavaRuntimeInfo info,
+        string url,
+        string destination,
+        IProgress<JavaRuntimeProgress>? progress,
+        CancellationToken cancellationToken)
+    {
+        using var response = await _http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
             .ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
-            throw new AndroidJavaRuntimeException($"下载运行库失败: HTTP {(int)response.StatusCode} ({info.Url})");
+            throw new AndroidJavaRuntimeException($"下载运行库失败: HTTP {(int)response.StatusCode} ({url})");
         }
 
         var total = response.Content.Headers.ContentLength ?? info.Size;

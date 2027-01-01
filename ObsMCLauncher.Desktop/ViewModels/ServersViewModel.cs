@@ -449,12 +449,6 @@ public partial class ServersViewModel : ViewModelBase, IDisposable
     {
         if (server == null) return;
 
-        if (OperatingSystem.IsAndroid())
-        {
-            await _dialogService.ShowInfo("暂不支持", "安卓版暂未支持启动游戏，后续版本会支持。");
-            return;
-        }
-
         var config = LauncherConfig.Load();
 
         if (string.IsNullOrEmpty(config.SelectedVersion))
@@ -500,25 +494,52 @@ public partial class ServersViewModel : ViewModelBase, IDisposable
                 $"正在启动 Minecraft 并连接到 {server.FullAddress}...",
                 NotificationType.Progress, cts: launchCts);
 
-            var launchResult = await GameLauncher.LaunchAndConnectServerAsync(
-                config.SelectedVersion,
-                account,
-                config,
-                server.Address,
-                server.Port,
-                (progress) => _notificationService.Update(notifId, progress),
-                null,
-                (exitCode) =>
-                {
-                    Dispatcher.UIThread.Post(() =>
+            GameLaunchResult launchResult;
+            if (OperatingSystem.IsAndroid())
+            {
+                // Android：走 AndroidGameLauncher（服务器地址作为游戏参数 --server/--port 传入）
+                launchResult = await ObsMCLauncher.Core.Services.Launch.AndroidGameLauncher.LaunchGameAsync(
+                    config.SelectedVersion,
+                    account,
+                    config,
+                    (progress) => _notificationService.Update(notifId, progress),
+                    null,
+                    (exitCode) =>
                     {
-                        _notificationService.Show("游戏退出",
-                            $"游戏已退出，退出代码: {exitCode}",
-                            exitCode == 0 ? NotificationType.Info : NotificationType.Warning);
-                    });
-                },
-                null,
-                launchCts.Token);
+                        Dispatcher.UIThread.Post(() =>
+                        {
+                            _notificationService.Show("游戏退出",
+                                $"游戏已退出，退出代码: {exitCode}",
+                                exitCode == 0 ? NotificationType.Info : NotificationType.Warning);
+                        });
+                    },
+                    null,
+                    launchCts.Token,
+                    serverAddress: server.Address,
+                    serverPort: server.Port);
+            }
+            else
+            {
+                launchResult = await GameLauncher.LaunchAndConnectServerAsync(
+                    config.SelectedVersion,
+                    account,
+                    config,
+                    server.Address,
+                    server.Port,
+                    (progress) => _notificationService.Update(notifId, progress),
+                    null,
+                    (exitCode) =>
+                    {
+                        Dispatcher.UIThread.Post(() =>
+                        {
+                            _notificationService.Show("游戏退出",
+                                $"游戏已退出，退出代码: {exitCode}",
+                                exitCode == 0 ? NotificationType.Info : NotificationType.Warning);
+                        });
+                    },
+                    null,
+                    launchCts.Token);
+            }
 
             _notificationService.Remove(notifId);
 
@@ -529,7 +550,7 @@ public partial class ServersViewModel : ViewModelBase, IDisposable
                     NotificationType.Success);
                 DebugLogger.Info("ServersVM", $"连接服务器成功: {server.FullAddress}");
 
-                if (config.CloseAfterLaunch)
+                if (config.CloseAfterLaunch && !OperatingSystem.IsAndroid())
                 {
                     Environment.Exit(0);
                 }

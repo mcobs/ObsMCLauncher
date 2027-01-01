@@ -716,7 +716,7 @@ public partial class VersionDownloadViewModel : ViewModelBase
     {
         if (OperatingSystem.IsAndroid())
         {
-            await _dialogService.ShowInfo("暂不支持", "安卓版暂未支持启动游戏，后续版本会支持。");
+            await QuickLaunchOnAndroidAsync(version);
             return;
         }
 
@@ -815,6 +815,81 @@ public partial class VersionDownloadViewModel : ViewModelBase
             if (!launchResult.Success)
             {
                 _notificationService.Show("启动失败", string.IsNullOrEmpty(launchResult.ErrorMessage) ? "请检查 Java 配置" : launchResult.ErrorMessage, NotificationType.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            _notificationService.Show("启动异常", ex.Message, NotificationType.Error);
+        }
+        finally
+        {
+            launchCts.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// Android 一键启动：走 AndroidGameLauncher（补库/资源/运行库/JVM 均在 Core 内编排），
+    /// 进度与结果用通知卡片展示（与桌面同一套交互）。
+    /// </summary>
+    private async Task QuickLaunchOnAndroidAsync(Core.Services.Minecraft.InstalledVersion version)
+    {
+        var launchCts = new System.Threading.CancellationTokenSource();
+        var account = ObsMCLauncher.Core.Services.Accounts.AccountService.Instance.GetAllAccounts()
+            .FirstOrDefault(a => a.IsDefault) ?? ObsMCLauncher.Core.Services.Accounts.AccountService.Instance.GetAllAccounts().FirstOrDefault();
+
+        if (account == null)
+        {
+            _notificationService.Show("无法启动", "请先在账号管理中添加账号", NotificationType.Warning);
+            return;
+        }
+
+        try
+        {
+            var config = LauncherConfig.Load();
+            var notifId = _notificationService.Show("正在启动", $"正在准备 {version.Id} ...", NotificationType.Progress, cts: launchCts);
+
+            // 记录启动时刻：崩溃检测要靠它排除历史崩溃报告
+            var launchStartedAt = DateTime.Now;
+
+            var launchResult = await ObsMCLauncher.Core.Services.Launch.AndroidGameLauncher.LaunchGameAsync(
+                version.Id,
+                account,
+                config,
+                (progress) =>
+                {
+                    if (progress.Contains("|"))
+                    {
+                        var parts = progress.Split('|');
+                        if (double.TryParse(parts[1], out double p))
+                        {
+                            _notificationService.Update(notifId, parts[0], p);
+                            return;
+                        }
+                    }
+                    _notificationService.Update(notifId, progress);
+                },
+                null,
+                (exitCode) =>
+                {
+                    CrashAnalysisPromptService.NotifyGameExit(version.Id, exitCode, launchStartedAt);
+                    _dispatcher.Post(() =>
+                        _notificationService.Show(
+                            "游戏退出",
+                            $"版本 {version.Id} 已退出 ({exitCode})",
+                            exitCode == 0 ? NotificationType.Info : NotificationType.Warning));
+                },
+                null,
+                launchCts.Token);
+
+            _notificationService.Remove(notifId);
+
+            if (launchResult.Success)
+            {
+                _notificationService.Show("启动成功", $"{version.Id} 已进入游戏", NotificationType.Success);
+            }
+            else
+            {
+                _notificationService.Show("启动失败", string.IsNullOrEmpty(launchResult.ErrorMessage) ? "请检查 Java 运行库配置" : launchResult.ErrorMessage, NotificationType.Error);
             }
         }
         catch (Exception ex)

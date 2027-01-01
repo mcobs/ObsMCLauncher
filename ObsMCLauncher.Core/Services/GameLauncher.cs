@@ -143,6 +143,56 @@ public class GameLauncher
         return await LaunchGameInternalAsync(versionId, account, config, serverAddress, serverPort, onProgressUpdate, onGameOutput, onGameExit, onLaunchStepProgress, cancellationToken);
     }
 
+    /// <summary>
+    /// 确保账号令牌可用：外置登录检查 authlib-injector 并刷新令牌，微软账号到期自动刷新（30 秒超时）。
+    /// 失败抛异常（消息与桌面启动流程一致），桌面与 Android 启动流程共用。
+    /// </summary>
+    internal static async Task EnsureAccountTokenReadyAsync(
+        GameAccount account,
+        Action<string>? onProgressUpdate,
+        CancellationToken cancellationToken)
+    {
+        if (account.Type == AccountType.Yggdrasil)
+        {
+            onProgressUpdate?.Invoke("正在检查外置登录文件...");
+            if (!AuthlibInjectorService.IsAuthlibInjectorExists())
+            {
+                throw new Exception("外置登录需要 authlib-injector.jar 文件\n请在账号管理中重新登录以自动下载");
+            }
+
+            onProgressUpdate?.Invoke("正在刷新外置登录令牌...");
+            _ = await AccountService.Instance.RefreshYggdrasilAccountAsync(account.Id, onProgressUpdate, cancellationToken).ConfigureAwait(false);
+        }
+        else if (account.Type == AccountType.Microsoft && account.IsTokenExpired())
+        {
+            onProgressUpdate?.Invoke("正在刷新微软账号令牌...");
+
+            using var refreshCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            var refreshTask = Task.Run(async () =>
+                await AccountService.Instance.RefreshMicrosoftAccountAsync(account.Id, onProgressUpdate, refreshCts.Token));
+
+            var timeoutTask = Task.Delay(TimeSpan.FromSeconds(30), cancellationToken);
+            var completedTask = await Task.WhenAny(refreshTask, timeoutTask).ConfigureAwait(false);
+
+            if (completedTask == timeoutTask)
+            {
+                // 超时后取消仍在后台运行的刷新任务，避免游离任务与未观察异常
+                refreshCts.Cancel();
+                _ = refreshTask.ContinueWith(t => _ = t.Exception,
+                    CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted,
+                    TaskScheduler.Default);
+                throw new Exception("微软账号令牌刷新超时（30秒）\n请检查网络连接或重新登录");
+            }
+
+            var refreshSuccess = await refreshTask.ConfigureAwait(false);
+            if (!refreshSuccess)
+            {
+                throw new Exception("微软账号令牌已过期且刷新失败\n请重新登录微软账号");
+            }
+        }
+    }
+
     private static async Task<GameLaunchResult> LaunchGameInternalAsync(
         string versionId,
         GameAccount account,
@@ -162,48 +212,8 @@ public class GameLauncher
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (account.Type == AccountType.Yggdrasil)
-            {
-                onProgressUpdate?.Invoke("正在检查外置登录文件...");
-                if (!AuthlibInjectorService.IsAuthlibInjectorExists())
-                {
-                    errorMessage = "外置登录需要 authlib-injector.jar 文件\n请在账号管理中重新登录以自动下载";
-                    throw new Exception(errorMessage);
-                }
-
-                onProgressUpdate?.Invoke("正在刷新外置登录令牌...");
-                _ = await AccountService.Instance.RefreshYggdrasilAccountAsync(account.Id, onProgressUpdate, cancellationToken).ConfigureAwait(false);
-            }
-            else if (account.Type == AccountType.Microsoft && account.IsTokenExpired())
-            {
-                onProgressUpdate?.Invoke("正在刷新微软账号令牌...");
-
-                using var refreshCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                var refreshTask = Task.Run(async () =>
-                    await AccountService.Instance.RefreshMicrosoftAccountAsync(account.Id, onProgressUpdate, refreshCts.Token));
-
-                var timeoutTask = Task.Delay(TimeSpan.FromSeconds(30), cancellationToken);
-                var completedTask = await Task.WhenAny(refreshTask, timeoutTask).ConfigureAwait(false);
-
-                if (completedTask == timeoutTask)
-                {
-                    // 超时后取消仍在后台运行的刷新任务，避免游离任务与未观察异常
-                    refreshCts.Cancel();
-                    _ = refreshTask.ContinueWith(t => _ = t.Exception,
-                        CancellationToken.None,
-                        TaskContinuationOptions.OnlyOnFaulted,
-                        TaskScheduler.Default);
-                    errorMessage = "微软账号令牌刷新超时（30秒）\n请检查网络连接或重新登录";
-                    throw new Exception(errorMessage);
-                }
-
-                var refreshSuccess = await refreshTask.ConfigureAwait(false);
-                if (!refreshSuccess)
-                {
-                    errorMessage = "微软账号令牌已过期且刷新失败\n请重新登录微软账号";
-                    throw new Exception(errorMessage);
-                }
-            }
+            // 账号令牌刷新（桌面 / Android 启动流程共用）
+            await EnsureAccountTokenReadyAsync(account, onProgressUpdate, cancellationToken).ConfigureAwait(false);
 
             EnsureOldVersionIconsExist(config.GameDirectory);
 
@@ -535,8 +545,9 @@ public class GameLauncher
 
     /// <summary>
     /// 触发游戏退出/崩溃钩子与游戏关闭事件。退出码为 0 视为正常退出，否则视为崩溃。
+    /// 桌面与 Android 启动流程共用（Android 无 javaPath，传空字符串）。
     /// </summary>
-    private static async Task FireGameExitHooksAsync(string versionId, string mcVersion, string gameDir, string javaPath, int exitCode, DateTime launchStartedAt)
+    internal static async Task FireGameExitHooksAsync(string versionId, string mcVersion, string gameDir, string javaPath, int exitCode, DateTime launchStartedAt)
     {
         var phase = exitCode == 0 ? GameLaunchPhase.OnExited : GameLaunchPhase.OnCrash;
         await PluginContext.TriggerGameLaunchHooksAsync(phase, new GameLaunchHookContext
@@ -1605,6 +1616,11 @@ public class GameLauncher
 
     private static string GetOSName()
     {
+        // Android 也是 Linux 内核：版本 JSON 的库规则按 linux 解析，
+        // 否则（返回 unknown）带 linux 规则的库会被整个排除。
+        // 桌面 natives 在 Android 上由 APK 自带的运行时库替代，不做解压。
+        if (OperatingSystem.IsAndroid())
+            return "linux";
         if (OperatingSystem.IsWindows())
             return "windows";
         if (OperatingSystem.IsLinux())
@@ -1624,6 +1640,15 @@ public class GameLauncher
         public string? MinecraftArguments { get; set; }
         public string? InheritsFrom { get; set; }
         public string? VersionName { get; set; }
+
+        /// <summary>版本要求的 Java 版本（javaVersion.majorVersion），Android 选运行库用。</summary>
+        public JavaVersionInfo? JavaVersion { get; set; }
+    }
+
+    public class JavaVersionInfo
+    {
+        public string? Component { get; set; }
+        public int MajorVersion { get; set; }
     }
 
     public class GameArguments
@@ -1769,7 +1794,8 @@ public class GameLauncher
         return name;
     }
 
-    private static VersionInfo MergeInheritedVersion(string gameDirectory, string childVersionId, VersionInfo childVersion)
+    /// <summary>合并 inheritsFrom 父版本（库去重规则见 GetLibraryKey）；桌面与 Android 启动流程共用。</summary>
+    internal static VersionInfo MergeInheritedVersion(string gameDirectory, string childVersionId, VersionInfo childVersion)
     {
         try
         {

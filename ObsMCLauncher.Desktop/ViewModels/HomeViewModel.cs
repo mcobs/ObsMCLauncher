@@ -1021,7 +1021,7 @@ public partial class HomeViewModel : ViewModelBase, IDisposable
     {
         if (OperatingSystem.IsAndroid())
         {
-            await _dialogService.ShowInfo("暂不支持", "安卓版暂未支持启动游戏，后续版本会支持。");
+            await LaunchOnAndroidAsync();
             return;
         }
 
@@ -1183,6 +1183,121 @@ public partial class HomeViewModel : ViewModelBase, IDisposable
             {
                 SetLaunchFailure(string.IsNullOrEmpty(launchResult.ErrorMessage)
                     ? "请检查日志或 Java 配置"
+                    : launchResult.ErrorMessage);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            LaunchState = LaunchOverlayState.Canceled;
+            LaunchStatusText = "已取消启动";
+            _ = HideLaunchOverlayAfterAsync(900, session);
+        }
+        catch (Exception ex)
+        {
+            SetLaunchFailure(ex.Message);
+        }
+        finally
+        {
+            IsLaunching = false;
+            launchCts.Dispose();
+            if (_launchCts == launchCts) _launchCts = null;
+        }
+    }
+
+    /// <summary>
+    /// Android 一键启动：复用桌面的启动遮罩 UI，核心链路交给 AndroidGameLauncher
+    /// （库/资源补全 → 桌面参数 → Android 转换 → JRE 运行库 → GameActivity）。
+    /// </summary>
+    private async Task LaunchOnAndroidAsync()
+    {
+        if (SelectedInstalledVersion == null || SelectedAccount == null)
+        {
+            _notificationService.Show("无法启动", "请先选择游戏版本和账号", NotificationType.Warning);
+            return;
+        }
+
+        var launchCts = new CancellationTokenSource();
+        _launchCts = launchCts;
+        var session = ++_launchSession;
+        var versionId = SelectedInstalledVersion.Id;
+        var account = SelectedAccount;
+        var tracker = new LaunchProgressTracker();
+        _progressTracker = tracker;
+        _launchCancelRequested = false;
+
+        ResetLaunchOverlay();
+        EchoCaveText = EchoCave.Next();
+        IsLaunchOverlayVisible = true;
+        _overlayTimer.Start();
+        _echoTimer.Start();
+
+        try
+        {
+            IsLaunching = true;
+            var config = LauncherConfig.Load();
+
+            // 1. 模组冲突检测（纯文件操作，Android 照常保留）
+            ReportLaunchProgress(tracker, "正在检测模组冲突...", LaunchProgressTracker.StageConflictCheck);
+            var modsDir = Path.Combine(config.GetRunDirectory(versionId), "mods");
+            var conflicts = ObsMCLauncher.Core.Services.ModConflictDetector.DetectConflicts(modsDir);
+            var errors = conflicts.Where(c => c.Severity == ObsMCLauncher.Core.Services.ConflictSeverity.Error).ToList();
+            if (errors.Count > 0)
+            {
+                var conflictMsg = string.Join("\n", errors.Select(c => c.Description));
+                var result = await _dialogService.ShowQuestion(
+                    "检测到模组冲突",
+                    $"发现 {errors.Count} 个严重冲突，可能导致游戏崩溃：\n\n{conflictMsg}\n\n是否仍要启动游戏？");
+                if (result != DialogResult.Yes)
+                {
+                    LaunchState = LaunchOverlayState.Canceled;
+                    LaunchStatusText = "启动已取消";
+                    _ = HideLaunchOverlayAfterAsync(900, session);
+                    return;
+                }
+            }
+
+            // 2. Android 启动编排（完整性检查/补库/资源下载在 Core 内按需进行，
+            //    游戏日志经 tail 回调进遮罩日志；桌面专用的日志子窗口在 Android 不适用）
+            var launchStartedAt = DateTime.Now;
+
+            var launchResult = await ObsMCLauncher.Core.Services.Launch.AndroidGameLauncher.LaunchGameAsync(
+                versionId,
+                account,
+                config,
+                (progress) => ReportLaunchProgress(tracker, progress),
+                (output) => AppendLaunchLog(output),
+                (exitCode) =>
+                {
+                    CrashAnalysisPromptService.NotifyGameExit(versionId, exitCode, launchStartedAt);
+                    _dispatcher.Post(() =>
+                        _notificationService.Show(
+                            "游戏退出",
+                            $"游戏已退出，退出代码: {exitCode}",
+                            exitCode == 0 ? NotificationType.Info : NotificationType.Warning));
+                },
+                (stepProgress) => tracker.ReportStep(stepProgress),
+                launchCts.Token);
+
+            if (_launchCancelRequested)
+            {
+                LaunchState = LaunchOverlayState.Canceled;
+                LaunchStatusText = "已取消启动";
+                _ = HideLaunchOverlayAfterAsync(900, session);
+                return;
+            }
+
+            if (launchResult.Success)
+            {
+                LaunchState = LaunchOverlayState.Success;
+                LaunchStatusText = "启动成功";
+                tracker.Complete();
+                LaunchPercent = 100;
+                _ = HideLaunchOverlayAfterAsync(1200, session);
+            }
+            else
+            {
+                SetLaunchFailure(string.IsNullOrEmpty(launchResult.ErrorMessage)
+                    ? "请检查日志或 Java 运行库配置"
                     : launchResult.ErrorMessage);
             }
         }
