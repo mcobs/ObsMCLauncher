@@ -53,6 +53,10 @@ public class GameActivity extends Activity {
     private volatile boolean mFinished = false;
     private boolean mGameStarted = false;
     private FrameLayout mRootLayout;
+    private GameOverlayView mOverlay;
+    private long mLastBackPressMillis;
+    private int mLastSurfaceWidth;
+    private int mLastSurfaceHeight;
     private String mStatusPath;
     private String mLogPath;
     private long mStartMillis;
@@ -175,7 +179,10 @@ public class GameActivity extends Activity {
                 // MC 1.13+（版本 JSON 带 arguments）使用输入事件队列：事件先入队、由渲染线程 glfwPollEvents 派发。
                 // 直接回调路径在 Android UI 线程调用 JVM 回调不可靠（Amethyst 的 MainActivity 也按此开关设置）。
                 CallbackBridge.nativeSetUseInputStackQueue(true);
-                mRootLayout.addView(new GameOverlayView(GameActivity.this), new FrameLayout.LayoutParams(
+                mLastSurfaceWidth = width;
+                mLastSurfaceHeight = height;
+                mOverlay = new GameOverlayView(GameActivity.this);
+                mRootLayout.addView(mOverlay, new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                 Log.i(TAG, "surface ready " + width + "x" + height + ", starting JVM");
                 startGameJvm(spec, jreHome, workDir, toStringArray(argsArray), width, height);
@@ -184,6 +191,14 @@ public class GameActivity extends Activity {
             @Override
             public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
                 Log.i(TAG, "surfaceChanged " + width + "x" + height);
+                if (mGameStarted && width > 0 && height > 0
+                        && (width != mLastSurfaceWidth || height != mLastSurfaceHeight)) {
+                    mLastSurfaceWidth = width;
+                    mLastSurfaceHeight = height;
+                    CallbackBridge.windowWidth = width;
+                    CallbackBridge.windowHeight = height;
+                    CallbackBridge.sendUpdateWindowSize(width, height);
+                }
             }
 
             @Override
@@ -347,13 +362,13 @@ public class GameActivity extends Activity {
                 continue;
             }
             File out = new File(dir, name);
-            if (!out.isFile() || out.length() == 0) {
-                try (InputStream in = am.open(LWJGL_ASSET_DIR + "/" + name);
-                     OutputStream os = new FileOutputStream(out)) {
-                    int n;
-                    while ((n = in.read(buf)) > 0) {
-                        os.write(buf, 0, n);
-                    }
+            // 每次启动都覆盖释放：确保旧版本残留的旧 LWJGL jar（含未修补回调闭包 bug 的版本）
+            // 在应用升级后会被 APK 内最新运行时 jar 替换（2.7MB 本地拷贝仅十几毫秒，远小于 JVM 启动耗时）。
+            try (InputStream in = am.open(LWJGL_ASSET_DIR + "/" + name);
+                 OutputStream os = new FileOutputStream(out)) {
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    os.write(buf, 0, n);
                 }
             }
             if (sb.length() > 0) {
@@ -496,10 +511,55 @@ public class GameActivity extends Activity {
             super.onBackPressed();
             return;
         }
-        // 阶段 2.0：没有游戏内暂停菜单，返回即终止游戏进程。
-        writeStatus("cancelled", -1, "back pressed");
-        super.onBackPressed();
+        if (mOverlay != null && mOverlay.isSoftKeyboardShowing()) {
+            mOverlay.hideSoftKeyboard();
+            return;
+        }
+        if (!mGameStarted || mOverlay == null) {
+            writeStatus("cancelled", -1, "back pressed");
+            mFinished = true;
+            Process.killProcess(Process.myPid());
+            return;
+        }
+        long now = System.currentTimeMillis();
+        // 抓取（世界内）时把返回键交给游戏当 ESC（打开暂停菜单，MC 会自动释放鼠标进入 GUI 模式）；
+        // GUI 模式下首次返回也发送 ESC（关背包/关聊天/回标题），2 秒内再次返回才正常退出游戏进程。
+        if (CallbackBridge.isGrabbing() || now - mLastBackPressMillis > 2000) {
+            boolean inGame = CallbackBridge.isGrabbing();
+            mLastBackPressMillis = now;
+            CallbackBridge.sendKeyPress(256, true);
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    CallbackBridge.sendKeyPress(256, false);
+                }
+            }, 150);
+            if (!inGame) {
+                android.widget.Toast.makeText(this, "再按一次返回退出游戏", android.widget.Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
+
+        // 正常退出：写 exited/0 状态与删除 pid 文件后终止 :game 进程，让启动器按正常退出码 0 结算
+        mFinished = true;
+        writeStatus("exited", 0, null);
         Process.killProcess(Process.myPid());
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        if (mOverlay != null && mOverlay.handleHardwareKey(event)) {
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    @Override
+    public boolean dispatchGenericMotionEvent(android.view.MotionEvent event) {
+        if (mOverlay != null && mOverlay.handleGenericMotion(event)) {
+            return true;
+        }
+        return super.dispatchGenericMotionEvent(event);
     }
 
     @Override

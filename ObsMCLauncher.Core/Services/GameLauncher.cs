@@ -762,8 +762,8 @@ public class GameLauncher
             }
         }
 
-        var versionJarPath = Path.Combine(versionDir, $"{versionId}.jar");
-        if (File.Exists(versionJarPath))
+        var versionJarPath = ResolveClientJarPath(config.GameDirectory, versionId, versionInfo);
+        if (!string.IsNullOrEmpty(versionJarPath))
         {
             classpathItems.Add(versionJarPath);
         }
@@ -916,7 +916,16 @@ public class GameLauncher
                     continue;
 
                 var fixedArg = FixModuleArgument(replacedArg, isModularNeoForge);
-                args.Append($"{fixedArg} ");
+                // 如 Fabric 的 "-DFabricMcEmu= net.minecraft.client.main.Main " 值内带空格，
+                // 不加引号会在 JLI/命令行解析时被拆成多个 token（甚至抢占主类）。
+                if (fixedArg.Any(char.IsWhiteSpace) && !fixedArg.StartsWith("\"", StringComparison.Ordinal))
+                {
+                    args.Append($"{QuoteArgument(fixedArg)} ");
+                }
+                else
+                {
+                    args.Append($"{fixedArg} ");
+                }
             }
         }
 
@@ -1511,7 +1520,7 @@ public class GameLauncher
                     continue;
                 }
 
-                bool isOptional = lib.Downloads?.Artifact == null;
+                bool isOptional = lib.Downloads?.Artifact == null && string.IsNullOrWhiteSpace(lib.Url);
                 var libPath = GetLibraryPath(librariesDir, lib);
 
                 if (!string.IsNullOrEmpty(libPath))
@@ -1566,6 +1575,38 @@ public class GameLauncher
         }
 
         return (missingRequired, missingOptional);
+    }
+
+    /// <summary>
+    /// 解析客户端主 jar：优先版本自身目录下的 jar；Fabric 等 inheritsFrom 版本目录常不含 jar，
+    /// 此时沿 inheritsFrom 链向上找原版/父版本目录的 jar。
+    /// </summary>
+    private static string ResolveClientJarPath(string gameDirectory, string versionId, VersionInfo versionInfo)
+    {
+        var currentId = versionId;
+        var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (int depth = 0; depth < 16 && !string.IsNullOrEmpty(currentId) && visited.Add(currentId); depth++)
+        {
+            var jar = Path.Combine(gameDirectory, "versions", currentId, $"{currentId}.jar");
+            if (File.Exists(jar))
+                return jar;
+
+            var parentJson = Path.Combine(gameDirectory, "versions", currentId, $"{currentId}.json");
+            if (!File.Exists(parentJson))
+                break;
+            try
+            {
+                using var doc = JsonDocument.Parse(File.ReadAllText(parentJson));
+                currentId = doc.RootElement.TryGetProperty("inheritsFrom", out var inh) && inh.ValueKind == JsonValueKind.String
+                    ? inh.GetString()
+                    : null;
+            }
+            catch
+            {
+                break;
+            }
+        }
+        return "";
     }
 
     private static string GetLibraryPath(string librariesDir, Library lib)
@@ -1665,6 +1706,8 @@ public class GameLauncher
     public class Library
     {
         public string? Name { get; set; }
+        /// <summary>Maven 仓库根 URL（Fabric 等无 downloads.artifact 的库使用）。</summary>
+        public string? Url { get; set; }
         public LibraryDownloads? Downloads { get; set; }
         public Rule[]? Rules { get; set; }
         public Dictionary<string, string>? Natives { get; set; }
@@ -1885,6 +1928,9 @@ public class GameLauncher
 
             if (string.IsNullOrEmpty(childVersion.MinecraftArguments) && !string.IsNullOrEmpty(parentVersion.MinecraftArguments))
                 childVersion.MinecraftArguments = parentVersion.MinecraftArguments;
+
+            if (childVersion.JavaVersion == null && parentVersion.JavaVersion != null)
+                childVersion.JavaVersion = parentVersion.JavaVersion;
 
             return childVersion;
         }

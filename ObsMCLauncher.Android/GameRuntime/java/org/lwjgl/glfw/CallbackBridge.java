@@ -68,7 +68,9 @@ public class CallbackBridge {
         sMainHandler.postDelayed(new Runnable() {
             @Override
             public void run() {
-                putMouseEventWithCoords(button, false, x, y);
+                // 只松按键，不再调用 sendCursorPos：否则延迟抬起会把光标拉回上一处点击位置，
+                // 连续快速点击两个按钮时第二次按下会被旧抬起事件抢位置。
+                sendMouseKeycode(button, getCurrentMods(), false);
             }
         }, 220);
     }

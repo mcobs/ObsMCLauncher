@@ -68,6 +68,23 @@ build_abi() {
     "$PX/stdio_is.c" \
     -llog -ldl -landroid -lEGL -lGLESv2 -lm
   echo "built $OUT/$abi/libpojavexec.so"
+
+  # OpenGL 桥接层：必须先运行 prepare-third-party.sh（依赖其中的 libmobileglues.so）
+  if [ ! -s "$OUT/$abi/libmobileglues.so" ]; then
+    echo "libmobileglues.so missing for $abi; run prepare-third-party.sh before build-native.sh" >&2
+    exit 1
+  fi
+  "$TOOLCHAIN/$cc" \
+    -shared -fPIC -O2 -Wall -Wextra -Wno-unused-parameter \
+    -DANDROID \
+    -Wl,-z,max-page-size=16384 \
+    -Wl,--no-as-needed \
+    -Wl,-soname,libobs_gl_bridge.so \
+    -o "$OUT/$abi/libobs_gl_bridge.so" \
+    "$HERE/jni/gl_tex_sanitize.c" \
+    "$OUT/$abi/libmobileglues.so" \
+    -llog -ldl
+  echo "built $OUT/$abi/libobs_gl_bridge.so"
 }
 
 build_abi arm64-v8a aarch64-linux-android24-clang

@@ -39,6 +39,35 @@ for jar in $LWJGL_JARS; do
   cp "$CACHE/jars/${jar}" "$ASSETS_DIR/${jar}"
 done
 
+# 修复上游 GLFW 回调闭包未强引用保活导致 GC 后输入静默失效的问题（详见 patch-glfw-callbacks.py）
+GLFW_SRC_BASE="${MIRROR}https://raw.githubusercontent.com/AngelAuraMC/Amethyst-Android/${AMETHYST_COMMIT}/jre_lwjgl3glfw/lwjgl-3.3.3/src/main/java/org/lwjgl/glfw"
+GLFW_SRC_CACHE="$CACHE/glfw-src"
+mkdir -p "$GLFW_SRC_CACHE"
+for f in GLFW.java Callbacks.java CallbackBridge.java GLFWWindowProperties.java; do
+  fetch "${GLFW_SRC_BASE}/${f}" "$GLFW_SRC_CACHE/${f}"
+done
+
+JAVAC_BIN="${JAVAC:-}"
+if [ -z "$JAVAC_BIN" ] && [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/javac" ]; then
+  JAVAC_BIN="$JAVA_HOME/bin/javac"
+fi
+if [ -z "$JAVAC_BIN" ] && command -v javac >/dev/null 2>&1; then
+  JAVAC_BIN="$(command -v javac)"
+fi
+if [ -z "$JAVAC_BIN" ]; then
+  for c in "/c/Program Files/Java/jdk-21/bin/javac.exe" "/c/Program Files/Java/jdk-17/bin/javac.exe" \
+           "C:/Program Files/Java/jdk-21/bin/javac.exe" "C:/Program Files/Java/jdk-17/bin/javac.exe"; do
+    if [ -x "$c" ]; then JAVAC_BIN="$c"; break; fi
+  done
+fi
+if [ -z "$JAVAC_BIN" ]; then
+  echo "javac not found (required for GLFW callback patch); set JAVA_HOME or JAVAC" >&2
+  exit 1
+fi
+PY_BIN="$(command -v python3 || command -v python)"
+"$PY_BIN" "$HERE/patch-glfw-callbacks.py" "$GLFW_SRC_CACHE" "$ASSETS_DIR" \
+  "$ASSETS_DIR/lwjgl.jar" "$ASSETS_DIR/jsr305.jar" "$JAVAC_BIN" "$CACHE/glfw-patch-build"
+
 for abi in arm64-v8a x86_64; do
   LIBS_DIR="$HERE/libs/$abi"
   mkdir -p "$LIBS_DIR"

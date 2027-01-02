@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using ObsMCLauncher.Core.Models;
@@ -64,15 +65,45 @@ public sealed class AndroidGameStatus
     /// <summary>:game 进程的 pid（来自 statusFile.pid 文件；0 = 未知）。</summary>
     public int Pid { get; set; }
 
-    /// <summary>进程仍存活（/proc/&lt;pid&gt; 存在）。</summary>
+    /// <summary>进程仍存活（Linux/Android 下以 kill(pid, 0) 探测，兼容 hidepid=invisible）。</summary>
     public bool PidAlive { get; set; }
 
     /// <summary>
-    /// 进程存活探测（默认 /proc/&lt;pid&gt; 目录存在性，Android/Linux 有效）。
-    /// internal 以便单元测试替换（Windows 测试机上没有 /proc）。
+    /// 进程存活探测（默认在 Android/Linux 用 POSIX kill(pid, 0)，不用 /proc/&lt;pid&gt; 目录存在性）。
+    /// 关键原因：部分 Android ROM / 模拟器（如 MuMu）把 /proc 挂成 hidepid=invisible，
+    /// 实测同 UID 的两个进程互相 stat /proc/&lt;pid&gt; 也会得到 ENOENT，而 kill(pid, 0) 走信号权限检查不受 hidepid 影响。
+    /// internal 以便单元测试替换。
     /// </summary>
-    internal static Func<int, bool> ProcessAliveProbe { get; set; } =
-        pid => Directory.Exists($"/proc/{pid}");
+    internal static Func<int, bool> ProcessAliveProbe { get; set; } = DefaultProcessAliveProbe;
+
+    [DllImport("libc", SetLastError = true)]
+    private static extern int kill(int pid, int sig);
+
+    /// <summary>解释 kill(pid, 0) 返回值与 errno：0=存活；ESRCH(3)=不存在；EPERM(1) 及其它错误保守视为存活。</summary>
+    internal static bool EvaluatePosixProbeResult(int killReturn, int errno)
+    {
+        if (killReturn == 0)
+        {
+            return true;
+        }
+        // Linux ESRCH = 3；EPERM(1) 表示进程存在但无权发信号，同样算存活
+        return errno != 3;
+    }
+
+    internal static bool DefaultProcessAliveProbe(int pid)
+    {
+        if (pid <= 0)
+        {
+            return false;
+        }
+        if (OperatingSystem.IsAndroid() || OperatingSystem.IsLinux())
+        {
+            int rc = kill(pid, 0);
+            int err = rc == 0 ? 0 : Marshal.GetLastWin32Error();
+            return EvaluatePosixProbeResult(rc, err);
+        }
+        return Directory.Exists($"/proc/{pid}");
+    }
 
     private static readonly JsonSerializerOptions Options = new() { PropertyNameCaseInsensitive = true };
 
@@ -105,8 +136,8 @@ public sealed class AndroidGameStatus
             // 状态文件可能正被写入（非原子覆盖），下一轮轮询重试即可
         }
 
-        // 进程存活必须探测 /proc/<pid>，不能只看 pid 文件：System.exit 直接杀死 :game 进程时
-        // 没人清理 pid 文件，状态会停在 running（文档 §4.2 的已知退出语义缺口）
+        // 进程存活不能只看 pid 文件：System.exit 直接杀死 :game 进程时没人清理 pid 文件，状态会停在 running。
+        // 也不能只看 /proc/<pid>（hidepid=invisible 下同 UID 也 stat 不到），统一走 ProcessAliveProbe（kill(pid,0)）。
         status.Pid = ReadPidFromPidFile(statusFile);
         status.PidAlive = status.Pid > 0 && ProcessAliveProbe(status.Pid);
         return status;
@@ -151,11 +182,21 @@ public static class AndroidGameLauncher
     /// <summary>spec.mode 的取值，对应 GameActivity 的「SurfaceView + pojavexec + Minecraft」分支。</summary>
     public const string GameSpecMode = "game";
 
+    /// <summary>MobileGlues 渲染库文件名（EGL 入口与底层 GLES 上下文由它提供）。</summary>
+    public const string MobileGluesLibraryName = "libmobileglues.so";
+
+    /// <summary>
+    /// LWJGL OpenGL 入口加载的桥接库（GameRuntime/jni/gl_tex_sanitize.c）：
+    /// 经 DT_NEEDED 转发所有符号给 MobileGlues，仅包装 glTexImage2D/3D，规避空纹理分配时
+    /// 残留非零 GL_UNPACK_* 导致模拟器编码器 memmove(NULL+skip) 崩溃。
+    /// </summary>
+    public const string OpenGlBridgeLibraryName = "libobs_gl_bridge.so";
+
     /// <summary>等待 GameActivity 进入 running 的超时（含冷启动）。</summary>
     private static readonly TimeSpan GameStartTimeout = TimeSpan.FromSeconds(60);
 
-    /// <summary>确认「running 且进程仍存活」的额外等待（抓 System.exit 秒退）。</summary>
-    private static readonly TimeSpan GameAliveConfirmDelay = TimeSpan.FromSeconds(2);
+    /// <summary>确认「running 且进程持续存活」的窗口时长（期内需连续两次探测存活才判启动成功）。</summary>
+    private static readonly TimeSpan GameAliveConfirmTimeout = TimeSpan.FromSeconds(6);
 
     /// <summary>JRE 下载镜像前缀（gh-proxy），官方 GitHub URL 失败后自动重试。</summary>
     public const string JreMirrorPrefix = "https://gh-proxy.com";
@@ -320,10 +361,10 @@ public static class AndroidGameLauncher
             plan = AndroidLaunchTransform.Transform(plan, new AndroidLaunchTransformOptions
             {
                 NativesDirectory = host.NativeLibraryDir,
-                // 桌面的 -Dorg.lwjgl.opengl.libname 已被转换剔除；Android 必须把 LWJGL 的 OpenGL
-                // 调用路由到 MobileGlues（与实测 spec 一致）。其余运行时参数（librarypath/tmpdir/
-                // glfwstub.*）与环境变量由 GameActivity 按缺省注入，缺的才补。
-                ExtraJvmArgs = { "-Dorg.lwjgl.opengl.libname=libmobileglues.so" }
+                // 桌面的 -Dorg.lwjgl.opengl.libname 已被转换剔除；Android 指向我们的薄桥接库
+                // libobs_gl_bridge.so（内部 DT_NEEDED 转发到 MobileGlues 并保护空纹理上传）。
+                // 其余运行时参数（librarypath/tmpdir/glfwstub.*）与环境变量由 GameActivity 按缺省注入。
+                ExtraJvmArgs = { $"-Dorg.lwjgl.opengl.libname={OpenGlBridgeLibraryName}" }
             });
 
             // 7. Java 运行库：版本 JSON javaVersion → 主版本（8/17/21/25）→ 已装优先、缺失下载
@@ -367,9 +408,9 @@ public static class AndroidGameLauncher
                 };
             }
 
-            // 再确认一次进程仍存活：System.exit 会直接杀死 :game 进程、状态停在 running
-            await Task.Delay(GameAliveConfirmDelay, cancellationToken).ConfigureAwait(false);
-            var confirm = AndroidGameStatus.TryRead(statusFile);
+            // 存活确认改为多次轮询且要求连续两次「running 且进程存活」，吸收启动早期 pid 文件写入间隙/瞬态读取误差
+            var confirm = await ConfirmGameRunningAsync(
+                statusFile, GameAliveConfirmTimeout, cancellationToken).ConfigureAwait(false);
             if (confirm.State != AndroidGameState.Running || !confirm.PidAlive)
             {
                 var detail = string.IsNullOrEmpty(confirm.Error) ? TryReadLogTail(logFile) : confirm.Error;
@@ -482,6 +523,51 @@ public static class AndroidGameLauncher
             await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
         }
         return new AndroidGameStatus { State = AndroidGameState.Unknown };
+    }
+
+    /// <summary>
+    /// 存活确认（可注入 pollInterval 供单测）：在超时窗口内要求连续两次读到 Running 且 PidAlive 才返回该快照；
+    /// 遇到终态（exited/failed/cancelled/destroyed）立即返回；窗口耗尽仍不满足连续存活则返回最后一次读到的状态。
+    /// </summary>
+    internal static async Task<AndroidGameStatus> ConfirmGameRunningAsync(
+        string statusFile,
+        TimeSpan timeout,
+        CancellationToken cancellationToken,
+        TimeSpan? pollInterval = null)
+    {
+        var delay = pollInterval ?? TimeSpan.FromMilliseconds(500);
+        var deadline = DateTime.UtcNow + timeout;
+        var consecutiveAlive = 0;
+        var last = AndroidGameStatus.TryRead(statusFile);
+
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            last = AndroidGameStatus.TryRead(statusFile);
+            if (last.State is AndroidGameState.Exited or AndroidGameState.Failed
+                or AndroidGameState.Cancelled or AndroidGameState.Destroyed)
+            {
+                return last;
+            }
+            if (last.State == AndroidGameState.Running && last.PidAlive)
+            {
+                consecutiveAlive++;
+                if (consecutiveAlive >= 2)
+                {
+                    return last;
+                }
+            }
+            else
+            {
+                consecutiveAlive = 0;
+            }
+
+            if (DateTime.UtcNow >= deadline)
+            {
+                return last;
+            }
+            await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
+        }
     }
 
     /// <summary>

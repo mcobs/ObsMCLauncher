@@ -129,7 +129,9 @@ jobs:
         dotnet-version: 10.0.x
 
     - name: Install .NET Android workload
-      run: dotnet workload install android
+      run: |
+        dotnet --version
+        dotnet workload install android
 
     - name: Restore dependencies
       run: dotnet restore ObsMCLauncher.Android/ObsMCLauncher.Android.csproj
@@ -141,17 +143,47 @@ jobs:
       run: |
         yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "ndk;28.0.13004108" > /dev/null
 
-    - name: Build game runtime native library (libjre_launcher.so)
-      run: ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/28.0.13004108" bash ObsMCLauncher.Android/GameRuntime/build-native.sh
-
     - name: Prepare Android runtime third-party files
       run: bash ObsMCLauncher.Android/GameRuntime/prepare-third-party.sh
 
+    - name: Build game runtime native libraries (libjre_launcher / libpojavexec / libobs_gl_bridge)
+      run: ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/28.0.13004108" bash ObsMCLauncher.Android/GameRuntime/build-native.sh
+
     - name: Build APK (arm64)
-      run: dotnet build ObsMCLauncher.Android/ObsMCLauncher.Android.csproj -c Release --no-restore -p:RuntimeIdentifiers=android-arm64
+      run: |
+        dotnet restore ObsMCLauncher.Android/ObsMCLauncher.Android.csproj -r android-arm64
+        dotnet build ObsMCLauncher.Android/ObsMCLauncher.Android.csproj -c Release --no-restore -m:1 -r android-arm64
 
     - name: Build APK (x86_64)
-      run: dotnet build ObsMCLauncher.Android/ObsMCLauncher.Android.csproj -c Release --no-restore -p:RuntimeIdentifiers=android-x64
+      run: |
+        dotnet restore ObsMCLauncher.Android/ObsMCLauncher.Android.csproj -r android-x64
+        dotnet build ObsMCLauncher.Android/ObsMCLauncher.Android.csproj -c Release --no-restore -m:1 -r android-x64
+
+    - name: Verify single-ABI APK native libraries
+      shell: bash
+      run: |
+        python3 - <<'PY'
+        import glob, sys, zipfile
+
+        checks = [
+            ("ObsMCLauncher.Android/bin/Release/net10.0-android/android-arm64/*-Signed.apk", "arm64-v8a"),
+            ("ObsMCLauncher.Android/bin/Release/net10.0-android/android-x64/*-Signed.apk", "x86_64"),
+        ]
+        for pattern, expected_abi in checks:
+            apks = [p for p in glob.glob(pattern) if "android-" in p]
+            if not apks:
+                raise SystemExit(f"no APK found for {pattern}")
+            for apk in apks:
+                with zipfile.ZipFile(apk) as zf:
+                    libs = [n for n in zf.namelist() if n.startswith("lib/") and n.endswith(".so")]
+                    abis = {n.split("/")[1] for n in libs}
+                    expected_so = f"lib/{expected_abi}/libobs_gl_bridge.so"
+                    print(f"{apk}: {len(libs)} native libs, ABIs={sorted(abis)}")
+                    if abis != {expected_abi}:
+                        raise SystemExit(f"unexpected ABI set in {apk}: {abis} != {{'{expected_abi}'}}")
+                    if expected_so not in libs:
+                        raise SystemExit(f"missing {expected_so} in {apk}")
+        PY
 
     - name: Upload APK artifacts
       uses: actions/upload-artifact@v4

@@ -32,6 +32,11 @@ public static class AndroidLaunchTransform
         "-Dorg.lwjgl.opengl.libname=",
         "-Dorg.lwjgl.freetype.libname=",
         "-Dorg.lwjgl.system.allocator=",
+        // 桌面 natives / JNA 临时目录指向外部 FUSE 目录时 dlopen 会被 Android linker namespace 拒绝；
+        // 剔除后由 GameActivity 统一注入内部 cache 目录。
+        "-Djna.tmpdir=",
+        "-Dorg.lwjgl.system.SharedLibraryExtractPath=",
+        "-Dio.netty.native.workdir=",
     };
 
     /// <summary>桌面 LWJGL / JInput 的 jar/本地库（Android 侧由定制运行时替代）。</summary>
@@ -62,7 +67,14 @@ public static class AndroidLaunchTransform
             {
                 continue;
             }
-            jvmArgs.Add(arg);
+            // Fabric 官方 profile 的 "-DFabricMcEmu= net.minecraft.client.main.Main " 值两侧带空格，
+            // 去掉首尾空白，避免 Fabric 读取主类名时带上空格。
+            var normalized = arg;
+            if (normalized.StartsWith("-DFabricMcEmu=", StringComparison.OrdinalIgnoreCase))
+            {
+                normalized = "-DFabricMcEmu=" + normalized.Substring("-DFabricMcEmu=".Length).Trim();
+            }
+            jvmArgs.Add(normalized);
         }
         jvmArgs.AddRange(options.ExtraJvmArgs.Where(a => !string.IsNullOrWhiteSpace(a)));
         if (!string.IsNullOrEmpty(options.NativesDirectory))

@@ -90,7 +90,7 @@ public class AndroidGameLauncherTests
         }
         finally
         {
-            AndroidGameStatus.ProcessAliveProbe = pid => Directory.Exists($"/proc/{pid}");
+            AndroidGameStatus.ProcessAliveProbe = AndroidGameStatus.DefaultProcessAliveProbe;
         }
     }
 
@@ -112,7 +112,7 @@ public class AndroidGameLauncherTests
         }
         finally
         {
-            AndroidGameStatus.ProcessAliveProbe = pid => Directory.Exists($"/proc/{pid}");
+            AndroidGameStatus.ProcessAliveProbe = AndroidGameStatus.DefaultProcessAliveProbe;
         }
     }
 
@@ -181,6 +181,64 @@ public class AndroidGameLauncherTests
         var status = await AndroidGameLauncher.WaitForGameStartAsync(path, TimeSpan.FromSeconds(5), CancellationToken.None, TimeSpan.FromMilliseconds(10));
         Assert.Equal(AndroidGameState.Failed, status.State);
         Assert.Equal("invalid spec", status.Error);
+    }
+
+
+    [Theory]
+    [InlineData(0, 0, true)]
+    [InlineData(-1, 1, true)]   // EPERM：进程存在但无权限发信号，仍算存活
+    [InlineData(-1, 3, false)]  // ESRCH：进程不存在
+    [InlineData(-1, 13, true)]  // EACCES 等异常保守按存活处理
+    public void PosixProbeResult_InterpretsReturnAndErrno(int killReturn, int errno, bool expected)
+    {
+        Assert.Equal(expected, AndroidGameStatus.EvaluatePosixProbeResult(killReturn, errno));
+    }
+
+    [Fact]
+    public async Task ConfirmGameRunning_RecoversFromTransientDeadProbe()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "omcl-tests-confirm-" + Guid.NewGuid().ToString("N"));
+        var path = WriteStatusFile(dir, "running", -1, writePid: true);
+
+        var calls = 0;
+        AndroidGameStatus.ProcessAliveProbe = _ =>
+        {
+            calls++;
+            // 第 2 次模拟瞬态误报（如 pid 文件间隙/调度延迟），随后恢复存活
+            return calls != 2;
+        };
+        try
+        {
+            var status = await AndroidGameLauncher.ConfirmGameRunningAsync(
+                path, TimeSpan.FromSeconds(5), CancellationToken.None, TimeSpan.FromMilliseconds(5));
+            Assert.Equal(AndroidGameState.Running, status.State);
+            Assert.True(status.PidAlive);
+            Assert.True(calls >= 4, $"expected at least 4 polls to absorb transient false negative, got {calls}");
+        }
+        finally
+        {
+            AndroidGameStatus.ProcessAliveProbe = AndroidGameStatus.DefaultProcessAliveProbe;
+        }
+    }
+
+    [Fact]
+    public async Task ConfirmGameRunning_ReturnsDeadStatusAfterTimeoutWhenProcessGone()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "omcl-tests-confirm-dead-" + Guid.NewGuid().ToString("N"));
+        var path = WriteStatusFile(dir, "running", -1, writePid: true);
+
+        AndroidGameStatus.ProcessAliveProbe = _ => false;
+        try
+        {
+            var status = await AndroidGameLauncher.ConfirmGameRunningAsync(
+                path, TimeSpan.FromMilliseconds(80), CancellationToken.None, TimeSpan.FromMilliseconds(10));
+            Assert.False(status.PidAlive);
+            Assert.Equal(-1, AndroidGameLauncher.EvaluateExit(status));
+        }
+        finally
+        {
+            AndroidGameStatus.ProcessAliveProbe = AndroidGameStatus.DefaultProcessAliveProbe;
+        }
     }
 
     // ===== 文件路径与状态描述 =====

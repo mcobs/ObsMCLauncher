@@ -24,7 +24,10 @@
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     <RunAOTCompilation>false</RunAOTCompilation>
 
-    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <RuntimeIdentifiers Condition="'$(RuntimeIdentifier)' == ''">android-arm64;android-x64</RuntimeIdentifiers>
+    <!-- 指定单数 RuntimeIdentifier（-r android-arm64 / android-x64）时必须同步收敛复数 RuntimeIdentifiers，
+         否则 SDK 会按两个 ABI 打包运行时（libmonodroid/libSkiaSharp 等混入另一个 ABI 目录）。 -->
+    <RuntimeIdentifiers Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</RuntimeIdentifiers>
   </PropertyGroup>
 
   <ItemGroup>
